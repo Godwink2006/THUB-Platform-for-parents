@@ -16,6 +16,9 @@ let parentRecordState = {
   feesLoadToken: 0,
   payments: [],
   attendance: [],
+  attendanceFilterRows: [],
+  attendanceInitialized: false,
+  attendanceLoadToken: 0,
   grades: [],
   gradeCreators: new Map(),
   timetable: null,
@@ -133,12 +136,19 @@ async function initializeParentRecords() {
 
     await loadParentRecordData(client, selectedStudentId, student);
     document.getElementById("recordFilters").hidden = false;
-    if (parentRecordState.view === "fees") {
+    if (
+      parentRecordState.view === "fees" ||
+      parentRecordState.view === "attendance"
+    ) {
       document
         .querySelectorAll("#recordFilters select")
         .forEach((select) =>
           select.addEventListener("change", (event) =>
-            handleFeesFilterChange(client, selectedStudentId, event.target.id),
+            handleCascadingFilterChange(
+              client,
+              selectedStudentId,
+              event.target.id,
+            ),
           ),
         );
     } else {
@@ -317,46 +327,50 @@ async function loadParentRecordData(
     parentRecordState.feeFilterRows = filterRows;
     parentRecordState.feesInitialized = false;
 
-    const feeSchoolIds = [
-      ...new Set(filterRows.map((row) => row.school_id).filter(Boolean)),
-    ];
-    if (feeSchoolIds.length) {
-      const { data: schools, error: schoolsError } = await client
-        .from("schools")
-        .select("id,school_name")
-        .in("id", feeSchoolIds);
-      if (schoolsError) {
-        console.error("Could not load parent school labels:", schoolsError);
-      } else {
-        parentRecordState.schools = buildParentSchoolMap(schools);
-      }
-    }
-    if (student?.school_id && student.schools?.school_name) {
-      if (!parentRecordState.schools) parentRecordState.schools = new Map();
-      parentRecordState.schools.set(
-        String(student.school_id),
-        student.schools.school_name,
-      );
-    }
-    for (const row of filterRows) {
-      const s = getOneRelation(row.schools);
-      if (s?.id && s.school_name) {
-        parentRecordState.schools.set(String(s.id), s.school_name);
-      }
-    }
+    await populateSchoolsFromFilterRows(client, filterRows, student);
 
     buildParentRecordFilters();
     await loadFilteredFeesData(client, studentId);
   } else if (parentRecordState.view === "attendance") {
-    const result = await client
-      .from("attendance_records")
-      .select(
-        "id, status, created_at, student_id, attendance_id, attendance!inner(id,date,school_id,academic_year_id,term_id,class_id,subject_id,period_id,teacher_id, assessment_id,classes(name),assessments(id,name),academic_years(id,year_label),terms(id,name),subjects(name),periods(name, start_time, end_time),schools:school_id(id,school_name),profiles:teacher_id(full_name,role,teachers(staff_id)))",
-      )
-      .eq("student_id", studentId)
-      .order("created_at", { ascending: false });
-    if (result.error) throw result.error;
-    parentRecordState.attendance = result.data || [];
+    const [attendanceMetaResult, enrollmentResult] = await Promise.all([
+      client
+        .from("attendance_records")
+        .select(
+          "attendance!inner(school_id,academic_year_id,term_id,class_id,subject_id,assessment_id,classes(id,name,status),assessments(id,name),academic_years(id,year_label,status),terms(id,name,status),subjects(id,name),schools:school_id(id,school_name))",
+        )
+        .eq("student_id", studentId),
+      client
+        .from("student_enrollments")
+        .select(
+          "school_id, academic_year_id, class_id, term_id, enrollment_status, schools:school_id(id,school_name), academic_years(id,year_label,status), classes(id,name,status), terms(id,name,status)",
+        )
+        .eq("student_id", studentId),
+    ]);
+    if (attendanceMetaResult.error) throw attendanceMetaResult.error;
+    if (enrollmentResult.error) {
+      console.warn(
+        "Could not load student enrollments for attendance filters:",
+        enrollmentResult.error,
+      );
+    }
+
+    const filterRows = [
+      ...(attendanceMetaResult.data || []),
+      ...(enrollmentResult.error ? [] : enrollmentResult.data || []),
+    ];
+    parentRecordState.attendanceFilterRows = filterRows;
+    parentRecordState.attendanceInitialized = false;
+
+    await populateSchoolsFromFilterRows(
+      client,
+      filterRows,
+      student,
+      (row) => row.attendance?.school_id ?? row.school_id,
+      (row) => getOneRelation(row.attendance?.schools ?? row.schools),
+    );
+
+    buildParentRecordFilters();
+    await loadFilteredAttendanceData(client, studentId);
   } else {
     const result = await client
       .from("grade_records")
@@ -471,6 +485,42 @@ function buildParentSchoolMap(schools) {
       .filter((s) => s?.id && s.school_name)
       .map((s) => [String(s.id), s.school_name]),
   );
+}
+
+async function populateSchoolsFromFilterRows(
+  client,
+  filterRows,
+  student,
+  getSchoolId = (row) => row.school_id,
+  getSchoolObj = (row) => getOneRelation(row.schools),
+) {
+  const schoolIds = [
+    ...new Set((filterRows || []).map(getSchoolId).filter(Boolean)),
+  ];
+  if (schoolIds.length) {
+    const { data: schools, error: schoolsError } = await client
+      .from("schools")
+      .select("id,school_name")
+      .in("id", schoolIds);
+    if (schoolsError) {
+      console.error("Could not load parent school labels:", schoolsError);
+    } else {
+      parentRecordState.schools = buildParentSchoolMap(schools);
+    }
+  }
+  if (!parentRecordState.schools) parentRecordState.schools = new Map();
+  if (student?.school_id && student.schools?.school_name) {
+    parentRecordState.schools.set(
+      String(student.school_id),
+      student.schools.school_name,
+    );
+  }
+  for (const row of filterRows || []) {
+    const s = getSchoolObj(row);
+    if (s?.id && s.school_name) {
+      parentRecordState.schools.set(String(s.id), s.school_name);
+    }
+  }
 }
 
 function setRecordStudentPhoto(shell, photoUrl, name) {
@@ -655,8 +705,8 @@ function buildParentRecordFilters() {
     periodFilterField.hidden = !["grades", "attendance"].includes(type);
   if (subjectFilterField) subjectFilterField.hidden = type === "fees";
 
-  if (type === "fees") {
-    buildFeesFilters();
+  if (type === "fees" || type === "attendance") {
+    buildCascadingActiveFilters(type);
     return;
   }
 
@@ -738,17 +788,40 @@ function buildParentRecordFilters() {
   });
 }
 
-function getFeesFilterContexts() {
-  return (parentRecordState.feeFilterRows || []).map((row) => {
-    const academicYear = getOneRelation(row.academic_years);
-    const cls = getOneRelation(row.classes);
-    const term = getOneRelation(row.terms);
-    const ctx = getParentRecordContext(row, "fees");
+function getCascadingFilterContexts(type) {
+  const sourceRows =
+    type === "attendance"
+      ? parentRecordState.attendanceFilterRows
+      : parentRecordState.feeFilterRows;
+
+  return (sourceRows || []).map((row) => {
+    const base =
+      type === "attendance" && row.attendance ? row.attendance : row;
+    const academicYear = getOneRelation(base.academic_years);
+    const cls = getOneRelation(base.classes);
+    const term = getOneRelation(base.terms);
+    const subject = getOneRelation(base.subjects);
+    const assessment = getOneRelation(base.assessments);
+    const ctx =
+      type === "attendance" && row.attendance
+        ? getParentRecordContext(row, "attendance")
+        : getParentRecordContext(base, "fees");
     return {
       ...ctx,
       yearName: academicYear?.year_label || ctx.yearName,
       className: cls?.name || ctx.className,
       termName: term?.name || ctx.termName,
+      subjectId: base.subject_id || ctx.subjectId,
+      subjectName: subject?.name || ctx.subjectName,
+      rawAssessmentId: base.assessment_id || null,
+      periodId: base.assessment_id
+        ? getAssessmentPeriodKey(
+            assessment?.name || String(base.assessment_id),
+          )
+        : ctx.periodId || "",
+      periodName: assessment?.name
+        ? getAssessmentPeriodLabel(assessment.name)
+        : ctx.periodName || "",
       yearActive:
         String(academicYear?.status || "")
           .trim()
@@ -847,10 +920,81 @@ function populateFeesSelect({
   return parseParentRecordFilterIds(select.value);
 }
 
+function populateOptionalAllSelect({
+  selectId,
+  contexts,
+  idKey,
+  labelKey,
+  defaultLabel,
+  preserveSelection = false,
+}) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  const previousValue = select.value;
+  const options = new Map();
+
+  contexts.forEach((row) => {
+    const periodNumber =
+      idKey === "periodId" ? getAssessmentPeriodNumber(row[labelKey]) : null;
+    if (
+      !row[idKey] ||
+      (idKey === "periodId" &&
+        periodNumber !== null &&
+        (periodNumber < 1 || periodNumber > 6))
+    ) {
+      return;
+    }
+
+    const label =
+      (idKey === "periodId"
+        ? getAssessmentPeriodLabel(row[labelKey])
+        : row[labelKey]) || "Record";
+    const key = normalizeParentRecordFilterValue(label);
+    if (!options.has(key)) options.set(key, { label, ids: new Set() });
+    options.get(key).ids.add(String(row[idKey]));
+  });
+
+  select.replaceChildren(new Option(defaultLabel, ""));
+  [...options.entries()]
+    .sort((a, b) => {
+      if (idKey === "periodId") {
+        const numberA = getAssessmentPeriodNumber(a[1].label);
+        const numberB = getAssessmentPeriodNumber(b[1].label);
+        if (numberA !== null && numberB !== null) return numberA - numberB;
+        if (numberA !== null) return -1;
+        if (numberB !== null) return 1;
+      }
+      return a[1].label.localeCompare(b[1].label, undefined, {
+        sensitivity: "base",
+      });
+    })
+    .slice(0, idKey === "periodId" ? 6 : undefined)
+    .forEach(([, option]) =>
+      select.add(new Option(option.label, JSON.stringify([...option.ids]))),
+    );
+
+  if (
+    preserveSelection &&
+    previousValue &&
+    [...select.options].some((option) => option.value === previousValue)
+  ) {
+    select.value = previousValue;
+  } else {
+    select.value = "";
+  }
+}
+
 function buildFeesFilters(changedSelectId = null) {
-  const allContexts = getFeesFilterContexts();
+  return buildCascadingActiveFilters("fees", changedSelectId);
+}
+
+function buildCascadingActiveFilters(type, changedSelectId = null) {
+  const allContexts = getCascadingFilterContexts(type);
   const student = parentRecordState.student;
-  const initialized = parentRecordState.feesInitialized;
+  const initialized =
+    type === "attendance"
+      ? parentRecordState.attendanceInitialized
+      : parentRecordState.feesInitialized;
 
   const selectedSchoolIds = populateFeesSelect({
     selectId: "recordSchoolFilter",
@@ -906,7 +1050,7 @@ function buildFeesFilters(changedSelectId = null) {
     : classPool;
   const termPool = classMatched.length ? classMatched : classPool;
 
-  populateFeesSelect({
+  const selectedTermIds = populateFeesSelect({
     selectId: "recordTermFilter",
     contexts: termPool,
     idKey: "termId",
@@ -922,7 +1066,42 @@ function buildFeesFilters(changedSelectId = null) {
       ].includes(changedSelectId),
   });
 
-  parentRecordState.feesInitialized = true;
+  if (type === "attendance") {
+    const termMatched = selectedTermIds.length
+      ? termPool.filter((ctx) =>
+          selectedTermIds.includes(String(ctx.termId || "")),
+        )
+      : termPool;
+    const attendancePool = termMatched.length ? termMatched : termPool;
+    const preserveOptional =
+      initialized &&
+      ![
+        "recordSchoolFilter",
+        "recordYearFilter",
+        "recordClassFilter",
+        "recordTermFilter",
+      ].includes(changedSelectId);
+
+    populateOptionalAllSelect({
+      selectId: "recordPeriodFilter",
+      contexts: attendancePool,
+      idKey: "periodId",
+      labelKey: "periodName",
+      defaultLabel: "All assessment",
+      preserveSelection: preserveOptional,
+    });
+    populateOptionalAllSelect({
+      selectId: "recordSubjectFilter",
+      contexts: attendancePool,
+      idKey: "subjectId",
+      labelKey: "subjectName",
+      defaultLabel: "All subjects",
+      preserveSelection: preserveOptional,
+    });
+    parentRecordState.attendanceInitialized = true;
+  } else {
+    parentRecordState.feesInitialized = true;
+  }
 }
 
 function applySupabaseIdFilter(query, column, ids) {
@@ -1003,23 +1182,121 @@ async function loadFilteredFeesData(client, studentId) {
   parentRecordState.payments = payments;
 }
 
-async function handleFeesFilterChange(client, studentId, changedSelectId) {
-  buildFeesFilters(changedSelectId);
+async function loadFilteredAttendanceData(client, studentId) {
+  const token = ++parentRecordState.attendanceLoadToken;
+  const schoolIds = parseParentRecordFilterIds(
+    document.getElementById("recordSchoolFilter")?.value,
+  );
+  const yearIds = parseParentRecordFilterIds(
+    document.getElementById("recordYearFilter")?.value,
+  );
+  const classIds = parseParentRecordFilterIds(
+    document.getElementById("recordClassFilter")?.value,
+  );
+  const termIds = parseParentRecordFilterIds(
+    document.getElementById("recordTermFilter")?.value,
+  );
+  const periodIds = parseParentRecordFilterIds(
+    document.getElementById("recordPeriodFilter")?.value,
+  );
+  const subjectIds = parseParentRecordFilterIds(
+    document.getElementById("recordSubjectFilter")?.value,
+  );
+
+  if (
+    !parentRecordState.attendanceFilterRows.length ||
+    (!schoolIds.length &&
+      !yearIds.length &&
+      !classIds.length &&
+      !termIds.length)
+  ) {
+    parentRecordState.attendance = [];
+    return;
+  }
+
+  let attendanceQuery = client
+    .from("attendance_records")
+    .select(
+      "id, status, created_at, student_id, attendance_id, attendance!inner(id,date,school_id,academic_year_id,term_id,class_id,subject_id,period_id,teacher_id, assessment_id,classes(name),assessments(id,name),academic_years(id,year_label),terms(id,name),subjects(name),periods(name, start_time, end_time),schools:school_id(id,school_name),profiles:teacher_id(full_name,role,teachers(staff_id)))",
+    )
+    .eq("student_id", studentId)
+    .order("created_at", { ascending: false });
+
+  attendanceQuery = applySupabaseIdFilter(
+    attendanceQuery,
+    "attendance.school_id",
+    schoolIds,
+  );
+  attendanceQuery = applySupabaseIdFilter(
+    attendanceQuery,
+    "attendance.academic_year_id",
+    yearIds,
+  );
+  attendanceQuery = applySupabaseIdFilter(
+    attendanceQuery,
+    "attendance.class_id",
+    classIds,
+  );
+  attendanceQuery = applySupabaseIdFilter(
+    attendanceQuery,
+    "attendance.term_id",
+    termIds,
+  );
+  attendanceQuery = applySupabaseIdFilter(
+    attendanceQuery,
+    "attendance.subject_id",
+    subjectIds,
+  );
+
+  if (periodIds.length) {
+    const assessmentIds = [
+      ...new Set(
+        getCascadingFilterContexts("attendance")
+          .filter(
+            (ctx) =>
+              ctx.rawAssessmentId && periodIds.includes(String(ctx.periodId)),
+          )
+          .map((ctx) => String(ctx.rawAssessmentId)),
+      ),
+    ];
+    if (assessmentIds.length) {
+      attendanceQuery = applySupabaseIdFilter(
+        attendanceQuery,
+        "attendance.assessment_id",
+        assessmentIds,
+      );
+    }
+  }
+
+  const result = await attendanceQuery;
+  if (result.error) throw result.error;
+  if (token !== parentRecordState.attendanceLoadToken) return;
+  parentRecordState.attendance = result.data || [];
+}
+
+async function handleCascadingFilterChange(client, studentId, changedSelectId) {
+  const type = parentRecordState.view;
+  buildCascadingActiveFilters(type, changedSelectId);
   const content = document.getElementById("parentRecordsContent");
   if (content) {
     content.setAttribute("aria-busy", "true");
     content.innerHTML =
-      '<p class="parent-state">Loading fees &amp; payments…</p>';
+      type === "attendance"
+        ? '<p class="parent-state">Loading attendance…</p>'
+        : '<p class="parent-state">Loading fees &amp; payments…</p>';
   }
   try {
-    await loadFilteredFeesData(client, studentId);
+    if (type === "attendance") {
+      await loadFilteredAttendanceData(client, studentId);
+    } else {
+      await loadFilteredFeesData(client, studentId);
+    }
     renderParentRecords();
   } catch (error) {
-    console.error("Failed to load filtered fees:", error);
+    console.error(`Failed to load filtered ${type}:`, error);
     if (content) {
       content.setAttribute("aria-busy", "false");
-      content.innerHTML =
-        '<p class="parent-empty parent-error">Unable to load fees for the selected filters. Please try again.</p>';
+      content.innerHTML = `<p class="parent-empty parent-error">Unable to load ${type === "attendance" ? "attendance" : "fees"} for the selected filters. Please try again.</p>`;
     }
   }
 }
@@ -1048,7 +1325,7 @@ function renderParentRecords() {
     classId: parseParentRecordFilterIds(
       document.getElementById("recordClassFilter").value,
     ),
-    ...(type === "fees"
+    ...(type === "fees" || type === "attendance"
       ? {
           termId: parseParentRecordFilterIds(
             document.getElementById("recordTermFilter").value,
@@ -1080,7 +1357,9 @@ function renderParentRecords() {
   if (!visible.length) {
     const hasAny =
       rows.length > 0 ||
-      (type === "fees" && parentRecordState.feeFilterRows.length > 0);
+      (type === "fees" && parentRecordState.feeFilterRows.length > 0) ||
+      (type === "attendance" &&
+        parentRecordState.attendanceFilterRows.length > 0);
     content.innerHTML = `<p class="parent-empty">${hasAny ? "No records match these filters." : `No ${type === "fees" ? "fee or payment" : type} records are available for this student.`}</p>`;
     return;
   }

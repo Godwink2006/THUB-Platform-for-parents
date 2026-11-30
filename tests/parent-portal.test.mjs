@@ -817,3 +817,187 @@ test("fees & payments view removes All options, defaults to active filters, and 
   assert.equal(parentRecordState.fees.length, 1);
   assert.equal(parentRecordState.payments.length, 1);
 });
+
+test("attendance view removes All options for school/year/class/semester, keeps All for assessment/subject, defaults to active, and queries by filters", async () => {
+  const source = await readFile(jsPath, "utf8");
+
+  function makeSelect(initialOptions = []) {
+    return {
+      options: [...initialOptions],
+      value: "",
+      replaceChildren(...items) {
+        this.options = [...items];
+        this.value = this.options[0]?.value ?? "";
+      },
+      add(option) {
+        this.options.push(option);
+        if (this.options.length === 1) this.value = option.value;
+      },
+    };
+  }
+
+  class MockOption {
+    constructor(text, value) {
+      this.text = text;
+      this.value = value;
+      this.disabled = false;
+    }
+  }
+
+  const selects = {
+    recordSchoolFilter: makeSelect([new MockOption("All schools", "")]),
+    recordYearFilter: makeSelect([new MockOption("All years", "")]),
+    recordClassFilter: makeSelect([new MockOption("All classes", "")]),
+    recordTermFilter: makeSelect([new MockOption("All semesters", "")]),
+    recordPeriodFilter: makeSelect([new MockOption("All assessment", "")]),
+    recordSubjectFilter: makeSelect([new MockOption("All subjects", "")]),
+  };
+
+  const context = vm.createContext({
+    document: {
+      addEventListener() {},
+      getElementById(id) {
+        return selects[id] || null;
+      },
+    },
+    Option: MockOption,
+    Intl,
+    URLSearchParams,
+    getAssessmentPeriodKey(name) {
+      return `period:${String(name || "").toLowerCase()}`;
+    },
+    getAssessmentPeriodLabel(name) {
+      return String(name || "");
+    },
+    getAssessmentPeriodNumber() {
+      return 1;
+    },
+  });
+
+  vm.runInContext(
+    `${source}\nglobalThis.attendanceTestApi = { parentRecordState, buildCascadingActiveFilters, loadFilteredAttendanceData };`,
+    context,
+  );
+
+  const {
+    parentRecordState,
+    buildCascadingActiveFilters,
+    loadFilteredAttendanceData,
+  } = context.attendanceTestApi;
+
+  parentRecordState.view = "attendance";
+  parentRecordState.attendanceInitialized = false;
+  parentRecordState.student = {
+    id: "stu-1",
+    school_id: "school-2",
+    class_id: "class-2",
+  };
+  parentRecordState.schools = new Map([
+    ["school-1", "Old School"],
+    ["school-2", "Active School"],
+  ]);
+  parentRecordState.attendanceFilterRows = [
+    {
+      attendance: {
+        school_id: "school-1",
+        academic_year_id: "year-1",
+        class_id: "class-1",
+        term_id: "term-1",
+        subject_id: "sub-1",
+        assessment_id: "assess-1",
+        academic_years: { id: "year-1", year_label: "2025-2026", status: "inactive" },
+        classes: { id: "class-1", name: "Grade 9", status: "inactive" },
+        terms: { id: "term-1", name: "1st Semester", status: "inactive" },
+        subjects: { id: "sub-1", name: "History" },
+        assessments: { id: "assess-1", name: "1st Period" },
+      },
+    },
+    {
+      attendance: {
+        school_id: "school-2",
+        academic_year_id: "year-2",
+        class_id: "class-2",
+        term_id: "term-3",
+        subject_id: "sub-2",
+        assessment_id: "assess-2",
+        academic_years: { id: "year-2", year_label: "2026-2027", status: "active" },
+        classes: { id: "class-2", name: "Grade 10", status: "active" },
+        terms: { id: "term-3", name: "2nd Semester", status: "active" },
+        subjects: { id: "sub-2", name: "Mathematics" },
+        assessments: { id: "assess-2", name: "1st Period" },
+      },
+    },
+  ];
+
+  buildCascadingActiveFilters("attendance");
+
+  for (const id of [
+    "recordSchoolFilter",
+    "recordYearFilter",
+    "recordClassFilter",
+    "recordTermFilter",
+  ]) {
+    assert.ok(
+      selects[id].options.every((opt) => opt.value !== ""),
+      `${id} must not include an empty/All option`,
+    );
+  }
+  assert.equal(selects.recordPeriodFilter.options[0].value, "");
+  assert.equal(selects.recordPeriodFilter.options[0].text, "All assessment");
+  assert.equal(selects.recordPeriodFilter.value, "");
+
+  assert.equal(selects.recordSubjectFilter.options[0].value, "");
+  assert.equal(selects.recordSubjectFilter.options[0].text, "All subjects");
+  assert.equal(selects.recordSubjectFilter.value, "");
+
+  assert.deepEqual(JSON.parse(selects.recordSchoolFilter.value), ["school-2"]);
+  assert.deepEqual(JSON.parse(selects.recordYearFilter.value), ["year-2"]);
+  assert.deepEqual(JSON.parse(selects.recordClassFilter.value), ["class-2"]);
+  assert.deepEqual(JSON.parse(selects.recordTermFilter.value), ["term-3"]);
+
+  const recordedQueries = [];
+  const mockClient = {
+    from(table) {
+      const filters = [];
+      const builder = {
+        select() {
+          return builder;
+        },
+        eq(col, val) {
+          filters.push(["eq", col, val]);
+          return builder;
+        },
+        in(col, vals) {
+          filters.push(["in", col, vals]);
+          return builder;
+        },
+        order() {
+          return builder;
+        },
+        then(resolve) {
+          recordedQueries.push({ table, filters });
+          return Promise.resolve(
+            resolve({
+              data: [{ id: "att-1", status: "Present" }],
+              error: null,
+            }),
+          );
+        },
+      };
+      return builder;
+    },
+  };
+
+  await loadFilteredAttendanceData(mockClient, "stu-1");
+
+  assert.equal(recordedQueries.length, 1);
+  assert.equal(recordedQueries[0].table, "attendance_records");
+  assert.deepEqual(recordedQueries[0].filters, [
+    ["eq", "student_id", "stu-1"],
+    ["eq", "attendance.school_id", "school-2"],
+    ["eq", "attendance.academic_year_id", "year-2"],
+    ["eq", "attendance.class_id", "class-2"],
+    ["eq", "attendance.term_id", "term-3"],
+  ]);
+  assert.equal(parentRecordState.attendance.length, 1);
+});
