@@ -651,3 +651,169 @@ test("finance table uses thin cell grid borders and all finance buttons round on
     /\.finance-page \.recordPayment-modal \.form-group input,[\s\S]*?\.finance-page \.recordPayment-modal \.item-payment-input\s*\{\s*border-radius:\s*10px;/,
   );
 });
+
+test("fees & payments view removes All options, defaults to active filters, and queries by selected filters", async () => {
+  const source = await readFile(jsPath, "utf8");
+
+  function makeSelect(initialOptions = []) {
+    const select = {
+      options: [...initialOptions],
+      value: "",
+      replaceChildren(...items) {
+        this.options = [...items];
+        this.value = this.options[0]?.value ?? "";
+      },
+      add(option) {
+        this.options.push(option);
+        if (this.options.length === 1) this.value = option.value;
+      },
+    };
+    return select;
+  }
+
+  class MockOption {
+    constructor(text, value) {
+      this.text = text;
+      this.value = value;
+      this.disabled = false;
+    }
+  }
+
+  const selects = {
+    recordSchoolFilter: makeSelect([new MockOption("All schools", "")]),
+    recordYearFilter: makeSelect([new MockOption("All years", "")]),
+    recordClassFilter: makeSelect([new MockOption("All classes", "")]),
+    recordTermFilter: makeSelect([new MockOption("All semesters", "")]),
+  };
+
+  const context = vm.createContext({
+    document: {
+      addEventListener() {},
+      getElementById(id) {
+        return selects[id] || null;
+      },
+    },
+    Option: MockOption,
+    Intl,
+    URLSearchParams,
+  });
+
+  vm.runInContext(
+    `${source}\nglobalThis.feesTestApi = { parentRecordState, buildFeesFilters, loadFilteredFeesData };`,
+    context,
+  );
+
+  const { parentRecordState, buildFeesFilters, loadFilteredFeesData } =
+    context.feesTestApi;
+
+  parentRecordState.view = "fees";
+  parentRecordState.feesInitialized = false;
+  parentRecordState.student = {
+    id: "stu-1",
+    school_id: "school-2",
+    class_id: "class-2",
+  };
+  parentRecordState.schools = new Map([
+    ["school-1", "Old School"],
+    ["school-2", "Active School"],
+  ]);
+  parentRecordState.feeFilterRows = [
+    {
+      school_id: "school-1",
+      academic_year_id: "year-1",
+      class_id: "class-1",
+      term_id: "term-1",
+      academic_years: { id: "year-1", year_label: "2025-2026", status: "inactive" },
+      classes: { id: "class-1", name: "Grade 9", status: "inactive" },
+      terms: { id: "term-1", name: "1st Semester", status: "inactive" },
+    },
+    {
+      school_id: "school-2",
+      academic_year_id: "year-2",
+      class_id: "class-2",
+      term_id: "term-2",
+      academic_years: { id: "year-2", year_label: "2026-2027", status: "active" },
+      classes: { id: "class-2", name: "Grade 10", status: "active" },
+      terms: { id: "term-2", name: "1st Semester", status: "inactive" },
+    },
+    {
+      school_id: "school-2",
+      academic_year_id: "year-2",
+      class_id: "class-2",
+      term_id: "term-3",
+      academic_years: { id: "year-2", year_label: "2026-2027", status: "active" },
+      classes: { id: "class-2", name: "Grade 10", status: "active" },
+      terms: { id: "term-3", name: "2nd Semester", status: "active" },
+    },
+  ];
+
+  buildFeesFilters();
+
+  for (const select of Object.values(selects)) {
+    assert.ok(
+      select.options.every((opt) => opt.value !== ""),
+      "must not include an empty/All option",
+    );
+  }
+  assert.deepEqual(JSON.parse(selects.recordSchoolFilter.value), ["school-2"]);
+  assert.deepEqual(JSON.parse(selects.recordYearFilter.value), ["year-2"]);
+  assert.deepEqual(JSON.parse(selects.recordClassFilter.value), ["class-2"]);
+  assert.deepEqual(JSON.parse(selects.recordTermFilter.value), ["term-3"]);
+
+  const recordedQueries = [];
+  const mockClient = {
+    from(table) {
+      const filters = [];
+      const builder = {
+        select() {
+          return builder;
+        },
+        eq(col, val) {
+          filters.push(["eq", col, val]);
+          return builder;
+        },
+        in(col, vals) {
+          filters.push(["in", col, vals]);
+          return builder;
+        },
+        order() {
+          return builder;
+        },
+        then(resolve) {
+          recordedQueries.push({ table, filters });
+          if (table === "student_fees") {
+            return Promise.resolve(
+              resolve({ data: [{ id: "fee-99", school_id: "school-2" }], error: null }),
+            );
+          }
+          return Promise.resolve(
+            resolve({
+              data: [{ id: "pay-1", student_fee_id: "fee-99", amount: 50 }],
+              error: null,
+            }),
+          );
+        },
+      };
+      return builder;
+    },
+  };
+
+  await loadFilteredFeesData(mockClient, "stu-1");
+
+  assert.equal(recordedQueries.length, 2);
+  assert.equal(recordedQueries[0].table, "student_fees");
+  assert.deepEqual(recordedQueries[0].filters, [
+    ["eq", "student_id", "stu-1"],
+    ["eq", "school_id", "school-2"],
+    ["eq", "academic_year_id", "year-2"],
+    ["eq", "class_id", "class-2"],
+    ["eq", "term_id", "term-3"],
+  ]);
+  assert.equal(recordedQueries[1].table, "payment_transactions");
+  assert.deepEqual(recordedQueries[1].filters, [
+    ["eq", "student_id", "stu-1"],
+    ["in", "student_fee_id", ["fee-99"]],
+  ]);
+  assert.equal(parentRecordState.fees.length, 1);
+  assert.equal(parentRecordState.payments.length, 1);
+});

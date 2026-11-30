@@ -11,6 +11,9 @@ function getOneRelation(value) {
 let parentRecordState = {
   view: "fees",
   fees: [],
+  feeFilterRows: [],
+  feesInitialized: false,
+  feesLoadToken: 0,
   payments: [],
   attendance: [],
   grades: [],
@@ -130,12 +133,22 @@ async function initializeParentRecords() {
 
     await loadParentRecordData(client, selectedStudentId, student);
     document.getElementById("recordFilters").hidden = false;
-    buildParentRecordFilters();
-    document
-      .querySelectorAll("#recordFilters select")
-      .forEach((select) =>
-        select.addEventListener("change", renderParentRecords),
-      );
+    if (parentRecordState.view === "fees") {
+      document
+        .querySelectorAll("#recordFilters select")
+        .forEach((select) =>
+          select.addEventListener("change", (event) =>
+            handleFeesFilterChange(client, selectedStudentId, event.target.id),
+          ),
+        );
+    } else {
+      buildParentRecordFilters();
+      document
+        .querySelectorAll("#recordFilters select")
+        .forEach((select) =>
+          select.addEventListener("change", renderParentRecords),
+        );
+    }
     renderParentRecords();
   } catch (error) {
     showParentRecordsMessage(
@@ -278,32 +291,62 @@ async function loadParentRecordData(
       }
     }
   } else if (parentRecordState.view === "fees") {
-    const [feeResult, paymentResult] = await Promise.all([
+    const [feeMetaResult, enrollmentResult] = await Promise.all([
       client
         .from("student_fees")
         .select(
-          "id, student_id, school_id, total_fees, total_paid, balance, currency_code, status, fee_breakdown, created_at, class_id, academic_year_id, term_id, classes(id,name), academic_years(id,year_label), terms(id,name)",
+          "school_id, academic_year_id, class_id, term_id, classes(id,name,status), academic_years(id,year_label,status), terms(id,name,status)",
         )
-        .eq("student_id", studentId)
-        .order("created_at", { ascending: false }),
+        .eq("student_id", studentId),
       client
-        .from("payment_transactions")
+        .from("student_enrollments")
         .select(
-          `id, student_id, school_id, amount, payment_method, reference_number, notes, created_at, student_fee_id,
-            payment_allocations (
-              id,
-              item_name,
-              amount,
-              fee_item_id
-            )`,
+          "school_id, academic_year_id, class_id, term_id, enrollment_status, schools:school_id(id,school_name), academic_years(id,year_label,status), classes(id,name,status), terms(id,name,status)",
         )
-        .eq("student_id", studentId)
-        .order("created_at", { ascending: false }),
+        .eq("student_id", studentId),
     ]);
-    if (feeResult.error) throw feeResult.error;
-    if (paymentResult.error) throw paymentResult.error;
-    parentRecordState.fees = feeResult.data || [];
-    parentRecordState.payments = paymentResult.data || [];
+    if (feeMetaResult.error) throw feeMetaResult.error;
+    if (enrollmentResult.error) {
+      console.warn("Could not load student enrollments for fee filters:", enrollmentResult.error);
+    }
+
+    const filterRows = [
+      ...(feeMetaResult.data || []),
+      ...(enrollmentResult.error ? [] : enrollmentResult.data || []),
+    ];
+    parentRecordState.feeFilterRows = filterRows;
+    parentRecordState.feesInitialized = false;
+
+    const feeSchoolIds = [
+      ...new Set(filterRows.map((row) => row.school_id).filter(Boolean)),
+    ];
+    if (feeSchoolIds.length) {
+      const { data: schools, error: schoolsError } = await client
+        .from("schools")
+        .select("id,school_name")
+        .in("id", feeSchoolIds);
+      if (schoolsError) {
+        console.error("Could not load parent school labels:", schoolsError);
+      } else {
+        parentRecordState.schools = buildParentSchoolMap(schools);
+      }
+    }
+    if (student?.school_id && student.schools?.school_name) {
+      if (!parentRecordState.schools) parentRecordState.schools = new Map();
+      parentRecordState.schools.set(
+        String(student.school_id),
+        student.schools.school_name,
+      );
+    }
+    for (const row of filterRows) {
+      const s = getOneRelation(row.schools);
+      if (s?.id && s.school_name) {
+        parentRecordState.schools.set(String(s.id), s.school_name);
+      }
+    }
+
+    buildParentRecordFilters();
+    await loadFilteredFeesData(client, studentId);
   } else if (parentRecordState.view === "attendance") {
     const result = await client
       .from("attendance_records")
@@ -612,12 +655,15 @@ function buildParentRecordFilters() {
     periodFilterField.hidden = !["grades", "attendance"].includes(type);
   if (subjectFilterField) subjectFilterField.hidden = type === "fees";
 
+  if (type === "fees") {
+    buildFeesFilters();
+    return;
+  }
+
   const rows =
-    type === "fees"
-      ? parentRecordState.fees
-      : type === "attendance"
-        ? parentRecordState.attendance
-        : parentRecordState.grades;
+    type === "attendance"
+      ? parentRecordState.attendance
+      : parentRecordState.grades;
   const context = rows.map((row) => getParentRecordContext(row, type));
   const filterSets = [
     ["recordSchoolFilter", "schoolId", "schoolName", "All schools"],
@@ -692,6 +738,292 @@ function buildParentRecordFilters() {
   });
 }
 
+function getFeesFilterContexts() {
+  return (parentRecordState.feeFilterRows || []).map((row) => {
+    const academicYear = getOneRelation(row.academic_years);
+    const cls = getOneRelation(row.classes);
+    const term = getOneRelation(row.terms);
+    const ctx = getParentRecordContext(row, "fees");
+    return {
+      ...ctx,
+      yearName: academicYear?.year_label || ctx.yearName,
+      className: cls?.name || ctx.className,
+      termName: term?.name || ctx.termName,
+      yearActive:
+        String(academicYear?.status || "")
+          .trim()
+          .toLowerCase() === "active",
+      classActive:
+        String(cls?.status || "")
+          .trim()
+          .toLowerCase() === "active",
+      termActive:
+        String(term?.status || "")
+          .trim()
+          .toLowerCase() === "active",
+    };
+  });
+}
+
+function populateFeesSelect({
+  selectId,
+  contexts,
+  idKey,
+  labelKey,
+  activeKey,
+  emptyLabel,
+  descending = false,
+  preferredId = null,
+  preserveSelection = false,
+}) {
+  const select = document.getElementById(selectId);
+  if (!select) return [];
+  const previousValue = select.value;
+  const options = new Map();
+
+  contexts.forEach((ctx) => {
+    const id = ctx[idKey];
+    if (!id) return;
+    const label =
+      ctx[labelKey] ||
+      (idKey === "schoolId"
+        ? `School ${String(id).slice(0, 8)}`
+        : "Record");
+    const key = normalizeParentRecordFilterValue(label);
+    if (!options.has(key)) {
+      options.set(key, { label, ids: new Set(), isActive: false });
+    }
+    const entry = options.get(key);
+    entry.ids.add(String(id));
+    if (activeKey && ctx[activeKey]) {
+      entry.isActive = true;
+    }
+  });
+
+  const sorted = [...options.values()].sort((a, b) => {
+    if (descending) {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      return b.label.localeCompare(a.label, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
+    }
+    return a.label.localeCompare(b.label, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+  });
+
+  if (!sorted.length) {
+    const emptyOption = new Option(emptyLabel, "");
+    emptyOption.disabled = true;
+    select.replaceChildren(emptyOption);
+    return [];
+  }
+
+  select.replaceChildren();
+  sorted.forEach((option) => {
+    select.add(new Option(option.label, JSON.stringify([...option.ids])));
+  });
+
+  if (
+    preserveSelection &&
+    previousValue &&
+    [...select.options].some((opt) => opt.value === previousValue)
+  ) {
+    select.value = previousValue;
+  } else {
+    const preferredKey = preferredId ? String(preferredId) : null;
+    const preferredOption =
+      (preferredKey &&
+        sorted.find((opt) => opt.ids.has(preferredKey))) ||
+      sorted.find((opt) => opt.isActive) ||
+      sorted[0];
+    if (preferredOption) {
+      select.value = JSON.stringify([...preferredOption.ids]);
+    }
+  }
+
+  return parseParentRecordFilterIds(select.value);
+}
+
+function buildFeesFilters(changedSelectId = null) {
+  const allContexts = getFeesFilterContexts();
+  const student = parentRecordState.student;
+  const initialized = parentRecordState.feesInitialized;
+
+  const selectedSchoolIds = populateFeesSelect({
+    selectId: "recordSchoolFilter",
+    contexts: allContexts,
+    idKey: "schoolId",
+    labelKey: "schoolName",
+    emptyLabel: "No schools",
+    preferredId: student?.school_id,
+    preserveSelection: initialized,
+  });
+
+  const schoolContexts = selectedSchoolIds.length
+    ? allContexts.filter((ctx) =>
+        selectedSchoolIds.includes(String(ctx.schoolId || "")),
+      )
+    : allContexts;
+
+  const selectedYearIds = populateFeesSelect({
+    selectId: "recordYearFilter",
+    contexts: schoolContexts,
+    idKey: "yearId",
+    labelKey: "yearName",
+    activeKey: "yearActive",
+    emptyLabel: "No academic years",
+    descending: true,
+    preserveSelection: initialized && changedSelectId !== "recordSchoolFilter",
+  });
+
+  const yearMatched = selectedYearIds.length
+    ? schoolContexts.filter((ctx) =>
+        selectedYearIds.includes(String(ctx.yearId || "")),
+      )
+    : schoolContexts;
+  const classPool = yearMatched.length ? yearMatched : schoolContexts;
+
+  const selectedClassIds = populateFeesSelect({
+    selectId: "recordClassFilter",
+    contexts: classPool,
+    idKey: "classId",
+    labelKey: "className",
+    activeKey: "classActive",
+    emptyLabel: "No classes",
+    preferredId: student?.class_id,
+    preserveSelection:
+      initialized &&
+      !["recordSchoolFilter", "recordYearFilter"].includes(changedSelectId),
+  });
+
+  const classMatched = selectedClassIds.length
+    ? classPool.filter((ctx) =>
+        selectedClassIds.includes(String(ctx.classId || "")),
+      )
+    : classPool;
+  const termPool = classMatched.length ? classMatched : classPool;
+
+  populateFeesSelect({
+    selectId: "recordTermFilter",
+    contexts: termPool,
+    idKey: "termId",
+    labelKey: "termName",
+    activeKey: "termActive",
+    emptyLabel: "No semesters",
+    preserveSelection:
+      initialized &&
+      ![
+        "recordSchoolFilter",
+        "recordYearFilter",
+        "recordClassFilter",
+      ].includes(changedSelectId),
+  });
+
+  parentRecordState.feesInitialized = true;
+}
+
+function applySupabaseIdFilter(query, column, ids) {
+  if (!ids || !ids.length) return query;
+  return ids.length === 1 ? query.eq(column, ids[0]) : query.in(column, ids);
+}
+
+async function loadFilteredFeesData(client, studentId) {
+  const token = ++parentRecordState.feesLoadToken;
+  const schoolIds = parseParentRecordFilterIds(
+    document.getElementById("recordSchoolFilter")?.value,
+  );
+  const yearIds = parseParentRecordFilterIds(
+    document.getElementById("recordYearFilter")?.value,
+  );
+  const classIds = parseParentRecordFilterIds(
+    document.getElementById("recordClassFilter")?.value,
+  );
+  const termIds = parseParentRecordFilterIds(
+    document.getElementById("recordTermFilter")?.value,
+  );
+
+  if (
+    !parentRecordState.feeFilterRows.length ||
+    (!schoolIds.length &&
+      !yearIds.length &&
+      !classIds.length &&
+      !termIds.length)
+  ) {
+    parentRecordState.fees = [];
+    parentRecordState.payments = [];
+    return;
+  }
+
+  let feeQuery = client
+    .from("student_fees")
+    .select(
+      "id, student_id, school_id, total_fees, total_paid, balance, currency_code, status, fee_breakdown, created_at, class_id, academic_year_id, term_id, classes(id,name), academic_years(id,year_label), terms(id,name)",
+    )
+    .eq("student_id", studentId)
+    .order("created_at", { ascending: false });
+
+  feeQuery = applySupabaseIdFilter(feeQuery, "school_id", schoolIds);
+  feeQuery = applySupabaseIdFilter(feeQuery, "academic_year_id", yearIds);
+  feeQuery = applySupabaseIdFilter(feeQuery, "class_id", classIds);
+  feeQuery = applySupabaseIdFilter(feeQuery, "term_id", termIds);
+
+  const feeResult = await feeQuery;
+  if (feeResult.error) throw feeResult.error;
+  if (token !== parentRecordState.feesLoadToken) return;
+
+  const fees = feeResult.data || [];
+  let payments = [];
+  if (fees.length) {
+    const paymentResult = await client
+      .from("payment_transactions")
+      .select(
+        `id, student_id, school_id, amount, payment_method, reference_number, notes, created_at, student_fee_id,
+          payment_allocations (
+            id,
+            item_name,
+            amount,
+            fee_item_id
+          )`,
+      )
+      .eq("student_id", studentId)
+      .in(
+        "student_fee_id",
+        fees.map((fee) => fee.id),
+      )
+      .order("created_at", { ascending: false });
+    if (paymentResult.error) throw paymentResult.error;
+    if (token !== parentRecordState.feesLoadToken) return;
+    payments = paymentResult.data || [];
+  }
+
+  parentRecordState.fees = fees;
+  parentRecordState.payments = payments;
+}
+
+async function handleFeesFilterChange(client, studentId, changedSelectId) {
+  buildFeesFilters(changedSelectId);
+  const content = document.getElementById("parentRecordsContent");
+  if (content) {
+    content.setAttribute("aria-busy", "true");
+    content.innerHTML =
+      '<p class="parent-state">Loading fees &amp; payments…</p>';
+  }
+  try {
+    await loadFilteredFeesData(client, studentId);
+    renderParentRecords();
+  } catch (error) {
+    console.error("Failed to load filtered fees:", error);
+    if (content) {
+      content.setAttribute("aria-busy", "false");
+      content.innerHTML =
+        '<p class="parent-empty parent-error">Unable to load fees for the selected filters. Please try again.</p>';
+    }
+  }
+}
+
 function renderParentRecords() {
   const type = parentRecordState.view;
   const content = document.getElementById("parentRecordsContent");
@@ -716,9 +1048,17 @@ function renderParentRecords() {
     classId: parseParentRecordFilterIds(
       document.getElementById("recordClassFilter").value,
     ),
-    semesterNumber: Number(
-      document.getElementById("recordTermFilter").value || 0,
-    ),
+    ...(type === "fees"
+      ? {
+          termId: parseParentRecordFilterIds(
+            document.getElementById("recordTermFilter").value,
+          ),
+        }
+      : {
+          semesterNumber: Number(
+            document.getElementById("recordTermFilter").value || 0,
+          ),
+        }),
     periodId:
       type === "grades" || type === "attendance"
         ? parseParentRecordFilterIds(
@@ -738,7 +1078,9 @@ function renderParentRecords() {
   });
   content.setAttribute("aria-busy", "false");
   if (!visible.length) {
-    const hasAny = rows.length > 0;
+    const hasAny =
+      rows.length > 0 ||
+      (type === "fees" && parentRecordState.feeFilterRows.length > 0);
     content.innerHTML = `<p class="parent-empty">${hasAny ? "No records match these filters." : `No ${type === "fees" ? "fee or payment" : type} records are available for this student.`}</p>`;
     return;
   }
