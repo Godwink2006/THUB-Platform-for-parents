@@ -550,10 +550,7 @@ body.parent-auth-checking .parent-auth-loading {
   border: 0.5px solid #1f2937;
   color: #fff;
 }
-.parent-unlink-cancel:hover {
-  background: #111827;
-  border-color: #111827;
-}
+
 .parent-unlink-confirm {
   background: #b91c1c;
   border: 0.5px solid #b91c1c;
@@ -704,8 +701,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-record-tabs i {
   color: #2563eb;
 }
-.parent-record-link:hover,
-.parent-record-tabs a:hover,
+
 .parent-record-tabs a.is-active {
   background: #eaf1ff;
   border-color: #2563eb;
@@ -809,10 +805,6 @@ body.parent-auth-checking .parent-auth-loading {
   transition:
     background-color 0.15s ease,
     box-shadow 0.15s ease;
-}
-
-.parent-record-filter-button:hover {
-  background: #1d4ed8;
 }
 
 .parent-record-content {
@@ -1028,10 +1020,7 @@ body.parent-portal {
   background: #1d4ed8;
   font-size: 13px;
 }
-.parent-portal .parent-primary-button:hover,
-.parent-portal .parent-child-card button:hover {
-  background: #1e40af;
-}
+
 .parent-portal .parent-back-link {
   align-items: center;
   background: #1f2937;
@@ -1040,9 +1029,6 @@ body.parent-portal {
   margin: 0 0 16px;
   padding: 9px 13px;
   text-decoration: none;
-}
-.parent-portal .parent-back-link:hover {
-  background: #111827;
 }
 
 @media (max-width: 600px) {
@@ -1718,11 +1704,6 @@ body.parent-portal {
   font-size: 0.9rem;
 }
 
-.parent-portal .parent-record-link:hover {
-  background: #f9fbff;
-  color: #1747ad;
-}
-
 .parent-portal .parent-announcements {
   background: #fff;
   border: 1px solid #e4eaf2;
@@ -2304,13 +2285,6 @@ body.app-dark.parent-portal .parent-child-card button {
   color: #999;
 }
 
-body.app-dark.parent-portal .parent-child-card button:hover,
-body.app-dark.parent-portal .parent-record-tabs a:hover {
-  background: #444;
-  border-color: #555;
-  color: #999;
-}
-
 body.app-dark.parent-portal .parent-signout,
 body.app-dark.parent-portal .parent-back-link,
 body.app-dark.parent-portal .parent-refresh-button,
@@ -2431,14 +2405,6 @@ body.app-dark.parent-portal .my-profiles-form .savepassword-btn {
   color: #fff !important;
 }
 
-body.app-dark.parent-portal .parent-child-card button:hover,
-body.app-dark.parent-portal .parent-push-toggle:hover,
-body.app-dark.parent-portal .my-profiles-form .save-btn:hover,
-body.app-dark.parent-portal .my-profiles-form .savepassword-btn:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
-}
-
 body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle {
   background: #333;
   border-color: #555;
@@ -2468,10 +2434,6 @@ body.app-dark.parent-portal .parent-settings-list .parent-setting-row {
   background: #222 !important;
   border-color: #333 !important;
   color: #fff !important;
-}
-
-body.app-dark.parent-portal .parent-settings-list a.parent-setting-row:hover {
-  background: #333 !important;
 }
 
 body.app-dark.parent-portal .parent-setting-copy strong {
@@ -2511,22 +2473,11 @@ body.app-dark.parent-portal .avatar-upload-actions .upload-btn {
   color: #fff !important;
 }
 
-body.app-dark.parent-portal .avatar-upload-actions .upload-btn:hover {
-  background: #444 !important;
-  border-color: #666 !important;
-}
-
 body.app-dark.parent-portal .my-profiles-form .save-btn,
 body.app-dark.parent-portal .my-profiles-form .savepassword-btn {
   background: #2563eb !important;
   border: 1px solid #2563eb !important;
   color: #fff !important;
-}
-
-body.app-dark.parent-portal .my-profiles-form .save-btn:hover,
-body.app-dark.parent-portal .my-profiles-form .savepassword-btn:hover {
-  background: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
 }
 
 body.app-dark.parent-portal .my-profiles-form .cancel-btn {
