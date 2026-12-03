@@ -2187,6 +2187,22 @@ body.app-dark.parent-portal .my-profiles-form .cancel-btn {
   color: #999;
 }
 
+body.app-dark.parent-portal .my-profile-upload > img {
+  border-color: #333;
+}
+
+body.app-dark.parent-portal .avatar-upload-actions .upload-btn {
+  background: #2b3240;
+  border-color: #3b4659;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal .avatar-upload-actions .delete-photo-btn {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}
+
 body.app-dark.parent-portal #dashboardThemeToggle {
   background: #222;
   border-color: #444;

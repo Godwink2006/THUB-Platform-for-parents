@@ -84,6 +84,14 @@
   max-width: 120px;
 }
 
+.avatar-upload-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
 .avatar-upload-actions .upload-btn {
   align-items: center;
   background: #eff5ff;
@@ -96,6 +104,29 @@
   font-weight: 600;
   gap: 7px;
   padding: 8px 13px;
+}
+
+.avatar-upload-actions .delete-photo-btn {
+  align-items: center;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 20px;
+  color: #b91c1c; 
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 600;
+  gap: 7px;
+  padding: 8px 13px;
+}
+
+.avatar-upload-actions .delete-photo-btn[hidden] {
+  display: none;
+}
+
+.avatar-upload-actions .delete-photo-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .my-profiles-form .form-grid {

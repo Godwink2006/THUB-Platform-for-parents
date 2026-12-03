@@ -122,9 +122,11 @@ async function loadMyProfile() {
       email: user.email || profile.email || "",
       phone: profile.phone_number || "",
       photoUrl: avatarUrl,
+      rawPhotoUrl: profile.photo_url || null,
     };
 
     populateProfileForm(currentProfileData);
+    updateDeletePhotoButtonVisibility();
 
     checkProfileChanges();
   } catch (error) {
@@ -137,6 +139,119 @@ function populateProfileForm(data) {
   document.getElementById("emailAddress").value = data.email;
   document.getElementById("phoneNumber").value = data.phone;
   document.getElementById("profileAvatar").src = data.photoUrl;
+}
+
+function extractAvatarStoragePath(photoUrl) {
+  if (!photoUrl || typeof photoUrl !== "string") return null;
+  const marker = "/object/public/avatars/";
+  const idx = photoUrl.indexOf(marker);
+  if (idx === -1) return null;
+  const pathWithQuery = photoUrl.slice(idx + marker.length);
+  return pathWithQuery.split("?")[0] || null;
+}
+
+function clearParentDashboardCache(userId) {
+  if (!userId) return;
+  try {
+    localStorage.removeItem(`tHubParentDashboardCache:${userId}`);
+  } catch {}
+}
+
+function updateDeletePhotoButtonVisibility() {
+  const deleteBtn = document.getElementById("deleteProfilePhotoBtn");
+  const fileInput = document.getElementById("myProfilePhoto");
+  if (!deleteBtn) return;
+  const hasSelectedFile = Boolean(fileInput?.files?.length);
+  const hasSavedPhoto = Boolean(currentProfileData?.rawPhotoUrl);
+  deleteBtn.hidden = myProfileDetailsReadOnly || (!hasSelectedFile && !hasSavedPhoto);
+}
+
+async function handleDeleteProfilePhoto() {
+  if (myProfileDetailsReadOnly) {
+    showToast(
+      "Graduated or transferred students cannot edit profile information.",
+      "error",
+    );
+    return;
+  }
+
+  const deleteBtn = document.getElementById("deleteProfilePhotoBtn");
+  const fileInput = document.getElementById("myProfilePhoto");
+  const avatarImg = document.getElementById("profileAvatar");
+  const hasSelectedFile = Boolean(fileInput?.files?.length);
+  const savedPhotoUrl = currentProfileData?.rawPhotoUrl || null;
+
+  if (!hasSelectedFile && !savedPhotoUrl) {
+    updateDeletePhotoButtonVisibility();
+    return;
+  }
+
+  if (!savedPhotoUrl) {
+    if (fileInput) fileInput.value = "";
+    if (avatarImg) avatarImg.src = DEFAULT_AVATAR;
+    updateDeletePhotoButtonVisibility();
+    checkProfileChanges();
+    showToast("Selected photo removed.", "info");
+    return;
+  }
+
+  if (deleteBtn) {
+    deleteBtn.disabled = true;
+    deleteBtn.textContent = "Deleting…";
+  }
+
+  try {
+    const { data, error: authError } = await supabaseClient.auth.getUser();
+    if (authError) throw authError;
+    const user = data?.user;
+    if (!user) {
+      showMyProfileError({ status: 401 }, "profile");
+      return;
+    }
+
+    const { data: updatedProfile, error: updateError } = await supabaseClient
+      .from("profiles")
+      .update({ photo_url: null })
+      .eq("id", user.id)
+      .select("id");
+
+    if (updateError) throw updateError;
+    if (!updatedProfile || updatedProfile.length === 0) {
+      const noProfileRowError = new Error("Profile update returned no rows.");
+      noProfileRowError.code = "42501";
+      throw noProfileRowError;
+    }
+
+    const oldPath = extractAvatarStoragePath(savedPhotoUrl);
+    if (oldPath) {
+      const { error: removeError } = await supabaseClient.storage
+        .from("avatars")
+        .remove([oldPath]);
+      if (removeError) {
+        console.warn("Could not remove old profile photo from storage:", removeError);
+      }
+    }
+
+    if (fileInput) fileInput.value = "";
+    if (currentProfileData) {
+      currentProfileData.rawPhotoUrl = null;
+      currentProfileData.photoUrl = DEFAULT_AVATAR;
+    }
+    if (avatarImg) avatarImg.src = DEFAULT_AVATAR;
+    clearParentDashboardCache(user.id);
+    window.clearAuthContext?.();
+    showToast("Profile photo deleted.", "success");
+  } catch (err) {
+    showMyProfileError(err, "profile");
+  } finally {
+    if (deleteBtn) {
+      deleteBtn.disabled = false;
+      deleteBtn.innerHTML =
+        '<i class="fa-solid fa-trash" aria-hidden="true"></i> Delete Photo';
+    }
+    updateDeletePhotoButtonVisibility();
+    checkProfileChanges();
+  }
 }
 
 function compressImageToBlob(file, maxWidth = 800, quality = 0.7) {
@@ -240,7 +355,7 @@ async function handleUpdateProfile(event) {
   let emailUpdateRequested = false;
 
   try {
-    let photoUrl = currentProfileData?.photoUrl;
+    let photoUrl = currentProfileData?.rawPhotoUrl || null;
 
     if (fileInput && fileInput.files[0]) {
       const file = fileInput.files[0];
@@ -296,6 +411,8 @@ async function handleUpdateProfile(event) {
     }
 
     uploadedAvatarPath = null;
+    clearParentDashboardCache(user.id);
+    window.clearAuthContext?.();
 
     if (isEmailChanging) {
       showToast(
@@ -376,8 +493,13 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       if (currentProfileData) populateProfileForm(currentProfileData);
       if (fileInput) fileInput.value = "";
+      updateDeletePhotoButtonVisibility();
     });
   }
+
+  document
+    .getElementById("deleteProfilePhotoBtn")
+    ?.addEventListener("click", handleDeleteProfilePhoto);
 
   const passwordForm = document.getElementById("changeMyPassword");
   if (passwordForm) {
@@ -394,6 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         reader.readAsDataURL(file);
       }
+      updateDeletePhotoButtonVisibility();
     });
   }
 
