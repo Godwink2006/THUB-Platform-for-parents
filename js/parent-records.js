@@ -101,13 +101,25 @@ async function initializeParentRecords() {
       );
       return;
     }
-    const { data: link, error: linkError } = await client
-      .from("parent_student_links")
-      .select("student_id")
-      .eq("parent_user_id", user.id)
-      .eq("student_id", selectedStudentId)
-      .eq("status", "active")
-      .maybeSingle();
+    const [
+      { data: link, error: linkError },
+      { data: student, error: studentError },
+    ] = await Promise.all([
+      client
+        .from("parent_student_links")
+        .select("student_id")
+        .eq("parent_user_id", user.id)
+        .eq("student_id", selectedStudentId)
+        .eq("status", "active")
+        .maybeSingle(),
+      client
+        .from("students")
+        .select(
+          "id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(id, school_name), profiles(full_name, photo_url)",
+        )
+        .eq("id", selectedStudentId)
+        .single(),
+    ]);
     if (linkError) throw linkError;
     if (!link) {
       sessionStorage.removeItem(parentRecordStorageKey);
@@ -117,14 +129,6 @@ async function initializeParentRecords() {
       );
       return;
     }
-
-    const { data: student, error: studentError } = await client
-      .from("students")
-      .select(
-        "id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(id, school_name), profiles(full_name, photo_url)",
-      )
-      .eq("id", selectedStudentId)
-      .single();
     if (studentError) throw studentError;
     parentRecordState.student = student;
     document.getElementById("recordStudentName").textContent =
@@ -184,11 +188,24 @@ async function loadParentRecordData(
     parentRecordState.timetableBlockedForEnrollment = false;
     if (!student?.class_id || !student?.school_id) return;
 
-    const { data: enrollments, error: enrollmentError } = await client
-      .from("student_enrollments")
-      .select("enrollment_status")
-      .eq("student_id", studentId)
-      .eq("school_id", student.school_id);
+    const [
+      { data: enrollments, error: enrollmentError },
+      { data: timetables, error: timetableError },
+    ] = await Promise.all([
+      client
+        .from("student_enrollments")
+        .select("enrollment_status")
+        .eq("student_id", studentId)
+        .eq("school_id", student.school_id),
+      client
+        .from("timetables")
+        .select(
+          "id, status, academic_year_id, created_at, academic_years:academic_year_id(id,year_label,status)",
+        )
+        .eq("class_id", student.class_id)
+        .eq("school_id", student.school_id)
+        .order("created_at", { ascending: false }),
+    ]);
     if (enrollmentError) throw enrollmentError;
 
     parentRecordState.timetableBlockedForEnrollment = (enrollments || []).some(
@@ -201,14 +218,6 @@ async function loadParentRecordData(
     );
     if (parentRecordState.timetableBlockedForEnrollment) return;
 
-    const { data: timetables, error: timetableError } = await client
-      .from("timetables")
-      .select(
-        "id, status, academic_year_id, created_at, academic_years:academic_year_id(id,year_label,status)",
-      )
-      .eq("class_id", student.class_id)
-      .eq("school_id", student.school_id)
-      .order("created_at", { ascending: false });
     if (timetableError) throw timetableError;
     if (!timetables?.length) return;
 
@@ -264,10 +273,17 @@ async function loadParentRecordData(
     parentRecordState.timetable = timetable;
     parentRecordState.timetableLessons = lessons;
 
-    const { data: teachers, error: teachersError } = await client.rpc(
-      "parent_portal_timetable_teacher_names",
-      { p_student_id: studentId },
-    );
+    const [
+      { data: teachers, error: teachersError },
+      { data: classTeacherData, error: classTeacherError },
+    ] = await Promise.all([
+      client.rpc("parent_portal_timetable_teacher_names", {
+        p_student_id: studentId,
+      }),
+      client.rpc("student_timetable_teacher_names", {
+        p_class_id: student.class_id,
+      }),
+    ]);
     if (teachersError) {
       console.warn("Parent timetable teachers unavailable:", teachersError);
     } else {
@@ -285,10 +301,6 @@ async function loadParentRecordData(
       );
     }
 
-    const { data: classTeacherData, error: classTeacherError } =
-      await client.rpc("student_timetable_teacher_names", {
-        p_class_id: student.class_id,
-      });
     if (classTeacherError) {
       console.warn("Parent class teacher lookup unavailable:", classTeacherError);
     } else {
@@ -434,37 +446,13 @@ async function loadParentRecordData(
     await loadFilteredGradesData(client, studentId);
   }
 
-  const schoolIds = [
-    ...new Set(
-      [
-        ...(parentRecordState.fees || []).map((row) => row.school_id),
-        ...(parentRecordState.payments || []).map((row) => row.school_id),
-        ...(parentRecordState.attendance || []).map(
-          (row) => row.attendance?.school_id,
-        ),
-        ...(parentRecordState.grades || []).map((row) => row.grades?.school_id),
-      ].filter(Boolean),
-    ),
-  ];
-
-  if (schoolIds.length) {
-    const { data: schools, error } = await client
-      .from("schools")
-      .select("id,school_name")
-      .in("id", schoolIds);
-
-    if (error) console.error("Could not load parent school labels:", error);
-    else parentRecordState.schools = buildParentSchoolMap(schools);
-  }
-
+  if (!parentRecordState.schools) parentRecordState.schools = new Map();
   if (student?.school_id && student.schools?.school_name) {
-    if (!parentRecordState.schools) parentRecordState.schools = new Map();
     parentRecordState.schools.set(
       String(student.school_id),
       student.schools.school_name,
     );
   }
-
   for (const row of parentRecordState.attendance || []) {
     const s = row.attendance?.schools;
     if (s?.id && s.school_name) {
@@ -475,6 +463,37 @@ async function loadParentRecordData(
     const s = row.grades?.schools;
     if (s?.id && s.school_name) {
       parentRecordState.schools.set(String(s.id), s.school_name);
+    }
+  }
+
+  const missingSchoolIds = [
+    ...new Set(
+      [
+        ...(parentRecordState.fees || []).map((row) => row.school_id),
+        ...(parentRecordState.payments || []).map((row) => row.school_id),
+        ...(parentRecordState.attendance || []).map(
+          (row) => row.attendance?.school_id,
+        ),
+        ...(parentRecordState.grades || []).map((row) => row.grades?.school_id),
+      ]
+        .filter(Boolean)
+        .map(String),
+    ),
+  ].filter((id) => !parentRecordState.schools.has(id));
+
+  if (missingSchoolIds.length) {
+    const { data: schools, error } = await client
+      .from("schools")
+      .select("id,school_name")
+      .in("id", missingSchoolIds);
+
+    if (error) console.error("Could not load parent school labels:", error);
+    else {
+      for (const s of schools || []) {
+        if (s?.id && s.school_name) {
+          parentRecordState.schools.set(String(s.id), s.school_name);
+        }
+      }
     }
   }
 }
@@ -494,20 +513,6 @@ async function populateSchoolsFromFilterRows(
   getSchoolId = (row) => row.school_id,
   getSchoolObj = (row) => getOneRelation(row.schools),
 ) {
-  const schoolIds = [
-    ...new Set((filterRows || []).map(getSchoolId).filter(Boolean)),
-  ];
-  if (schoolIds.length) {
-    const { data: schools, error: schoolsError } = await client
-      .from("schools")
-      .select("id,school_name")
-      .in("id", schoolIds);
-    if (schoolsError) {
-      console.error("Could not load parent school labels:", schoolsError);
-    } else {
-      parentRecordState.schools = buildParentSchoolMap(schools);
-    }
-  }
   if (!parentRecordState.schools) parentRecordState.schools = new Map();
   if (student?.school_id && student.schools?.school_name) {
     parentRecordState.schools.set(
@@ -519,6 +524,27 @@ async function populateSchoolsFromFilterRows(
     const s = getSchoolObj(row);
     if (s?.id && s.school_name) {
       parentRecordState.schools.set(String(s.id), s.school_name);
+    }
+  }
+  const missingSchoolIds = [
+    ...new Set(
+      (filterRows || []).map(getSchoolId).filter(Boolean).map(String),
+    ),
+  ].filter((id) => !parentRecordState.schools.has(id));
+
+  if (missingSchoolIds.length) {
+    const { data: schools, error: schoolsError } = await client
+      .from("schools")
+      .select("id,school_name")
+      .in("id", missingSchoolIds);
+    if (schoolsError) {
+      console.error("Could not load parent school labels:", schoolsError);
+    } else {
+      for (const s of schools || []) {
+        if (s?.id && s.school_name) {
+          parentRecordState.schools.set(String(s.id), s.school_name);
+        }
+      }
     }
   }
 }

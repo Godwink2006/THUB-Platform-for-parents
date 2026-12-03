@@ -4,18 +4,31 @@ async function loadParentSettings() {
   try {
     const client = window.supabaseClient;
     if (!client) throw new Error("The parent portal could not connect.");
-    const { data: authData, error: authError } = await client.auth.getUser();
-    if (authError || !authData?.user) {
-      window.location.replace("/index.html");
-      return;
+    const authCtx =
+      typeof window.getAuthContext === "function"
+        ? await window.getAuthContext()
+        : null;
+    let user = authCtx?.user;
+    let profile = authCtx?.profile;
+
+    if (!user) {
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || !authData?.user) {
+        window.location.replace("/index.html");
+        return;
+      }
+      user = authData.user;
     }
 
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("role, status")
-      .eq("id", authData.user.id)
-      .single();
-    if (profileError) throw profileError;
+    if (!profile) {
+      const { data, error: profileError } = await client
+        .from("profiles")
+        .select("role, status")
+        .eq("id", user.id)
+        .single();
+      if (profileError) throw profileError;
+      profile = data;
+    }
     if (
       String(profile?.role || "").toLowerCase() !== "parent" ||
       String(profile?.status || "").toLowerCase() !== "active"

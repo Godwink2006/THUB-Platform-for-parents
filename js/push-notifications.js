@@ -42,8 +42,17 @@ window.initPushNotificationSetup = async function ({
     registration = await navigator.serviceWorker.register("/service-worker.js");
     const subscription = await registration.pushManager.getSubscription();
     if (subscription && Notification.permission === "granted") {
-      const { data: { user }, error: userError } = await window.supabaseClient.auth.getUser();
-      if (userError) throw userError;
+      const authCtx =
+        typeof window.getAuthContext === "function"
+          ? await window.getAuthContext()
+          : null;
+      let user = authCtx?.user || null;
+      if (!user) {
+        const { data: { user: fetchedUser }, error: userError } =
+          await window.supabaseClient.auth.getUser();
+        if (userError) throw userError;
+        user = fetchedUser;
+      }
       if (user) {
         const { data, error } = await window.supabaseClient
           .from("push_subscriptions")

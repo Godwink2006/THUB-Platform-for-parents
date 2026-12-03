@@ -57,11 +57,21 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
       return;
     }
 
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("id, full_name, role, status, photo_url")
-      .eq("id", user.id)
-      .single();
+    const [
+      { data: profile, error: profileError },
+      { data: links, error: linksError },
+    ] = await Promise.all([
+      client
+        .from("profiles")
+        .select("id, full_name, role, status, photo_url")
+        .eq("id", user.id)
+        .single(),
+      client
+        .from("parent_student_links")
+        .select("student_id, relationship")
+        .eq("parent_user_id", user.id)
+        .eq("status", "active"),
+    ]);
 
     window.renderParentPortalProfile(profile, user);
 
@@ -76,11 +86,6 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
       return;
     }
 
-    const { data: links, error: linksError } = await client
-      .from("parent_student_links")
-      .select("student_id, relationship")
-      .eq("parent_user_id", user.id)
-      .eq("status", "active");
     if (linksError) throw linksError;
 
     const studentIds = [...new Set((links || []).map((link) => link.student_id))];

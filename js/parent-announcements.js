@@ -10,18 +10,31 @@ async function loadParentAnnouncementsPage() {
   try {
     const client = window.supabaseClient;
     if (!client) throw new Error("The parent portal could not connect.");
-    const { data: authData, error: authError } = await client.auth.getUser();
-    if (authError || !authData?.user) {
-      window.location.replace("/index.html");
-      return;
+    const authCtx =
+      typeof window.getAuthContext === "function"
+        ? await window.getAuthContext()
+        : null;
+    let user = authCtx?.user;
+    let profile = authCtx?.profile;
+
+    if (!user) {
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || !authData?.user) {
+        window.location.replace("/index.html");
+        return;
+      }
+      user = authData.user;
     }
 
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("role, status")
-      .eq("id", authData.user.id)
-      .single();
-    if (profileError) throw profileError;
+    if (!profile) {
+      const { data, error: profileError } = await client
+        .from("profiles")
+        .select("role, status")
+        .eq("id", user.id)
+        .single();
+      if (profileError) throw profileError;
+      profile = data;
+    }
     if (
       String(profile?.role || "").toLowerCase() !== "parent" ||
       String(profile?.status || "").toLowerCase() !== "active"
@@ -39,13 +52,25 @@ async function loadParentAnnouncementsPage() {
       return;
     }
 
-    const { data: link, error: linkError } = await client
-      .from("parent_student_links")
-      .select("student_id")
-      .eq("parent_user_id", authData.user.id)
-      .eq("student_id", studentId)
-      .eq("status", "active")
-      .maybeSingle();
+    const [
+      { data: link, error: linkError },
+      { data: student, error: studentError },
+    ] = await Promise.all([
+      client
+        .from("parent_student_links")
+        .select("student_id")
+        .eq("parent_user_id", user.id)
+        .eq("student_id", studentId)
+        .eq("status", "active")
+        .maybeSingle(),
+      client
+        .from("students")
+        .select(
+          "id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(school_name), profiles(full_name, photo_url)",
+        )
+        .eq("id", studentId)
+        .maybeSingle(),
+    ]);
     if (linkError) throw linkError;
     if (!link) {
       sessionStorage.removeItem(parentAnnouncementStudentKey);
@@ -55,11 +80,6 @@ async function loadParentAnnouncementsPage() {
       return;
     }
 
-    const { data: student, error: studentError } = await client
-      .from("students")
-      .select("id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(school_name), profiles(full_name, photo_url)")
-      .eq("id", studentId)
-      .maybeSingle();
     if (studentError) throw studentError;
     if (!student) throw new Error("The selected student record is unavailable.");
 
@@ -114,11 +134,23 @@ async function loadStudentAnnouncements(client, student) {
   const requestId = ++parentAnnouncementRequestId;
   container.setAttribute("aria-busy", "true");
   try {
-    const { data: enrollments, error: enrollmentError } = await client
-      .from("student_enrollments")
-      .select("enrollment_status")
-      .eq("student_id", student.id)
-      .eq("school_id", student.school_id);
+    const today = new Date().toISOString().slice(0, 10);
+    const [
+      { data: enrollments, error: enrollmentError },
+      { data, error },
+    ] = await Promise.all([
+      client
+        .from("student_enrollments")
+        .select("enrollment_status")
+        .eq("student_id", student.id)
+        .eq("school_id", student.school_id),
+      client
+        .from("announcements")
+        .select("id, title, message, status, target_audience, expiry_date, created_at")
+        .eq("school_id", student.school_id)
+        .or(`expiry_date.is.null,expiry_date.gte.${today}`)
+        .order("created_at", { ascending: false }),
+    ]);
     if (enrollmentError) throw enrollmentError;
     if (requestId !== parentAnnouncementRequestId) return;
 
@@ -132,13 +164,6 @@ async function loadStudentAnnouncements(client, student) {
       return;
     }
 
-    const today = new Date().toISOString().slice(0, 10);
-    const { data, error } = await client
-      .from("announcements")
-      .select("id, title, message, status, target_audience, expiry_date, created_at")
-      .eq("school_id", student.school_id)
-      .or(`expiry_date.is.null,expiry_date.gte.${today}`)
-      .order("created_at", { ascending: false });
     if (error) throw error;
     if (requestId !== parentAnnouncementRequestId) return;
 
