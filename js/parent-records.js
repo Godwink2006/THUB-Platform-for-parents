@@ -879,6 +879,8 @@ function populateFeesSelect({
   labelKey,
   activeKey,
   emptyLabel,
+  includeAll = false,
+  allLabel = "All",
   descending = false,
   preferredId = null,
   preserveSelection = false,
@@ -922,20 +924,23 @@ function populateFeesSelect({
   });
 
   if (!sorted.length) {
-    const emptyOption = new Option(emptyLabel, "");
-    emptyOption.disabled = true;
-    select.replaceChildren(emptyOption);
+    if (includeAll) {
+      select.replaceChildren(new Option(allLabel, ""));
+    } else {
+      const emptyOption = new Option(emptyLabel, "");
+      emptyOption.disabled = true;
+      select.replaceChildren(emptyOption);
+    }
     return [];
   }
 
-  select.replaceChildren();
+  select.replaceChildren(...(includeAll ? [new Option(allLabel, "")] : []));
   sorted.forEach((option) => {
     select.add(new Option(option.label, JSON.stringify([...option.ids])));
   });
 
   if (
     preserveSelection &&
-    previousValue &&
     [...select.options].some((opt) => opt.value === previousValue)
   ) {
     select.value = previousValue;
@@ -1093,6 +1098,8 @@ function buildCascadingActiveFilters(type, changedSelectId = null) {
     labelKey: "termName",
     activeKey: "termActive",
     emptyLabel: "No semesters",
+    includeAll: type === "attendance" || type === "grades",
+    allLabel: "All semesters",
     preserveSelection:
       initialized &&
       ![

@@ -811,6 +811,7 @@ body.parent-auth-checking .parent-auth-loading {
   width: 100%;
 }
 .parent-table-container {
+  border: 1px solid rgb(219, 215, 215);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   width: 100%;
@@ -2601,5 +2602,6 @@ body.app-dark.parent-portal .parent-timetable-table .table-muted {
 }
 
 body.app-dark.parent-portal .parent-table-container {
+  border-color: #444;
   scrollbar-color: #666 #222;
 }
