@@ -176,16 +176,28 @@ async function loadStudentAnnouncements(client, student) {
     container.replaceChildren(...visible.map((announcement) => {
       const article = document.createElement("article");
       article.className = "parent-announcement";
-      article.dataset.status = ["Important", "Urgent"].includes(announcement.status)
-        ? announcement.status
-        : "Normal";
+      const status = String(announcement.status || "Normal").trim().toLowerCase();
+      article.dataset.status =
+        status === "urgent"
+          ? "Urgent"
+          : status === "important"
+            ? "Important"
+            : "Normal";
       const title = document.createElement("h3");
       title.textContent = announcement.title || "Announcement";
       const message = document.createElement("p");
       message.textContent = announcement.message || "";
       const meta = document.createElement("div");
       meta.className = "parent-announcement-meta";
-      meta.textContent = `${announcement.status || "Normal"} · ${announcement.created_at ? new Date(announcement.created_at).toLocaleDateString() : ""}`;
+      const statusLabel = document.createElement("span");
+      statusLabel.className = "parent-announcement-status";
+      statusLabel.dataset.status = article.dataset.status;
+      statusLabel.textContent = article.dataset.status;
+      const date = document.createElement("span");
+      date.textContent = announcement.created_at
+        ? new Date(announcement.created_at).toLocaleDateString()
+        : "";
+      meta.append(statusLabel, date);
       article.append(title, message, meta);
       return article;
     }));
