@@ -76,7 +76,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-topbar {
   align-items: center;
   background: #ffffff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   display: flex;
   justify-content: space-between;
   min-height: 72px;
@@ -108,7 +108,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-signout {
   align-items: center;
   background: transparent;
-  border: 0.5px solid #dce4ee;
+  border: 1px solid #dce4ee;
   color: #172033;
   cursor: pointer;
   display: inline-flex;
@@ -126,7 +126,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-push-card {
   align-items: center;
   background: #fff;
-  border: 0.5px solid #dbe4f0;
+  border: 1px solid #dbe4f0;
   display: flex;
   gap: 20px;
   justify-content: space-between;
@@ -210,7 +210,7 @@ body.parent-auth-checking .parent-auth-loading {
 .selected-student-panel,
 .parent-form {
   background: #ffffff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
 }
 
 .children-section {
@@ -237,7 +237,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-child-card {
   align-items: center;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   display: flex;
   gap: 14px;
   justify-content: space-between;
@@ -253,7 +253,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-student-avatar-shell {
   align-items: center;
   background: #eaf1ff;
-  border: 0.5px solid #dce4ee;
+  border: 1px solid #dce4ee;
   border-radius: 50%;
   color: #2563eb;
   display: inline-flex;
@@ -347,7 +347,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-record-author .parent-class-teacher-badge {
   align-self: flex-start;
-  border: 0.5px solid #a7f3d0;
+  border: 1px solid #a7f3d0;
   background: #ecfdf5;
   color: #047857;
   font-size: 0.65rem;
@@ -365,7 +365,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-timetable-class-teacher {
   align-items: center;
   background: #ecfdf5;
-  border: 0.5px solid #a7f3d0;
+  border: 1px solid #a7f3d0;
   color: #047857;
   display: inline-flex;
   flex-wrap: wrap;
@@ -391,7 +391,7 @@ body.parent-auth-checking .parent-auth-loading {
   margin: 0 0 6px;
 }
 .parent-portal .parent-link-search {
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   color: #0f172a;
   font: inherit;
   font-size: 13px;
@@ -408,7 +408,7 @@ body.parent-auth-checking .parent-auth-loading {
 
 .parent-portal .parent-link-row {
   align-items: center;
-  border: 0.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -547,7 +547,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-unlink-cancel {
   background: #1f2937;
-  border: 0.5px solid #1f2937;
+  border: 1px solid #1f2937;
   color: #fff;
 }
 
@@ -614,17 +614,17 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-signout-cancel {
   background: #1f2937;
-  border: 0.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   color: white;
 }
 .parent-signout-confirm {
   background: #b42318;
-  border: 0.5px solid #dc2626;
+  border: 1px solid #dc2626;
   color: white;
 }
 
 .parent-announcements {
-  border-top: 0.5px solid rgb(219, 215, 215);
+  border-top: 1px solid rgb(219, 215, 215);
   margin-top: 22px;
   padding-top: 18px;
 }
@@ -632,7 +632,7 @@ body.parent-auth-checking .parent-auth-loading {
   margin: 0 0 14px;
 }
 .parent-announcement {
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   margin-bottom: 12px;
   padding: 16px;
 }
@@ -686,7 +686,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-record-tabs a {
   align-items: center;
   background: #f7f9fc;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   color: #172033;
   display: flex;
   font-size: 0.9rem;
@@ -721,7 +721,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-record-panel {
   background: #ffffff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   margin-top: 20px;
   padding: 24px;
 }
@@ -766,7 +766,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-record-filters select {
   background: #fff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   color: #172033;
   font: inherit;
   min-height: 42px;
@@ -811,7 +811,6 @@ body.parent-auth-checking .parent-auth-loading {
   width: 100%;
 }
 .parent-table-container {
-  border: 1px solid rgb(219, 215, 215);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   width: 100%;
@@ -825,7 +824,7 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-record-content th,
 .parent-record-content td {
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   padding: 12px 10px;
   text-align: left;
   vertical-align: top;
@@ -906,7 +905,7 @@ body.parent-auth-checking .parent-auth-loading {
 .parent-form input,
 .parent-form select {
   background: white;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   color: #172033;
   font: inherit;
   min-height: 46px;
@@ -951,7 +950,7 @@ body.parent-portal {
 .parent-portal .parent-signout {
 
   background: #b42318;
-  border: 0.5px solid #dc2626;
+  border: 1px solid #dc2626;
   color: white;
 
   border: 0;
@@ -978,7 +977,7 @@ body.parent-portal {
 .parent-portal .selected-student-panel,
 .parent-portal .parent-form,
 .parent-portal .parent-record-panel {
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
 }
 .parent-portal .parent-form {
   gap: 8px;
@@ -1003,7 +1002,7 @@ body.parent-portal {
 .parent-portal .parent-form input,
 .parent-portal .parent-form select,
 .parent-portal .parent-record-filters select {
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   color: #0f172a;
   font-size: 13px;
   min-height: 40px;
@@ -1175,7 +1174,7 @@ body.parent-portal {
 
 .parent-stat-card {
   background: #ffffff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
@@ -1221,7 +1220,7 @@ body.parent-portal {
 
 .parent-profile-header-card {
   background: #ffffff;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   padding: 24px;
 }
 
@@ -1246,7 +1245,7 @@ body.parent-portal {
   font-weight: 700;
   font-size: 1.5rem;
   overflow: hidden;
-  border-top: 0.5px solid rgb(219, 215, 215);
+  border-top: 1px solid rgb(219, 215, 215);
 }
 
 .parent-avatar {
@@ -1277,7 +1276,7 @@ body.parent-portal {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
   padding-top: 16px;
-  border-top: 0.5px solid rgb(219, 215, 215);
+  border-top: 1px solid rgb(219, 215, 215);
 }
 
 .contact-pill {
@@ -1285,7 +1284,7 @@ body.parent-portal {
   align-items: center;
   gap: 12px;
   background: #f8fafc;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
   padding: 10px 14px;
 }
 
@@ -1294,7 +1293,7 @@ body.parent-portal {
   color: #2563eb;
   background: #ffffff;
   padding: 8px;
-  border: 0.5px solid rgb(219, 215, 215);
+  border: 1px solid rgb(219, 215, 215);
 }
 
 .pill-label {
@@ -1316,7 +1315,7 @@ body.parent-portal {
 .parent-profile-actions {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 0.5px solid rgb(219, 215, 215);
+  border-top: 1px solid rgb(219, 215, 215);
 }
 
 .btn-change-profile {
@@ -2602,6 +2601,5 @@ body.app-dark.parent-portal .parent-timetable-table .table-muted {
 }
 
 body.app-dark.parent-portal .parent-table-container {
-  border-color: #444;
   scrollbar-color: #666 #222;
 }
