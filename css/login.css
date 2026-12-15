@@ -341,13 +341,6 @@ i {
     position: relative;
   }
 
-  .login-btn,
-  .form-group input,
-  .login-card,
-  .home-screen-guide {
-    border-radius: 20px;
-  }
-
   .login-container {
     flex-direction: column;
     height: auto;
@@ -409,3 +402,10 @@ i {
     height: 48px;
   }
 }
+
+ .login-btn,
+  .form-group input,
+  .login-card,
+  .home-screen-guide {
+    border-radius: 20px;
+  }

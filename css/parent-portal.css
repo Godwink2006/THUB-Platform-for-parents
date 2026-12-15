@@ -816,6 +816,14 @@ body.parent-auth-checking .parent-auth-loading {
   width: 100%;
   margin-bottom: 20px;
 }
+.parent-grade-subject-group + .parent-grade-subject-group {
+  border-top: 1px solid #d8dee8;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.parent-grade-subject-group > h3 {
+  margin: 0 0 12px;
+}
 .parent-record-content table,
 .parent-table-container table {
   border-collapse: collapse;
@@ -1135,7 +1143,7 @@ body.parent-portal {
   .parent-form input,
   .parent-form select,
   .parent-stat-card {
-    border-radius: 10px;
+    border-radius: 20px;
   }
 }
 
@@ -2602,4 +2610,8 @@ body.app-dark.parent-portal .parent-timetable-table .table-muted {
 
 body.app-dark.parent-portal .parent-table-container {
   scrollbar-color: #666 #222;
+}
+
+body.app-dark.parent-portal .parent-grade-subject-group + .parent-grade-subject-group {
+  border-top-color: #444;
 }

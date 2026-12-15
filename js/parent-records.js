@@ -1928,41 +1928,57 @@ function renderGradesStats(records) {
 
 function renderGrades(records) {
   const statsHtml = renderGradesStats(records);
-  const rows = records
-    .map((row) => {
-      const grade = row.grades || {};
-      const ctx = getParentRecordContext(row, "grades");
-      const creatorId = grade.created_by ? String(grade.created_by) : null;
-      const creator =
-        (creatorId && parentRecordState.gradeCreators?.get(creatorId)) || null;
-      return `<tr><td>${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td><td>${parentEscape(grade.subjects?.name || "-")}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(row.score ?? "-")}</td><td>${parentEscape(grade.assessment_categories?.marks ?? "-")}</td></tr>`;
+  const recordsBySubject = new Map();
+  records.forEach((row) => {
+    const grade = row.grades || {};
+    const subjectName = String(grade.subjects?.name || "Unassigned subject");
+    if (!recordsBySubject.has(subjectName)) recordsBySubject.set(subjectName, []);
+    recordsBySubject.get(subjectName).push(row);
+  });
+
+  const subjectSections = [...recordsBySubject.entries()]
+    .sort(([subjectA], [subjectB]) => subjectA.localeCompare(subjectB))
+    .map(([subjectName, subjectRecords]) => {
+      const rows = subjectRecords
+        .map((row) => {
+          const grade = row.grades || {};
+          const ctx = getParentRecordContext(row, "grades");
+          const creatorId = grade.created_by ? String(grade.created_by) : null;
+          const creator =
+            (creatorId && parentRecordState.gradeCreators?.get(creatorId)) ||
+            null;
+          return `<tr><td>${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(row.score ?? "-")}</td><td>${parentEscape(grade.assessment_categories?.marks ?? "-")}</td></tr>`;
+        })
+        .join("");
+
+      return `
+        <section class="parent-grade-subject-group">
+          <h3>${parentEscape(subjectName)}</h3>
+          <div class="parent-table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>School</th>
+                  <th>Academic year</th>
+                  <th>Semester</th>
+                  <th>Class</th>
+                  <th>Assessment</th>
+                  <th>Category</th>
+                  <th>Entered by</th>
+                  <th>Score</th>
+                  <th>Maximum</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
     })
     .join("");
 
-  return `
-    ${statsHtml}
-    <h3>Grade records</h3>
-    <div class="parent-table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>School</th>
-            <th>Academic year</th>
-            <th>Semester</th>
-            <th>Class</th>
-            <th>Subject</th>
-            <th>Assessment</th>
-            <th>Category</th>
-            <th>Entered by</th>
-            <th>Score</th>
-            <th>Maximum</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-  `;
+  return `${statsHtml}<h3>Grade records</h3>${subjectSections}`;
 }
 
 function renderParentRecordAuthor(profile, profileId) {
