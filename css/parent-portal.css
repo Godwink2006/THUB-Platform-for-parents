@@ -1986,21 +1986,28 @@ body.parent-portal {
   gap: 8px;
 }
 .parent-message-history-item {
-  align-items: center;
+  align-items: start;
   background: #fff;
   border: 1px solid #dbe4f0;
   border-radius: 20px;
   display: grid;
   gap: 3px 8px;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   padding: 12px;
 }
-.parent-message-history-item strong {
+.parent-message-history-item > strong {
   font-size: 0.82rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .parent-message-history-item > span:nth-child(2) {
   color: #64748b;
   font-size: 0.72rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .parent-message-history-card-actions {
   align-items: center;
