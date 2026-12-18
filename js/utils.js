@@ -171,6 +171,8 @@ const PARENT_ONLY_PAGES = [
   "parent-dashboard.html",
   "parent-academics.html",
   "parent-announcements.html",
+  "parent-messages.html",
+  "parent-message-attendance.html",
   "parent-records.html",
   "parent-settings.html",
   "my-profile.html",

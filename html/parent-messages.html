@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Messages | T-HUB Parent Portal</title>
+    <link rel="stylesheet" href="/css/parent-portal.css" />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="/css/app-visuals.css" />
+  </head>
+  <body class="parent-portal">
+    <main class="parent-main parent-messages-main">
+      <section class="parent-academics-heading">
+        <h1>Messages to school</h1>
+        <p>Choose a topic to contact the right school team.</p>
+      </section>
+      <section class="parent-message-type-list" aria-label="Message types">
+        <a class="parent-message-type-card" href="parent-message-attendance.html">
+          <span class="parent-message-type-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+          <span><strong>Attendance</strong><small>Absence, expected late arrival, or attendance questions</small><em>Class teacher and school admin</em></span>
+          <i class="fa-solid fa-chevron-right parent-link-chevron" aria-hidden="true"></i>
+        </a>
+        <article class="parent-message-type-card is-coming-soon" aria-disabled="true">
+          <span class="parent-message-type-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+          <span><strong>Grades and assessments</strong><small>Quizzes, tests, exams, or a grade question</small><em>Class teacher and school admin · Coming soon</em></span>
+        </article>
+        <article class="parent-message-type-card is-coming-soon" aria-disabled="true">
+          <span class="parent-message-type-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+          <span><strong>Fees</strong><small>Payment or fee balance question</small><em>Finance and school admin · Coming soon</em></span>
+        </article>
+        <article class="parent-message-type-card is-coming-soon" aria-disabled="true">
+          <span class="parent-message-type-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+          <span><strong>Library</strong><small>Books, returns, or library questions</small><em>Librarian and school admin · Coming soon</em></span>
+        </article>
+        <article class="parent-message-type-card is-coming-soon" aria-disabled="true">
+          <span class="parent-message-type-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+          <span><strong>Other</strong><small>Anything that does not fit another topic</small><em>School admin · Coming soon</em></span>
+        </article>
+      </section>
+    </main>
+    <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+      <a href="parent-dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a href="parent-academics.html"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span></a>
+      <a class="is-active" href="parent-messages.html" aria-current="page"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span></a>
+      <a href="parent-settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/app-icons.js"></script>
+  </body>
+</html>

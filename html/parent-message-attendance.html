@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Attendance Message | T-HUB Parent Portal</title>
+    <link rel="stylesheet" href="/css/parent-portal.css" />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="/css/app-visuals.css" />
+  </head>
+  <body class="parent-portal">
+    <main class="parent-main parent-messages-main">
+      <section class="parent-academics-heading">
+        <h1>Attendance messages</h1>
+        <button id="openAttendanceMessageModal" class="parent-message-submit" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New message</button>
+      </section>
+      <p id="attendancePageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+      <section class="parent-message-history" aria-labelledby="attendanceMessageHistoryTitle">
+        <h2 id="attendanceMessageHistoryTitle">Message history</h2>
+        <div id="parentAttendanceMessageHistory"><p class="parent-state">Loading messages…</p></div>
+      </section>
+
+      <dialog id="attendanceMessageModal" class="parent-message-modal" aria-labelledby="attendanceMessageModalTitle">
+        <div class="parent-message-modal-header">
+          <div><h2 id="attendanceMessageModalTitle">New attendance message</h2><p>Send an absence, expected late arrival, or attendance concern.</p></div>
+          <button id="closeAttendanceMessageModal" class="parent-message-modal-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <p class="parent-message-recipient-note"><i class="fa-solid fa-users" aria-hidden="true"></i> Sent to the class teacher and school admin. If no class teacher is assigned, the admin will receive it.</p>
+        <form id="parentAttendanceMessageForm" class="parent-message-form">
+          <label for="messageStudent">Student</label>
+          <select id="messageStudent" name="student_id" required disabled>
+            <option value="">Loading linked students…</option>
+          </select>
+
+        <label for="attendanceMessageDate">Date this message concerns</label>
+        <input id="attendanceMessageDate" name="event_date" type="date" required />
+
+        <label for="attendanceMessageTopic">Topic</label>
+        <select id="attendanceMessageTopic" name="topic" required>
+          <option value="late_arrival">Expected late arrival</option>
+          <option value="absence">Planned or reported absence</option>
+          <option value="attendance_question">Attendance question</option>
+        </select>
+
+        <label for="attendanceMessageTime">Expected arrival time <span>(optional)</span></label>
+        <input id="attendanceMessageTime" name="estimated_arrival" type="time" />
+
+        <label for="attendanceMessageSubject">Subject</label>
+        <input id="attendanceMessageSubject" name="subject" type="text" maxlength="120" placeholder="For example: Mercy will arrive late" required />
+
+        <label for="attendanceMessageBody">Message</label>
+        <textarea id="attendanceMessageBody" name="body" rows="5" maxlength="5000" placeholder="Explain the absence, expected arrival, or concern…" required></textarea>
+
+        <label for="attendanceMessageFiles">Attachments <span>(up to 5 files, 10 MB each)</span></label>
+        <input id="attendanceMessageFiles" name="attachments" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,text/plain" />
+        <p class="parent-message-file-help">PDF, JPG, PNG, WebP, and text files are accepted.</p>
+
+          <div class="parent-message-modal-actions">
+            <button id="cancelAttendanceMessageModal" class="parent-message-cancel" type="button">Cancel</button>
+            <button id="sendAttendanceMessage" class="parent-message-submit" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message</button>
+          </div>
+          <p id="parentMessageFormStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+        </form>
+      </dialog>
+    </main>
+    <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+      <a href="parent-dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a href="parent-academics.html"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span></a>
+      <a class="is-active" href="parent-messages.html" aria-current="page"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span></a>
+      <a href="parent-settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/parent-message-attendance.js"></script>
+    <script src="/js/app-icons.js"></script>
+  </body>
+</html>
