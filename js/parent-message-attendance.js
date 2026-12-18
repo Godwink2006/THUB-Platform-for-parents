@@ -313,7 +313,7 @@ function renderAttendanceMessageHistory(messages) {
       const replyCard = document.createElement("div");
       replyCard.className = "parent-message-history-reply";
       const replyHeading = document.createElement("strong");
-      replyHeading.textContent = `School reply · ${new Date(reply.created_at).toLocaleString()}`;
+      replyHeading.textContent = `Reply by school staff · ${new Date(reply.created_at).toLocaleString()}`;
       const replyBody = document.createElement("p");
       replyBody.textContent = reply.body;
       replyCard.append(replyHeading, replyBody);

@@ -1954,11 +1954,13 @@ body.parent-portal {
 }
 .parent-message-history-item {
   align-items: center;
-  border-top: 1px solid #e2e8f0;
+  background: #fff;
+  border: 1px solid #dbe4f0;
+  border-radius: 20px;
   display: grid;
   gap: 3px 8px;
   grid-template-columns: minmax(0, 1fr) auto;
-  padding-top: 10px;
+  padding: 12px;
 }
 .parent-message-history-item strong {
   font-size: 0.82rem;
@@ -3076,6 +3078,7 @@ body.app-dark.parent-portal .parent-message-form textarea {
 }
 
 body.app-dark.parent-portal .parent-message-history-item {
+  background: #2a2a2a;
   border-color: #444;
 }
 body.app-dark.parent-portal .parent-message-history-body,
