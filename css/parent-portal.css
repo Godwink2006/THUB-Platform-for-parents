@@ -1917,6 +1917,38 @@ body.parent-portal {
 .parent-message-file-help {
   margin: -5px 0 2px;
 }
+.parent-message-form input[type="file"] {
+  background: #f8fafc;
+  border: 1px dashed #b8c7dc;
+  border-radius: 20px;
+  color: #475569;
+  cursor: pointer;
+  min-height: 54px;
+  padding: 7px;
+}
+.parent-message-form input[type="file"]::file-selector-button,
+.parent-message-form input[type="file"]::-webkit-file-upload-button {
+  background: #eaf1ff;
+  border: 1px solid #c7d8ff;
+  border-radius: 20px;
+  color: #1d4ed8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-right: 12px;
+  padding: 9px 13px;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.parent-message-form input[type="file"]:hover::file-selector-button,
+.parent-message-form input[type="file"]:hover::-webkit-file-upload-button {
+  background: #dbeafe;
+  border-color: #93b4f5;
+}
+.parent-message-form input[type="file"]:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 22%);
+  outline-offset: 2px;
+}
 .parent-message-submit {
   background: #2563eb;
   border: 0;
@@ -3203,6 +3235,22 @@ body.app-dark.parent-portal .parent-message-form textarea {
   background: #333;
   border-color: #555;
   color: #fff;
+}
+body.app-dark.parent-portal .parent-message-form input[type="file"] {
+  background: #292929;
+  border-color: #555;
+  color: #ddd;
+}
+body.app-dark.parent-portal .parent-message-form input[type="file"]::file-selector-button,
+body.app-dark.parent-portal .parent-message-form input[type="file"]::-webkit-file-upload-button {
+  background: #383838;
+  border-color: #5a5a5a;
+  color: #bfdbfe;
+}
+body.app-dark.parent-portal .parent-message-form input[type="file"]:hover::file-selector-button,
+body.app-dark.parent-portal .parent-message-form input[type="file"]:hover::-webkit-file-upload-button {
+  background: #444;
+  border-color: #707070;
 }
 
 body.app-dark.parent-portal .parent-message-history-item {
