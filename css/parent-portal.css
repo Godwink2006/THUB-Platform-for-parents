@@ -1988,6 +1988,7 @@ body.parent-portal {
 .parent-message-history-reply strong {
   color: #475569;
   font-size: 0.7rem;
+  overflow-wrap: anywhere;
 }
 .parent-message-history-conversation,
 .parent-message-history-attachments {

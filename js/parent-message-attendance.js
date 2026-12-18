@@ -1,6 +1,6 @@
 const PARENT_MESSAGE_BUCKET = "parent-message-attachments";
 const PARENT_SELECTED_STUDENT_KEY = "tHubParentSelectedStudentId";
-const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:";
+const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:v2:";
 let attendanceMessageUser = null;
 
 document.addEventListener("DOMContentLoaded", initializeAttendanceMessagePage);
@@ -218,11 +218,9 @@ async function loadAttendanceMessageHistory() {
       .from("students")
       .select("id, student_id, profiles(full_name)")
       .in("id", studentIds),
-    window.supabaseClient
-      .from("parent_message_replies")
-      .select("message_id, body, created_at")
-      .in("message_id", messageIds)
-      .order("created_at", { ascending: true }),
+    window.supabaseClient.rpc("get_parent_message_replies", {
+      p_message_ids: messageIds,
+    }),
     window.supabaseClient
       .from("parent_message_attachments")
       .select("id, message_id, object_path, file_name, content_type, size_bytes")
@@ -313,7 +311,11 @@ function renderAttendanceMessageHistory(messages) {
       const replyCard = document.createElement("div");
       replyCard.className = "parent-message-history-reply";
       const replyHeading = document.createElement("strong");
-      replyHeading.textContent = `Reply by school staff · ${new Date(reply.created_at).toLocaleString()}`;
+      const replyBy = reply.author_name || "School staff";
+      const replyRole = reply.author_role
+        ? ` · ${reply.author_role.charAt(0).toUpperCase()}${reply.author_role.slice(1)}`
+        : "";
+      replyHeading.textContent = `Reply by ${replyBy}${replyRole} · ${new Date(reply.created_at).toLocaleString()}`;
       const replyBody = document.createElement("p");
       replyBody.textContent = reply.body;
       replyCard.append(replyHeading, replyBody);
@@ -359,7 +361,12 @@ function saveAttendanceMessageHistory(messages) {
     estimated_arrival: message.estimated_arrival || null,
     status: message.status,
     created_at: message.created_at,
-    replies: (message.replies || []).map((reply) => ({ body: reply.body, created_at: reply.created_at })),
+    replies: (message.replies || []).map((reply) => ({
+      body: reply.body,
+      created_at: reply.created_at,
+      author_name: reply.author_name || null,
+      author_role: reply.author_role || null,
+    })),
     attachments: (message.attachments || []).map((attachment) => ({
       file_name: attachment.file_name,
       content_type: attachment.content_type,
