@@ -1954,6 +1954,15 @@ body.parent-portal {
   gap: 12px;
   justify-content: space-between;
 }
+@media (max-width: 520px) {
+  .parent-message-history-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .parent-message-history-filter {
+    min-width: 100%;
+  }
+}
 .parent-message-history-filter {
   color: #475569;
   display: grid;
@@ -1965,7 +1974,7 @@ body.parent-portal {
 .parent-message-history-filter select {
   background: #fff;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 20px;
   color: #172033;
   font: inherit;
   font-size: 0.78rem;
@@ -2002,10 +2011,10 @@ body.parent-portal {
 }
 .parent-message-delete {
   align-items: center;
-  background: #fff1f2;
+  background: #be123c;
   border: 1px solid #fecdd3;
-  border-radius: 10px;
-  color: #be123c;
+  border-radius: 20px;
+  color: #ffff;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
