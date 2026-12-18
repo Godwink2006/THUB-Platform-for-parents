@@ -80,6 +80,15 @@
         </form>
       </dialog>
     </main>
+    <dialog id="deleteAttendanceMessageDialog" class="parent-message-delete-dialog" aria-labelledby="deleteAttendanceMessageTitle" aria-describedby="deleteAttendanceMessageDescription">
+      <h2 id="deleteAttendanceMessageTitle">Delete this sent message?</h2>
+      <p id="deleteAttendanceMessageDescription">It will be removed from the school inbox too.</p>
+      <p id="deleteAttendanceMessageStatus" class="parent-message-delete-status" role="status" aria-live="polite"></p>
+      <div class="parent-message-delete-actions">
+        <button id="cancelDeleteAttendanceMessage" class="parent-message-delete-cancel" type="button">Cancel</button>
+        <button id="confirmDeleteAttendanceMessage" class="parent-message-delete-confirm" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete message</button>
+      </div>
+    </dialog>
     <dialog id="parentMessageAttachmentPreview" class="parent-message-preview-dialog" aria-label="Attachment preview">
       <button id="closeParentMessagePreview" class="parent-message-preview-close" type="button" aria-label="Close preview"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       <img id="parentMessagePreviewImage" alt="Attendance message attachment preview" />

@@ -2018,10 +2018,10 @@ body.parent-portal {
 }
 .parent-message-delete {
   align-items: center;
-  background: #be123c;
-  border: 1px solid #fecdd3;
   border-radius: 20px;
-  color: #ffff;
+  background: #dc2626;
+  color: #ffffff;
+  border: 0.5px solid #b91c1c;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -2243,6 +2243,68 @@ body.parent-portal {
   font-weight: 600;
   padding: 10px 14px;
   border-radius: 20px;
+}
+.parent-message-delete-dialog {
+  background: #fff;
+  border: 1px solid #dbe4f0;
+  border-radius: 20px;
+  color: #172033;
+  margin: auto;
+  max-width: 380px;
+  padding: 18px;
+  width: calc(100% - 32px);
+}
+.parent-message-delete-dialog::backdrop {
+  background: rgb(15 23 42 / 58%);
+  backdrop-filter: blur(2px);
+}
+.parent-message-delete-dialog h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.parent-message-delete-dialog > p {
+  color: #64748b;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.parent-message-delete-dialog > .parent-message-delete-status:not(:empty) {
+  color: #15803d;
+  font-size: 0.75rem;
+}
+.parent-message-delete-dialog > .parent-message-delete-status.is-error {
+  color: #b91c1c;
+}
+.parent-message-delete-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.parent-message-delete-actions button {
+  border: 1px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+.parent-message-delete-cancel {
+   border: 0.5px solid #d1d5db;
+  background: #1f2937;
+  color: #ffff;
+}
+.parent-message-delete-confirm {
+   background: #dc2626;
+  color: #ffffff;
+  border: 0.5px solid #b91c1c;
+}
+.parent-message-delete-confirm:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 @media (max-width: 520px) {
   .parent-messages-main .parent-academics-heading {
@@ -3184,6 +3246,20 @@ body.app-dark.parent-portal .parent-message-modal {
   background: #222;
   border-color: #444;
   color: #fff;
+}
+body.app-dark.parent-portal .parent-message-delete-dialog {
+  background: #222;
+  border-color: #444;
+  color: #fff;
+}
+body.app-dark.parent-portal .parent-message-delete-dialog > p { color: #aaa; }
+body.app-dark.parent-portal .parent-message-delete-dialog > .parent-message-delete-status.is-error {
+  color: #fca5a5;
+}
+body.app-dark.parent-portal .parent-message-delete-cancel {
+  background: #333;
+  border-color: #555 !important;
+  color: #eee;
 }
 body.app-dark.parent-portal .parent-message-modal-header p {
   color: #aaa;

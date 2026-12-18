@@ -3,6 +3,7 @@ const PARENT_SELECTED_STUDENT_KEY = "tHubParentSelectedStudentId";
 const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:v2:";
 let attendanceMessageUser = null;
 let attendanceMessageHistory = [];
+let pendingAttendanceMessageDeleteId = null;
 
 document.addEventListener("DOMContentLoaded", initializeAttendanceMessagePage);
 
@@ -80,10 +81,30 @@ async function initializeAttendanceMessagePage() {
       .addEventListener("submit", submitAttendanceMessage);
     document.getElementById("attendanceMessageTypeFilter")
       .addEventListener("change", () => renderAttendanceMessageHistory(attendanceMessageHistory));
+    const deleteDialog = document.getElementById("deleteAttendanceMessageDialog");
+    const deleteConfirmButton = document.getElementById("confirmDeleteAttendanceMessage");
+    document.getElementById("cancelDeleteAttendanceMessage").addEventListener("click", () => {
+      pendingAttendanceMessageDeleteId = null;
+      deleteDialog.close();
+    });
+    deleteDialog.addEventListener("click", (event) => {
+      if (event.target === deleteDialog) {
+        pendingAttendanceMessageDeleteId = null;
+        deleteDialog.close();
+      }
+    });
+    deleteDialog.addEventListener("cancel", () => {
+      pendingAttendanceMessageDeleteId = null;
+    });
+    deleteConfirmButton.addEventListener("click", () => {
+      if (pendingAttendanceMessageDeleteId) {
+        deleteAttendanceMessage(pendingAttendanceMessageDeleteId, deleteConfirmButton);
+      }
+    });
     document.getElementById("parentAttendanceMessageHistory")
       .addEventListener("click", (event) => {
         const button = event.target.closest("[data-delete-message-id]");
-        if (button) deleteAttendanceMessage(button.dataset.deleteMessageId, button);
+        if (button) openAttendanceMessageDeleteDialog(button.dataset.deleteMessageId);
       });
     await loadAttendanceMessageHistory();
   } catch (error) {
@@ -357,12 +378,30 @@ function renderAttendanceMessageHistory(messages) {
   container.replaceChildren(list);
 }
 
+function openAttendanceMessageDeleteDialog(messageId) {
+  const message = attendanceMessageHistory.find((item) => item.id === messageId);
+  if (!message || message.status !== "open") return;
+
+  pendingAttendanceMessageDeleteId = message.id;
+  document.getElementById("deleteAttendanceMessageDescription").textContent =
+    `“${message.subject}” will be removed from your history and the school inbox.`;
+  document.getElementById("deleteAttendanceMessageStatus").textContent = "";
+  document.getElementById("confirmDeleteAttendanceMessage").disabled = false;
+  document.getElementById("confirmDeleteAttendanceMessage").innerHTML =
+    '<i class="fa-solid fa-trash" aria-hidden="true"></i> Delete message';
+  document.getElementById("deleteAttendanceMessageDialog").showModal();
+  document.getElementById("cancelDeleteAttendanceMessage").focus();
+}
+
 async function deleteAttendanceMessage(messageId, button) {
   const message = attendanceMessageHistory.find((item) => item.id === messageId);
   if (!message || message.status !== "open" || !attendanceMessageUser) return;
-  if (!window.confirm(`Delete “${message.subject}”? This removes it from the school inbox too.`)) return;
 
   button.disabled = true;
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Deleting…';
+  const dialogStatus = document.getElementById("deleteAttendanceMessageStatus");
+  dialogStatus.textContent = "";
+  dialogStatus.classList.remove("is-error");
   try {
     const { data, error } = await window.supabaseClient
       .from("parent_messages")
@@ -388,13 +427,18 @@ async function deleteAttendanceMessage(messageId, button) {
       cleanupFailed = Boolean(storageError);
       if (storageError) console.warn("Message deleted, but an attachment could not be removed:", storageError);
     }
+    pendingAttendanceMessageDeleteId = null;
+    document.getElementById("deleteAttendanceMessageDialog").close();
     setAttendancePageStatus(cleanupFailed
       ? "Message deleted. One or more attachments could not be removed."
       : "Message deleted.");
   } catch (error) {
     console.error("Could not delete parent message:", error);
-    setAttendancePageStatus(error.message || "Could not delete this message.", true);
+    dialogStatus.textContent = error.message || "Could not delete this message.";
+    dialogStatus.classList.add("is-error");
+  } finally {
     button.disabled = false;
+    button.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i> Delete message';
   }
 }
 
