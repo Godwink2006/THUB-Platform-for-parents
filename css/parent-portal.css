@@ -1948,6 +1948,30 @@ body.parent-portal {
   font-size: 1rem;
   margin: 0;
 }
+.parent-message-history-header {
+  align-items: end;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.parent-message-history-filter {
+  color: #475569;
+  display: grid;
+  font-size: 0.7rem;
+  font-weight: 600;
+  gap: 4px;
+  min-width: min(100%, 190px);
+}
+.parent-message-history-filter select {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  color: #172033;
+  font: inherit;
+  font-size: 0.78rem;
+  min-height: 40px;
+  padding: 8px 10px;
+}
 .parent-message-history-list {
   display: grid;
   gap: 8px;
@@ -1968,6 +1992,31 @@ body.parent-portal {
 .parent-message-history-item > span:nth-child(2) {
   color: #64748b;
   font-size: 0.72rem;
+}
+.parent-message-history-card-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+.parent-message-delete {
+  align-items: center;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 10px;
+  color: #be123c;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 6px;
+  padding: 7px 10px;
+}
+.parent-message-delete:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 .parent-message-history-body,
 .parent-message-history-reply p {
@@ -3081,6 +3130,17 @@ body.app-dark.parent-portal .parent-message-form textarea {
 body.app-dark.parent-portal .parent-message-history-item {
   background: #2a2a2a;
   border-color: #444;
+}
+body.app-dark.parent-portal .parent-message-history-filter { color: #ccc; }
+body.app-dark.parent-portal .parent-message-history-filter select {
+  background: #333;
+  border-color: #555;
+  color: #fff;
+}
+body.app-dark.parent-portal .parent-message-delete {
+  background: #3a1f22;
+  border-color: #65343b;
+  color: #fda4af;
 }
 body.app-dark.parent-portal .parent-message-history-body,
 body.app-dark.parent-portal .parent-message-history-reply p {

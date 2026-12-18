@@ -2,6 +2,7 @@ const PARENT_MESSAGE_BUCKET = "parent-message-attachments";
 const PARENT_SELECTED_STUDENT_KEY = "tHubParentSelectedStudentId";
 const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:v2:";
 let attendanceMessageUser = null;
+let attendanceMessageHistory = [];
 
 document.addEventListener("DOMContentLoaded", initializeAttendanceMessagePage);
 
@@ -77,6 +78,13 @@ async function initializeAttendanceMessagePage() {
     });
     document.getElementById("parentAttendanceMessageForm")
       .addEventListener("submit", submitAttendanceMessage);
+    document.getElementById("attendanceMessageTypeFilter")
+      .addEventListener("change", () => renderAttendanceMessageHistory(attendanceMessageHistory));
+    document.getElementById("parentAttendanceMessageHistory")
+      .addEventListener("click", (event) => {
+        const button = event.target.closest("[data-delete-message-id]");
+        if (button) deleteAttendanceMessage(button.dataset.deleteMessageId, button);
+      });
     await loadAttendanceMessageHistory();
   } catch (error) {
     console.error("Could not initialize attendance messages:", error);
@@ -270,13 +278,18 @@ async function loadAttendanceMessageHistory() {
 function renderAttendanceMessageHistory(messages) {
   const container = document.getElementById("parentAttendanceMessageHistory");
   if (!container) return;
-  if (!messages.length) {
+  attendanceMessageHistory = Array.isArray(messages) ? messages : [];
+  const typeFilter = document.getElementById("attendanceMessageTypeFilter")?.value || "all";
+  const visibleMessages = attendanceMessageHistory.filter((message) =>
+    typeFilter === "all" || message.topic === typeFilter,
+  );
+  if (!visibleMessages.length) {
     container.innerHTML = '<p class="parent-state">No attendance messages sent yet.</p>';
     return;
   }
   const list = document.createElement("div");
   list.className = "parent-message-history-list";
-  messages.forEach((message) => {
+  visibleMessages.forEach((message) => {
     const item = document.createElement("article");
     item.className = "parent-message-history-item";
     const heading = document.createElement("strong");
@@ -292,7 +305,18 @@ function renderAttendanceMessageHistory(messages) {
     const status = document.createElement("span");
     status.className = `parent-message-status is-${message.status}`;
     status.textContent = message.status === "resolved" ? "Resolved" : "Sent";
-    item.append(heading, details, body, status);
+    const actions = document.createElement("div");
+    actions.className = "parent-message-history-card-actions";
+    actions.append(status);
+    if (message.status === "open") {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "parent-message-delete";
+      deleteButton.dataset.deleteMessageId = message.id;
+      deleteButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span>';
+      actions.append(deleteButton);
+    }
+    item.append(heading, details, body, actions);
     const messageAttachments = message.attachments || [];
     if (messageAttachments.length) item.append(renderParentMessageAttachments(messageAttachments));
     const replyList = message.replies || [];
@@ -325,6 +349,47 @@ function renderAttendanceMessageHistory(messages) {
     list.append(item);
   });
   container.replaceChildren(list);
+}
+
+async function deleteAttendanceMessage(messageId, button) {
+  const message = attendanceMessageHistory.find((item) => item.id === messageId);
+  if (!message || message.status !== "open" || !attendanceMessageUser) return;
+  if (!window.confirm(`Delete “${message.subject}”? This removes it from the school inbox too.`)) return;
+
+  button.disabled = true;
+  try {
+    const { data, error } = await window.supabaseClient
+      .from("parent_messages")
+      .delete()
+      .eq("id", message.id)
+      .eq("sender_id", attendanceMessageUser.id)
+      .eq("status", "open")
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Only sent messages can be deleted.");
+
+    attendanceMessageHistory = attendanceMessageHistory.filter((item) => item.id !== message.id);
+    saveAttendanceMessageHistory(attendanceMessageHistory);
+    renderAttendanceMessageHistory(attendanceMessageHistory);
+
+    const objectPaths = (message.attachments || []).map((attachment) => attachment.object_path).filter(Boolean);
+    let cleanupFailed = false;
+    if (objectPaths.length) {
+      const { error: storageError } = await window.supabaseClient.storage
+        .from(PARENT_MESSAGE_BUCKET)
+        .remove(objectPaths);
+      cleanupFailed = Boolean(storageError);
+      if (storageError) console.warn("Message deleted, but an attachment could not be removed:", storageError);
+    }
+    setAttendancePageStatus(cleanupFailed
+      ? "Message deleted. One or more attachments could not be removed."
+      : "Message deleted.");
+  } catch (error) {
+    console.error("Could not delete parent message:", error);
+    setAttendancePageStatus(error.message || "Could not delete this message.", true);
+    button.disabled = false;
+  }
 }
 
 function attendanceHistoryCacheKey() {

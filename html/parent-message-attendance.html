@@ -22,7 +22,18 @@
       </section>
       <p id="attendancePageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
       <section class="parent-message-history" aria-labelledby="attendanceMessageHistoryTitle">
-        <h2 id="attendanceMessageHistoryTitle">Message history</h2>
+        <div class="parent-message-history-header">
+          <h2 id="attendanceMessageHistoryTitle">Message history</h2>
+          <label class="parent-message-history-filter" for="attendanceMessageTypeFilter">
+            <span>Filter by type</span>
+            <select id="attendanceMessageTypeFilter">
+              <option value="all">All types</option>
+              <option value="late_arrival">Expected late arrival</option>
+              <option value="absence">Absence</option>
+              <option value="attendance_question">Attendance question</option>
+            </select>
+          </label>
+        </div>
         <div id="parentAttendanceMessageHistory"><p class="parent-state">Loading messages…</p></div>
       </section>
 
