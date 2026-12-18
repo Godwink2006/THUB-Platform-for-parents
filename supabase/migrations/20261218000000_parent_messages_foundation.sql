@@ -289,7 +289,7 @@ begin
       )
       and assignment.is_class_teacher is true
       and lower(btrim(coalesce(assignment.status, ''))) = 'active'
-    on conflict (message_id, recipient_id) do nothing;
+    on conflict on constraint parent_message_recipients_pkey do nothing;
   end if;
 
   insert into public.parent_message_recipients (message_id, recipient_id, recipient_role)
@@ -303,7 +303,7 @@ begin
       or (p_category = 'fees' and lower(staff.role) = 'accountant')
       or (p_category = 'library' and lower(staff.role) = 'librarian')
     )
-  on conflict (message_id, recipient_id) do nothing;
+  on conflict on constraint parent_message_recipients_pkey do nothing;
 
   select count(*)::integer into v_recipient_count
   from public.parent_message_recipients as recipient

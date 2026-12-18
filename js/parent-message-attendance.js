@@ -67,6 +67,11 @@ async function initializeAttendanceMessagePage() {
     document.getElementById("openAttendanceMessageModal").addEventListener("click", () => modal.showModal());
     document.getElementById("closeAttendanceMessageModal").addEventListener("click", () => modal.close());
     document.getElementById("cancelAttendanceMessageModal").addEventListener("click", () => modal.close());
+    const previewDialog = document.getElementById("parentMessageAttachmentPreview");
+    document.getElementById("closeParentMessagePreview").addEventListener("click", () => previewDialog.close());
+    previewDialog.addEventListener("click", (event) => {
+      if (event.target === previewDialog) previewDialog.close();
+    });
     document.getElementById("parentAttendanceMessageForm")
       .addEventListener("submit", submitAttendanceMessage);
     await loadAttendanceMessageHistory();
@@ -178,7 +183,8 @@ async function loadAttendanceMessageHistory() {
   }
 
   const studentIds = [...new Set(messages.map((message) => message.student_id))];
-  const [studentsResult, repliesResult] = await Promise.all([
+  const messageIds = messages.map((message) => message.id);
+  const [studentsResult, repliesResult, attachmentsResult] = await Promise.all([
     window.supabaseClient
       .from("students")
       .select("id, student_id, profiles(full_name)")
@@ -186,12 +192,17 @@ async function loadAttendanceMessageHistory() {
     window.supabaseClient
       .from("parent_message_replies")
       .select("message_id, body, created_at")
-      .in("message_id", messages.map((message) => message.id))
+      .in("message_id", messageIds)
       .order("created_at", { ascending: true }),
+    window.supabaseClient
+      .from("parent_message_attachments")
+      .select("id, message_id, object_path, file_name, content_type, size_bytes")
+      .in("message_id", messageIds),
   ]);
   const { data: students, error: studentsError } = studentsResult;
   if (studentsError) console.warn("Could not load student names for message history:", studentsError);
   if (repliesResult.error) console.warn("Could not load school replies:", repliesResult.error);
+  if (attachmentsResult.error) console.warn("Could not load message attachments:", attachmentsResult.error);
   const studentNames = new Map((students || []).map((student) => [
     student.id,
     student.profiles?.full_name || student.student_id || "Student",
@@ -201,6 +212,22 @@ async function loadAttendanceMessageHistory() {
     const group = repliesByMessage.get(reply.message_id) || [];
     group.push(reply);
     repliesByMessage.set(reply.message_id, group);
+  });
+
+  const attachments = attachmentsResult.data || [];
+  let signedUrls = new Map();
+  if (attachments.length) {
+    const { data: signedData, error: signedError } = await window.supabaseClient.storage
+      .from(PARENT_MESSAGE_BUCKET)
+      .createSignedUrls(attachments.map((attachment) => attachment.object_path), 300);
+    if (signedError) console.warn("Could not preview message attachments:", signedError);
+    signedUrls = new Map((signedData || []).map((item) => [item.path, item.signedUrl]));
+  }
+  const attachmentsByMessage = new Map();
+  attachments.forEach((attachment) => {
+    const group = attachmentsByMessage.get(attachment.message_id) || [];
+    group.push({ ...attachment, signed_url: signedUrls.get(attachment.object_path) });
+    attachmentsByMessage.set(attachment.message_id, group);
   });
 
   const list = document.createElement("div");
@@ -222,7 +249,21 @@ async function loadAttendanceMessageHistory() {
     status.className = `parent-message-status is-${message.status}`;
     status.textContent = message.status === "resolved" ? "Resolved" : "Sent";
     item.append(heading, details, body, status);
-    (repliesByMessage.get(message.id) || []).forEach((reply) => {
+    const messageAttachments = attachmentsByMessage.get(message.id) || [];
+    if (messageAttachments.length) item.append(renderParentMessageAttachments(messageAttachments));
+    const replyList = repliesByMessage.get(message.id) || [];
+    const conversation = document.createElement("section");
+    conversation.className = "parent-message-history-conversation";
+    const conversationTitle = document.createElement("h3");
+    conversationTitle.textContent = "School replies";
+    conversation.append(conversationTitle);
+    if (!replyList.length) {
+      const waiting = document.createElement("p");
+      waiting.className = "parent-message-history-waiting";
+      waiting.textContent = "Waiting for a school reply.";
+      conversation.append(waiting);
+    }
+    replyList.forEach((reply) => {
       const replyCard = document.createElement("div");
       replyCard.className = "parent-message-history-reply";
       const replyHeading = document.createElement("strong");
@@ -230,11 +271,66 @@ async function loadAttendanceMessageHistory() {
       const replyBody = document.createElement("p");
       replyBody.textContent = reply.body;
       replyCard.append(replyHeading, replyBody);
-      item.append(replyCard);
+      conversation.append(replyCard);
     });
+    item.append(conversation);
     list.append(item);
   });
   container.replaceChildren(list);
+}
+
+function renderParentMessageAttachments(attachments) {
+  const section = document.createElement("div");
+  section.className = "parent-message-history-attachments";
+  const heading = document.createElement("h3");
+  heading.textContent = attachments.length === 1 ? "Attachment" : "Attachments";
+  section.append(heading);
+  const grid = document.createElement("div");
+  grid.className = "parent-message-history-attachment-grid";
+  attachments.forEach((attachment) => {
+    if (attachment.content_type?.startsWith("image/") && attachment.signed_url) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "parent-message-history-image";
+      button.setAttribute("aria-label", `Preview ${attachment.file_name}`);
+      const image = document.createElement("img");
+      image.src = attachment.signed_url;
+      image.alt = attachment.file_name;
+      image.loading = "lazy";
+      const name = document.createElement("span");
+      name.textContent = attachment.file_name;
+      button.append(image, name);
+      button.addEventListener("click", () => openParentMessagePreview(attachment.signed_url, attachment.file_name));
+      grid.append(button);
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.className = "parent-message-history-file";
+    link.textContent = `${attachment.file_name} · ${formatParentMessageFileSize(attachment.size_bytes)}`;
+    if (attachment.signed_url) {
+      link.href = attachment.signed_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.setAttribute("aria-disabled", "true");
+    }
+    grid.append(link);
+  });
+  section.append(grid);
+  return section;
+}
+
+function openParentMessagePreview(src, caption) {
+  const dialog = document.getElementById("parentMessageAttachmentPreview");
+  document.getElementById("parentMessagePreviewImage").src = src;
+  document.getElementById("parentMessagePreviewCaption").textContent = caption;
+  dialog.showModal();
+}
+
+function formatParentMessageFileSize(bytes) {
+  const size = Number(bytes) || 0;
+  return size < 1024 * 1024 ? `${Math.max(1, Math.ceil(size / 1024))} KB` : `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function setAttendanceMessageStatus(message, isError = false) {

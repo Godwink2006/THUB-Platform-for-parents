@@ -1959,7 +1959,6 @@ body.parent-portal {
   gap: 3px 8px;
   grid-template-columns: minmax(0, 1fr) auto;
   padding-top: 10px;
-   border-radius: 20px;
 }
 .parent-message-history-item strong {
   font-size: 0.82rem;
@@ -1987,6 +1986,102 @@ body.parent-portal {
 .parent-message-history-reply strong {
   color: #475569;
   font-size: 0.7rem;
+}
+.parent-message-history-conversation,
+.parent-message-history-attachments {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+.parent-message-history-conversation h3,
+.parent-message-history-attachments h3 {
+  color: #475569;
+  font-size: 0.73rem;
+  margin: 0 0 7px;
+}
+.parent-message-history-waiting {
+  color: #64748b;
+  font-size: 0.75rem;
+  margin: 0;
+}
+.parent-message-history-attachment-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.parent-message-history-image {
+  background: #f8fafc;
+  border: 1px solid #dbe4f0;
+  color: #334155;
+  cursor: zoom-in;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px;
+  text-align: left;
+  border-radius: 20px;
+}
+.parent-message-history-image img {
+  aspect-ratio: 1;
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+.parent-message-history-image span {
+  font-size: 0.65rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.parent-message-history-file {
+  align-items: center;
+  border: 1px solid #dbe4f0;
+  color: #2563eb;
+  display: inline-flex;
+  font-size: 0.72rem;
+  gap: 6px;
+  padding: 8px 10px;
+  text-decoration: none;
+  border-radius: 20px;
+}
+.parent-message-preview-dialog {
+  background: #111;
+  border: 1px solid #444;
+  color: #fff;
+  margin: auto;
+  max-height: 92dvh;
+  max-width: min(1000px, calc(100vw - 28px));
+  overflow: hidden;
+  padding: 42px 12px 12px;
+  width: max-content;
+  border-radius: 20px;
+}
+.parent-message-preview-dialog::backdrop { background: rgb(0 0 0 / 82%); }
+.parent-message-preview-dialog img {
+  display: block;
+  max-height: calc(92dvh - 76px);
+  max-width: calc(100vw - 52px);
+  object-fit: contain;
+}
+.parent-message-preview-dialog p {
+  font-size: 0.75rem;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.parent-message-preview-close {
+  align-items: center;
+  background: #333;
+  border: 1px solid #555;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  height: 34px;
+  justify-content: center;
+  position: absolute;
+  right: 9px;
+  top: 7px;
+  width: 34px;
+  border-radius: 20px;
 }
 .parent-message-status {
   background: #dbeafe;
@@ -2992,6 +3087,16 @@ body.app-dark.parent-portal .parent-message-history-reply {
 body.app-dark.parent-portal .parent-message-history-reply strong {
   color: #aaa;
 }
+body.app-dark.parent-portal .parent-message-history-conversation h3,
+body.app-dark.parent-portal .parent-message-history-attachments h3 { color: #ccc; }
+body.app-dark.parent-portal .parent-message-history-waiting { color: #aaa; }
+body.app-dark.parent-portal .parent-message-history-image,
+body.app-dark.parent-portal .parent-message-history-file {
+  background: #333;
+  border-color: #555;
+  color: #bfdbfe;
+}
+body.app-dark.parent-portal .parent-message-preview-dialog { background: #111; border-color: #444; }
 
 body.app-dark.parent-portal .parent-message-modal {
   background: #222;
