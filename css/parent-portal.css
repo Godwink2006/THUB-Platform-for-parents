@@ -3336,3 +3336,67 @@ body.app-dark.parent-portal .parent-message-form-status.is-error {
 body.app-dark.parent-portal .parent-message-form-status.is-success {
   color: #86efac;
 }
+
+.parent-portal .parent-child-info .parent-enrollment-status {
+  align-items: center;
+  background: #eef2f7;
+  border-radius: 20px;
+  color: #475569;
+  display: inline-flex;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-left: 4px;
+  padding: 3px 8px;
+  vertical-align: middle;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-info {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status {
+  background: #333;
+  border: 1px solid #444;
+  color: #bbb !important;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-success {
+  background: #183326;
+  border-color: #28583e;
+  color: #86efac !important;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-info {
+  background: #1e3552;
+  border-color: #31547c;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-danger {
+  background: #3b2023;
+  border-color: #653438;
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-warning {
+  background: #3b3020;
+  border-color: #66512c;
+  color: #fcd34d !important;
+}

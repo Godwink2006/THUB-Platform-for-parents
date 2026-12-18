@@ -91,13 +91,36 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
     const studentIds = [...new Set((links || []).map((link) => link.student_id))];
     let children = [];
     if (studentIds.length) {
-      const { data: students, error: studentsError } = await client
-        .from("students")
-        .select(
-          "id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(school_name), profiles(full_name, photo_url)",
-        )
-        .in("id", studentIds);
+      const [
+        { data: students, error: studentsError },
+        { data: enrollmentRows, error: enrollmentError },
+      ] = await Promise.all([
+        client
+          .from("students")
+          .select(
+            "id, student_id, school_id, class_id, classes:class_id(name), schools:school_id(school_name), profiles(full_name, photo_url)",
+          )
+          .in("id", studentIds),
+        client
+          .from("student_enrollments")
+          .select("student_id, enrollment_status, created_at")
+          .in("student_id", studentIds)
+          .order("created_at", { ascending: false }),
+      ]);
       if (studentsError) throw studentsError;
+      if (enrollmentError) {
+        console.warn("Could not load current student enrollment statuses:", enrollmentError);
+      }
+
+      const latestEnrollmentStatusByStudent = new Map();
+      for (const enrollment of enrollmentRows || []) {
+        if (!latestEnrollmentStatusByStudent.has(enrollment.student_id)) {
+          latestEnrollmentStatusByStudent.set(
+            enrollment.student_id,
+            enrollment.enrollment_status || "Not recorded",
+          );
+        }
+      }
 
       const relationshipByStudent = new Map(
         (links || []).map((link) => [link.student_id, link.relationship]),
@@ -107,6 +130,9 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
           ...student,
           relationship:
             relationshipByStudent.get(student.id) || "Parent/guardian",
+          enrollmentStatus: enrollmentError
+            ? "Unavailable"
+            : latestEnrollmentStatusByStudent.get(student.id) || "No enrollment",
           fullName: student.profiles?.full_name || "Student",
           photoUrl: student.profiles?.photo_url || "",
         }))
@@ -257,6 +283,7 @@ function renderParentChildren(children, cacheKey) {
         <span>Student ID: ${escapeParentPortal(child.student_id || "Not assigned")}</span>
         <span>Class: ${escapeParentPortal(child.classes?.name || "Not assigned")}</span>
         <span>School: ${escapeParentPortal(child.schools?.school_name || "Not available")}</span>
+        <span>Enrollment status: <span class="parent-enrollment-status ${parentEnrollmentStatusTone(child.enrollmentStatus)}">${escapeParentPortal(child.enrollmentStatus || "Unavailable")}</span></span>
       </div>
       <button type="button" data-select-student="${escapeParentPortal(child.id)}" aria-pressed="false">Select student</button>
     </article>
@@ -280,6 +307,19 @@ function renderParentChildren(children, cacheKey) {
       if (selected) selectParentStudent(selected, cacheKey);
     });
   });
+}
+
+function parentEnrollmentStatusTone(status) {
+  const normalized = String(status || "").trim().toLowerCase();
+  if (["active", "promoted", "graduated", "completed"].includes(normalized)) {
+    return "is-success";
+  }
+  if (["transferred"].includes(normalized)) return "is-info";
+  if (["withdrawn", "expelled", "inactive"].includes(normalized)) {
+    return "is-danger";
+  }
+  if (["pending", "suspended"].includes(normalized)) return "is-warning";
+  return "is-neutral";
 }
 
 function selectParentStudent(student, cacheKey) {
