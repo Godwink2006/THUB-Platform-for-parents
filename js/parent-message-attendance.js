@@ -284,7 +284,13 @@ function renderAttendanceMessageHistory(messages) {
     typeFilter === "all" || message.topic === typeFilter,
   );
   if (!visibleMessages.length) {
-    container.innerHTML = '<p class="parent-state">No attendance messages sent yet.</p>';
+    const emptyText = attendanceMessageHistory.length
+      ? "No messages match this type."
+      : "No attendance messages sent yet.";
+    const empty = document.createElement("p");
+    empty.className = "parent-state";
+    empty.textContent = emptyText;
+    container.replaceChildren(empty);
     return;
   }
   const list = document.createElement("div");
