@@ -68,9 +68,9 @@
         <label for="attendanceMessageBody">Message</label>
         <textarea id="attendanceMessageBody" name="body" rows="5" maxlength="5000" placeholder="Explain the absence, expected arrival, or concern…" required></textarea>
 
-        <label for="attendanceMessageFiles">Attachments <span>(up to 5 files, 10 MB each)</span></label>
+        <label for="attendanceMessageFiles">Attachments <span>(up to 5 files)</span></label>
         <input id="attendanceMessageFiles" name="attachments" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,text/plain" />
-        <p class="parent-message-file-help">PDF, JPG, PNG, WebP, and text files are accepted.</p>
+        <p class="parent-message-file-help">JPG, PNG, and WebP photos are compressed to 1.5 MB max before upload (up to 25 MB before compression). PDF and text files can be up to 5 MB each.</p>
 
           <div class="parent-message-modal-actions">
             <button id="cancelAttendanceMessageModal" class="parent-message-cancel" type="button">Cancel</button>

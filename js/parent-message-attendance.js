@@ -1,6 +1,12 @@
 const PARENT_MESSAGE_BUCKET = "parent-message-attachments";
 const PARENT_SELECTED_STUDENT_KEY = "tHubParentSelectedStudentId";
 const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:v2:";
+const PARENT_MAX_ATTACHMENTS = 5;
+const PARENT_MAX_SOURCE_PHOTO_BYTES = 25 * 1024 * 1024;
+const PARENT_MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+const PARENT_MAX_COMPRESSED_PHOTO_BYTES = 1.5 * 1024 * 1024;
+const PARENT_MAX_PHOTO_DIMENSION = 1920;
+const PARENT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 let attendanceMessageUser = null;
 let attendanceMessageHistory = [];
 let pendingAttendanceMessageDeleteId = null;
@@ -123,7 +129,7 @@ async function submitAttendanceMessage(event) {
   const button = document.getElementById("sendAttendanceMessage");
   const files = [...document.getElementById("attendanceMessageFiles").files];
   if (!attendanceMessageUser) return;
-  if (files.length > 5) {
+  if (files.length > PARENT_MAX_ATTACHMENTS) {
     setAttendanceMessageStatus("Choose no more than five files.", true);
     return;
   }
@@ -132,16 +138,20 @@ async function submitAttendanceMessage(event) {
     "application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
   ]);
   const invalidFile = files.find((file) =>
-    !allowedTypes.has(file.type) || file.size < 1 || file.size > 10 * 1024 * 1024,
+    !allowedTypes.has(file.type) || file.size < 1 ||
+    (PARENT_IMAGE_TYPES.has(file.type) && file.size > PARENT_MAX_SOURCE_PHOTO_BYTES) ||
+    (!PARENT_IMAGE_TYPES.has(file.type) && file.size > PARENT_MAX_DOCUMENT_BYTES),
   );
   if (invalidFile) {
-    setAttendanceMessageStatus(`${invalidFile.name} is unsupported or larger than 10 MB.`, true);
+    const limit = PARENT_IMAGE_TYPES.has(invalidFile.type) ? "25 MB before compression" : "5 MB";
+    setAttendanceMessageStatus(`${invalidFile.name} is unsupported or larger than ${limit}.`, true);
     return;
   }
 
   button.disabled = true;
-  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Sending…';
-  setAttendanceMessageStatus("");
+  const photoCount = files.filter((file) => PARENT_IMAGE_TYPES.has(file.type)).length;
+  button.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> ${photoCount ? "Preparing photos…" : "Sending…"}`;
+  setAttendanceMessageStatus(photoCount ? "Compressing photos before upload…" : "");
   const uploadedPaths = [];
 
   try {
@@ -155,7 +165,21 @@ async function submitAttendanceMessage(event) {
       estimated_arrival: document.getElementById("attendanceMessageTime").value || null,
     };
     const attachmentMetadata = [];
+    const preparedFiles = [];
+    let preparedPhotoCount = 0;
     for (const file of files) {
+      if (PARENT_IMAGE_TYPES.has(file.type)) {
+        preparedPhotoCount += 1;
+        setAttendanceMessageStatus(`Compressing photo ${preparedPhotoCount} of ${photoCount}…`);
+        preparedFiles.push(await compressParentMessagePhoto(file));
+      } else {
+        preparedFiles.push(file);
+      }
+    }
+
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Sending…';
+    setAttendanceMessageStatus("");
+    for (const file of preparedFiles) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
       const objectPath = `${studentId}/${attendanceMessageUser.id}/${crypto.randomUUID()}-${safeName}`;
       const { error: uploadError } = await client.storage
@@ -213,6 +237,65 @@ async function submitAttendanceMessage(event) {
   } finally {
     button.disabled = false;
     button.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message';
+  }
+}
+
+async function compressParentMessagePhoto(file) {
+  const objectUrl = URL.createObjectURL(file);
+  const image = new Image();
+  image.decoding = "async";
+
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error(`Could not read ${file.name}. Try another photo.`));
+      image.src = objectUrl;
+    });
+
+    let scale = Math.min(1, PARENT_MAX_PHOTO_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    let compressedBlob = null;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo compression is unavailable in this browser.");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const quality = Math.max(0.42, 0.82 - attempt * 0.07);
+      compressedBlob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/webp", quality);
+      });
+      if (!compressedBlob) throw new Error(`Could not compress ${file.name}. Try another photo.`);
+      if (compressedBlob.type !== "image/webp") {
+        compressedBlob = await new Promise((resolve) => {
+          canvas.toBlob(resolve, "image/jpeg", quality);
+        });
+      }
+      if (!compressedBlob) throw new Error(`Could not compress ${file.name}. Try another photo.`);
+      if (compressedBlob.size <= PARENT_MAX_COMPRESSED_PHOTO_BYTES) break;
+      scale *= 0.82;
+    }
+
+    if (compressedBlob.size > PARENT_MAX_COMPRESSED_PHOTO_BYTES) {
+      if (file.size <= PARENT_MAX_COMPRESSED_PHOTO_BYTES) return file;
+      throw new Error(`${file.name} could not be reduced below 1.5 MB. Choose a smaller photo.`);
+    }
+    if (compressedBlob.size >= file.size && file.size <= PARENT_MAX_COMPRESSED_PHOTO_BYTES) return file;
+
+    const extension = compressedBlob.type === "image/webp" ? ".webp" : ".jpg";
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([compressedBlob], `${baseName}${extension}`, {
+      type: compressedBlob.type,
+      lastModified: file.lastModified,
+    });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
   }
 }
 
