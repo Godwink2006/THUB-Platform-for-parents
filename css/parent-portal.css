@@ -2208,9 +2208,9 @@ body.parent-portal {
 }
 .parent-message-modal-close {
   align-items: center;
-  background: #f1f5f9;
-  border: 1px solid #dbe4f0;
-  color: #334155;
+    border: 0.5px solid #d1d5db;
+  background: #1f2937;
+  color: #ffff;
   cursor: pointer;
   display: inline-flex;
   height: 36px;
