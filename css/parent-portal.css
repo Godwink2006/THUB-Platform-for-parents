@@ -546,9 +546,9 @@ body.parent-auth-checking .parent-auth-loading {
   padding: 10px 14px;
 }
 .parent-unlink-cancel {
+    border: 0.5px solid #d1d5db;
   background: #1f2937;
-  border: 1px solid #1f2937;
-  color: #fff;
+  color: #ffff;
 }
 
 .parent-unlink-confirm {
@@ -613,9 +613,9 @@ body.parent-auth-checking .parent-auth-loading {
   opacity: 0.65;
 }
 .parent-signout-cancel {
+    border: 0.5px solid #d1d5db;
   background: #1f2937;
-  border: 1px solid #cbd5e1;
-  color: white;
+  color: #ffff;
 }
 .parent-signout-confirm {
   background: #b42318;
@@ -2234,9 +2234,9 @@ body.parent-portal {
   margin-top: 0;
 }
 .parent-message-cancel {
-  background: #f1f5f9;
-  border: 1px solid #dbe4f0;
-  color: #334155;
+   border: 0.5px solid #d1d5db;
+  background: #1f2937;
+  color: #ffff;
   cursor: pointer;
   font: inherit;
   font-size: 0.85rem;
