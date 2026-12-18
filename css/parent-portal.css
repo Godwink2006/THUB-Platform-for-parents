@@ -2025,6 +2025,7 @@ body.parent-portal {
   display: block;
   object-fit: cover;
   width: 100%;
+  border-radius: 20px;
 }
 .parent-message-history-image span {
   font-size: 0.65rem;
@@ -2061,6 +2062,7 @@ body.parent-portal {
   max-height: calc(92dvh - 76px);
   max-width: calc(100vw - 52px);
   object-fit: contain;
+  border-radius: 20px;
 }
 .parent-message-preview-dialog p {
   font-size: 0.75rem;

@@ -1,5 +1,6 @@
 const PARENT_MESSAGE_BUCKET = "parent-message-attachments";
 const PARENT_SELECTED_STUDENT_KEY = "tHubParentSelectedStudentId";
+const PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX = "tHubParentAttendanceHistory:";
 let attendanceMessageUser = null;
 
 document.addEventListener("DOMContentLoaded", initializeAttendanceMessagePage);
@@ -29,6 +30,8 @@ async function initializeAttendanceMessagePage() {
       window.location.replace("/index.html");
       return;
     }
+
+    restoreCachedAttendanceMessageHistory();
 
     const { data: links, error: linksError } = await client
       .from("parent_student_links")
@@ -115,6 +118,13 @@ async function submitAttendanceMessage(event) {
   try {
     const studentId = document.getElementById("messageStudent").value;
     if (!studentId) throw new Error("Select a student first.");
+    const submission = {
+      topic: document.getElementById("attendanceMessageTopic").value,
+      subject: document.getElementById("attendanceMessageSubject").value.trim(),
+      body: document.getElementById("attendanceMessageBody").value.trim(),
+      event_date: document.getElementById("attendanceMessageDate").value,
+      estimated_arrival: document.getElementById("attendanceMessageTime").value || null,
+    };
     const attachmentMetadata = [];
     for (const file of files) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "attachment";
@@ -135,14 +145,29 @@ async function submitAttendanceMessage(event) {
     const { data, error } = await client.rpc("submit_parent_message", {
       p_student_id: studentId,
       p_category: "attendance",
-      p_subject: document.getElementById("attendanceMessageSubject").value,
-      p_body: document.getElementById("attendanceMessageBody").value,
-      p_event_date: document.getElementById("attendanceMessageDate").value,
-      p_estimated_arrival: document.getElementById("attendanceMessageTime").value || null,
-      p_topic: document.getElementById("attendanceMessageTopic").value,
+      p_subject: submission.subject,
+      p_body: submission.body,
+      p_event_date: submission.event_date,
+      p_estimated_arrival: submission.estimated_arrival,
+      p_topic: submission.topic,
       p_attachments: attachmentMetadata,
     });
     if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+    if (result?.message_id) {
+      upsertCachedAttendanceMessage({
+        id: result.message_id,
+        student_id: studentId,
+        student_name: document.getElementById("messageStudent").selectedOptions[0]?.textContent || "Student",
+        ...submission,
+        status: "open",
+        created_at: new Date().toISOString(),
+        replies: [],
+        attachments: attachmentMetadata,
+      });
+      restoreCachedAttendanceMessageHistory();
+    }
 
     form.reset();
     document.getElementById("messageStudent").value = studentId;
@@ -165,6 +190,7 @@ async function submitAttendanceMessage(event) {
 async function loadAttendanceMessageHistory() {
   const container = document.getElementById("parentAttendanceMessageHistory");
   if (!container || !attendanceMessageUser) return;
+  const hasCachedHistory = restoreCachedAttendanceMessageHistory();
   const { data, error } = await window.supabaseClient
     .from("parent_messages")
     .select("id, student_id, topic, subject, body, event_date, status, created_at")
@@ -173,12 +199,15 @@ async function loadAttendanceMessageHistory() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) {
-    container.textContent = "Your messages could not be loaded.";
+    if (!hasCachedHistory) container.textContent = "Your messages could not be loaded.";
+    else setAttendancePageStatus("Showing saved history. It could not be refreshed right now.", true);
     return;
   }
+  setAttendancePageStatus("");
   const messages = data || [];
   if (!messages.length) {
-    container.innerHTML = '<p class="parent-state">No attendance messages sent yet.</p>';
+    saveAttendanceMessageHistory([]);
+    renderAttendanceMessageHistory([]);
     return;
   }
 
@@ -230,6 +259,23 @@ async function loadAttendanceMessageHistory() {
     attachmentsByMessage.set(attachment.message_id, group);
   });
 
+  const historyRows = messages.map((message) => ({
+    ...message,
+    student_name: studentNames.get(message.student_id) || "Student",
+    replies: repliesByMessage.get(message.id) || [],
+    attachments: attachmentsByMessage.get(message.id) || [],
+  }));
+  saveAttendanceMessageHistory(historyRows);
+  renderAttendanceMessageHistory(historyRows);
+}
+
+function renderAttendanceMessageHistory(messages) {
+  const container = document.getElementById("parentAttendanceMessageHistory");
+  if (!container) return;
+  if (!messages.length) {
+    container.innerHTML = '<p class="parent-state">No attendance messages sent yet.</p>';
+    return;
+  }
   const list = document.createElement("div");
   list.className = "parent-message-history-list";
   messages.forEach((message) => {
@@ -241,7 +287,7 @@ async function loadAttendanceMessageHistory() {
     const date = message.event_date ? new Date(`${message.event_date}T00:00:00`).toLocaleDateString() : "Date not set";
     const topic = message.topic === "late_arrival" ? "Expected late arrival" :
       message.topic === "absence" ? "Absence" : "Attendance question";
-    details.textContent = `${studentNames.get(message.student_id) || "Student"} · ${topic} · ${date} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
+    details.textContent = `${message.student_name || "Student"} · ${topic} · ${date} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
     const body = document.createElement("p");
     body.className = "parent-message-history-body";
     body.textContent = message.body;
@@ -249,9 +295,9 @@ async function loadAttendanceMessageHistory() {
     status.className = `parent-message-status is-${message.status}`;
     status.textContent = message.status === "resolved" ? "Resolved" : "Sent";
     item.append(heading, details, body, status);
-    const messageAttachments = attachmentsByMessage.get(message.id) || [];
+    const messageAttachments = message.attachments || [];
     if (messageAttachments.length) item.append(renderParentMessageAttachments(messageAttachments));
-    const replyList = repliesByMessage.get(message.id) || [];
+    const replyList = message.replies || [];
     const conversation = document.createElement("section");
     conversation.className = "parent-message-history-conversation";
     const conversationTitle = document.createElement("h3");
@@ -277,6 +323,73 @@ async function loadAttendanceMessageHistory() {
     list.append(item);
   });
   container.replaceChildren(list);
+}
+
+function attendanceHistoryCacheKey() {
+  return attendanceMessageUser
+    ? `${PARENT_ATTENDANCE_HISTORY_CACHE_PREFIX}${attendanceMessageUser.id}`
+    : null;
+}
+
+function restoreCachedAttendanceMessageHistory() {
+  const key = attendanceHistoryCacheKey();
+  if (!key) return false;
+  try {
+    const cached = JSON.parse(localStorage.getItem(key) || "null");
+    if (!cached || cached.user_id !== attendanceMessageUser.id || !Array.isArray(cached.messages)) return false;
+    renderAttendanceMessageHistory(cached.messages);
+    return true;
+  } catch (error) {
+    console.warn("Could not restore saved attendance messages:", error);
+    return false;
+  }
+}
+
+function saveAttendanceMessageHistory(messages) {
+  const key = attendanceHistoryCacheKey();
+  if (!key) return;
+  const safeMessages = messages.slice(0, 50).map((message) => ({
+    id: message.id,
+    student_id: message.student_id,
+    student_name: message.student_name || "Student",
+    topic: message.topic,
+    subject: message.subject,
+    body: message.body,
+    event_date: message.event_date,
+    estimated_arrival: message.estimated_arrival || null,
+    status: message.status,
+    created_at: message.created_at,
+    replies: (message.replies || []).map((reply) => ({ body: reply.body, created_at: reply.created_at })),
+    attachments: (message.attachments || []).map((attachment) => ({
+      file_name: attachment.file_name,
+      content_type: attachment.content_type,
+      size_bytes: attachment.size_bytes,
+      object_path: attachment.object_path,
+    })),
+  }));
+  try {
+    localStorage.setItem(key, JSON.stringify({
+      user_id: attendanceMessageUser.id,
+      saved_at: new Date().toISOString(),
+      messages: safeMessages,
+    }));
+  } catch (error) {
+    console.warn("Could not save attendance message history locally:", error);
+  }
+}
+
+function upsertCachedAttendanceMessage(message) {
+  const key = attendanceHistoryCacheKey();
+  if (!key) return;
+  try {
+    const cached = JSON.parse(localStorage.getItem(key) || "null");
+    const previous = Array.isArray(cached?.messages) ? cached.messages : [];
+    const messages = [message, ...previous.filter((item) => item.id !== message.id)]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    saveAttendanceMessageHistory(messages);
+  } catch (error) {
+    console.warn("Could not update saved attendance messages:", error);
+  }
 }
 
 function renderParentMessageAttachments(attachments) {
