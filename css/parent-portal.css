@@ -347,9 +347,8 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-record-author .parent-class-teacher-badge {
   align-self: flex-start;
-  border: 1px solid #a7f3d0;
-  background: #ecfdf5;
-  color: #047857;
+  background: #047857;
+  color: #ffff;
   font-size: 0.65rem;
   font-weight: 700;
   line-height: 1.2;
@@ -364,9 +363,8 @@ body.parent-auth-checking .parent-auth-loading {
 }
 .parent-timetable-class-teacher {
   align-items: center;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #047857;
+background: #047857;
+  color: #ffff;
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px 8px;
@@ -377,7 +375,7 @@ body.parent-auth-checking .parent-auth-loading {
   font-weight: 600;
 }
 .parent-timetable-class-teacher strong {
-  color: #065f46;
+  color: yellow !important;
   font-size: 0.85rem;
 }
 .parent-linked-parents {
@@ -665,16 +663,16 @@ body.parent-auth-checking .parent-auth-loading {
   padding: 3px 9px;
 }
 .parent-announcement-status[data-status="Urgent"] {
-  background: #fee2e2;
-  color: #b42318;
+  background: #b42318;
+  color: #ffff;
 }
 .parent-announcement-status[data-status="Important"] {
-  background: #fff2c2;
-  color: #805800;
+  background: #805800;
+  color: #ffff;
 }
 .parent-announcement-status[data-status="Normal"] {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffff;
 }
 .selected-student-panel {
   margin-top: 22px;
@@ -901,24 +899,24 @@ body.parent-auth-checking .parent-auth-loading {
 }
 
 .parent-record-content .status-success {
-  background: #dcfce7;
-  color: #166534;
+  background: #166534;
+  color: #ffff;
 }
 .parent-record-content .status-danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #b91c1c;
+  color: #ffff;
 }
 .parent-record-content .status-warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: #92400e;
+  color: #ffff;
 }
 .parent-record-content .status-info {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffff;
 }
 .parent-record-content .status-neutral {
-  background: #eef2f7;
-  color: #475569;
+  background: #475569;
+  color: #ffff;
 }
 .parent-form-main {
   max-width: 700px;
@@ -1543,10 +1541,9 @@ body.parent-portal {
 }
 
 .parent-portal .btn-change-profile {
-  background: #fff;
-  border: 1px solid #dbe4f0;
+  background: #2563eb;
+  color: #fff;
   border-radius: 20px;
-  color: #315b9e;
   font-size: 0.82rem;
   padding: 8px 14px;
   width: auto;
@@ -1554,20 +1551,31 @@ body.parent-portal {
 
 .parent-refresh-button {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dbe4f0;
-  border-radius: 20px;
-  color: #315b9e;
+  border-radius: 50%;
+   background: #2563eb;
+  color: #fff;
   cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  font-size: 0.82rem;
+  display: inline-grid;
+  font-size: 1rem;
   font-weight: 600;
-  gap: 7px;
-  justify-content: center;
+  height: 40px;
+  place-items: center;
   margin: 0 6px 0 0;
-  min-height: 36px;
-  padding: 0 13px;
+  padding: 0;
+  width: 40px;
+}
+
+.parent-refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.parent-refresh-button.is-refreshing i {
+  animation: parent-dashboard-refresh-spin 0.8s linear infinite;
+}
+
+@keyframes parent-dashboard-refresh-spin {
+  to { transform: rotate(360deg); }
 }
 
 .parent-portal .children-section {
@@ -1634,10 +1642,10 @@ body.parent-portal {
 
 .parent-portal .parent-child-card button {
   align-self: center;
-  background: #eff5ff;
+  background: #2563eb;
   border: 0;
   border-radius: 20px;
-  color: #2862ca;
+  color: #fff;
   font-size: 0.72rem;
   grid-column: 3;
   grid-row: 1 / span 2;
@@ -1753,6 +1761,18 @@ body.parent-portal {
   border-color: #e4eaf2;
   border-radius: 20px;
   padding: 13px;
+}
+
+.parent-portal .parent-announcement[data-status="Urgent"] {
+  border-left: 5px solid #dc2626;
+}
+
+.parent-portal .parent-announcement[data-status="Important"] {
+  border-left: 5px solid #d99a00;
+}
+
+.parent-portal .parent-announcement[data-status="Normal"] {
+  border-left: 5px solid #2563eb;
 }
 
 .parent-portal .parent-push-card {
@@ -2186,8 +2206,8 @@ body.parent-portal {
   border-radius: 20px;
 }
 .parent-message-status {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffff;
   font-size: 0.7rem;
   font-weight: 700;
   grid-column: 2;
@@ -2196,8 +2216,8 @@ body.parent-portal {
    border-radius: 20px;
 }
 .parent-message-status.is-resolved {
-  background: #dcfce7;
-  color: #166534;
+  background: #166534;
+  color: #ffff;
 }
 
 .parent-messages-main .parent-academics-heading {
@@ -2719,11 +2739,9 @@ body.app-dark.parent-portal :is(
   color: #888;
 }
 
-body.app-dark.parent-portal .parent-signout,
 body.app-dark.parent-portal .parent-back-link,
-body.app-dark.parent-portal .parent-refresh-button,
 body.app-dark.parent-portal .btn-change-profile {
-  background: #222;
+  background: #333;
   border-color: #444;
   color: #999;
 }
@@ -2815,10 +2833,6 @@ body.app-dark.parent-portal #dashboardThemeToggle {
   border-radius: 20px 20px 0 0;
 }
 
-.parent-portal .parent-child-card.is-selected {
-  background: #f6f9ff;
-  box-shadow: inset 3px 0 #2563eb;
-}
 
 .parent-portal .parent-child-card button {
   width: auto;
@@ -2846,11 +2860,6 @@ body.app-dark.parent-portal .parent-child-card {
   border-color: #333;
 }
 
-body.app-dark.parent-portal .parent-child-card.is-selected {
-  background: #333;
-  box-shadow: inset 3px 0 #666;
-}
-
 body.app-dark.parent-portal .parent-announcements-page h2,
 body.app-dark.parent-portal .parent-announcements-page .parent-announcement h3,
 body.app-dark.parent-portal .parent-announcements h3 {
@@ -2862,9 +2871,7 @@ body.app-dark.parent-portal .parent-child-card button {
   color: #999;
 }
 
-body.app-dark.parent-portal .parent-signout,
 body.app-dark.parent-portal .parent-back-link,
-body.app-dark.parent-portal .parent-refresh-button,
 body.app-dark.parent-portal #dashboardThemeToggle,
 body.app-dark.parent-portal .my-profiles-form .form-group input,
 body.app-dark.parent-portal .my-profiles-form .password-field input {
@@ -2891,7 +2898,7 @@ body.app-dark.parent-portal .parent-push-toggle {
 }
 
 body.app-dark.parent-portal :is(
-  h1, h2, h3, h4, h5, h6, p, span, strong, small, label, a, button, li, td, th
+  h1, h2, h3, h4, h5, h6, p, span, small, label, a, button, li, td, th
 ) {
   color: #999 !important;
 }
@@ -2928,7 +2935,7 @@ body.app-dark.parent-portal :is(h1, h2, h3, h4, h5, h6) {
   color: #fff !important;
 }
 
-body.app-dark.parent-portal :is(p, span, strong, small, label, a, button, li, td, th) {
+body.app-dark.parent-portal :is(p, span, small, label, a, button, li, td, th) {
   color: #eee !important;
 }
 
@@ -3044,6 +3051,18 @@ body.app-dark.parent-portal .parent-signout-dialog-icon i {
   color: #fca5a5 !important;
 }
 
+body.app-dark.parent-portal .parent-signout-dialog {
+  background: #222;
+  border: 1px solid #333;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-signout-dialog .parent-signout-cancel {
+  background: #1f2937 !important;
+  border: 0.5px solid #d1d5db !important;
+  color: #fff !important;
+}
+
 body.app-dark.parent-portal .avatar-upload-actions .upload-btn {
   background: #333 !important;
   border-color: #555 !important;
@@ -3061,31 +3080,6 @@ body.app-dark.parent-portal .my-profiles-form .cancel-btn {
   background: #333 !important;
   border: 1px solid #555 !important;
   color: #eee !important;
-}
-
-body.app-dark.parent-portal .parent-record-content .status-success {
-  background: #183324 !important;
-  color: #86efac !important;
-}
-
-body.app-dark.parent-portal .parent-record-content .status-danger {
-  background: #3a1f22 !important;
-  color: #fca5a5 !important;
-}
-
-body.app-dark.parent-portal .parent-record-content .status-warning {
-  background: #3a2d15 !important;
-  color: #fcd34d !important;
-}
-
-body.app-dark.parent-portal .parent-record-content .status-info {
-  background: #1e2b42 !important;
-  color: #93c5fd !important;
-}
-
-body.app-dark.parent-portal .parent-record-content .status-neutral {
-  background: #333 !important;
-  color: #ccc !important;
 }
 
 body.app-dark.parent-portal.parent-auth-checking {
@@ -3112,18 +3106,6 @@ body.app-dark.parent-portal .parent-timetable-summary {
 
 body.app-dark.parent-portal .parent-timetable-summary > strong {
   color: #fff !important;
-}
-
-body.app-dark.parent-portal .parent-timetable-class-teacher,
-body.app-dark.parent-portal .parent-record-author .parent-class-teacher-badge {
-  background: #263b32 !important;
-  border-color: #3b5b49 !important;
-  color: #a7f3d0 !important;
-}
-
-body.app-dark.parent-portal .parent-timetable-class-teacher > span,
-body.app-dark.parent-portal .parent-timetable-class-teacher strong {
-  color: #a7f3d0 !important;
 }
 
 body.app-dark.parent-portal .parent-record-content .parent-timetable-break {
@@ -3169,33 +3151,6 @@ body.app-dark.parent-portal .parent-grade-subject-group + .parent-grade-subject-
   border-top-color: #444;
 }
 
-body.app-dark.parent-portal .parent-announcement[data-status="Urgent"] {
-  border-left-color: #f87171;
-}
-
-body.app-dark.parent-portal .parent-announcement[data-status="Important"] {
-  border-left-color: #facc15;
-}
-
-body.app-dark.parent-portal .parent-announcement[data-status="Normal"] {
-  border-left-color: #60a5fa;
-}
-
-body.app-dark.parent-portal .parent-announcement-status[data-status="Urgent"] {
-  background: #451f24;
-  color: #fca5a5;
-}
-
-body.app-dark.parent-portal .parent-announcement-status[data-status="Important"] {
-  background: #403718;
-  color: #fde047;
-}
-
-body.app-dark.parent-portal .parent-announcement-status[data-status="Normal"] {
-  background: #1e3552;
-  color: #93c5fd;
-}
-
 body.app-dark.parent-portal .parent-message-type-card,
 body.app-dark.parent-portal .parent-message-form,
 body.app-dark.parent-portal .parent-message-history {
@@ -3230,7 +3185,6 @@ body.app-dark.parent-portal .parent-message-form label {
 }
 
 body.app-dark.parent-portal .parent-message-form input,
-body.app-dark.parent-portal .parent-message-form select,
 body.app-dark.parent-portal .parent-message-form textarea {
   background: #333;
   border-color: #555;
@@ -3243,26 +3197,21 @@ body.app-dark.parent-portal .parent-message-form input[type="file"] {
 }
 body.app-dark.parent-portal .parent-message-form input[type="file"]::file-selector-button,
 body.app-dark.parent-portal .parent-message-form input[type="file"]::-webkit-file-upload-button {
-  background: #383838;
-  border-color: #5a5a5a;
-  color: #bfdbfe;
+  background: #eaf1ff;
+  border-color: #c7d8ff;
+  color: #1d4ed8;
 }
 body.app-dark.parent-portal .parent-message-form input[type="file"]:hover::file-selector-button,
 body.app-dark.parent-portal .parent-message-form input[type="file"]:hover::-webkit-file-upload-button {
-  background: #444;
-  border-color: #707070;
+  background: #dbeafe;
+  border-color: #93b4f5;
 }
 
 body.app-dark.parent-portal .parent-message-history-item {
   background: #2a2a2a;
   border-color: #444;
 }
-body.app-dark.parent-portal .parent-message-history-filter { color: #ccc; }
-body.app-dark.parent-portal .parent-message-history-filter select {
-  background: #333;
-  border-color: #555;
-  color: #fff;
-}
+body.app-dark.parent-portal .parent-message-history-filter { color: #ccc; } 
 body.app-dark.parent-portal .parent-message-delete {
   background: #3a1f22;
   border-color: #65343b;
@@ -3319,29 +3268,11 @@ body.app-dark.parent-portal .parent-message-cancel {
   color: #fff;
 }
 
-body.app-dark.parent-portal .parent-message-status {
-  background: #1e3552;
-  color: #93c5fd;
-}
-
-body.app-dark.parent-portal .parent-message-status.is-resolved {
-  background: #173827;
-  color: #86efac;
-}
-
-body.app-dark.parent-portal .parent-message-form-status.is-error {
-  color: #fca5a5;
-}
-
-body.app-dark.parent-portal .parent-message-form-status.is-success {
-  color: #86efac;
-}
-
 .parent-portal .parent-child-info .parent-enrollment-status {
   align-items: center;
-  background: #eef2f7;
+  background: #475569;
   border-radius: 20px;
-  color: #475569;
+  color: #ffff;
   display: inline-flex;
   font-size: 0.68rem;
   font-weight: 700;
@@ -3352,51 +3283,83 @@ body.app-dark.parent-portal .parent-message-form-status.is-success {
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-success {
-  background: #dcfce7;
-  color: #166534;
+  background: #166534;
+  color: #ffff;
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-info {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffff;
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #b91c1c;
+  color: #ffff;
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: #92400e;
+  color: #ffff;
 }
 
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status {
-  background: #333;
-  border: 1px solid #444;
-  color: #bbb !important;
+body.app-dark.parent-portal .parent-announcement[data-status="Urgent"] {
+  border-left: 5px solid #f87171 !important;
 }
 
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-success {
-  background: #183326;
-  border-color: #28583e;
-  color: #86efac !important;
+body.app-dark.parent-portal .parent-announcement[data-status="Important"] {
+  border-left: 5px solid #facc15 !important;
 }
 
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-info {
-  background: #1e3552;
-  border-color: #31547c;
-  color: #93c5fd !important;
+body.app-dark.parent-portal .parent-announcement[data-status="Normal"] {
+  border-left: 5px solid #60a5fa !important;
 }
 
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-danger {
-  background: #3b2023;
-  border-color: #653438;
-  color: #fca5a5 !important;
+.parent-setting-theme #dashboardThemeToggle.app-theme-toggle {
+  align-items: center;
+  background: #cbd5e1;
+  border: 1px solid #b6c2d2;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 54px;
+  height: 30px;
+  justify-content: flex-start;
+  min-height: 30px;
+  padding: 3px;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+  width: 54px;
 }
 
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-warning {
-  background: #3b3020;
-  border-color: #66512c;
-  color: #fcd34d !important;
+.parent-setting-theme #dashboardThemeToggle.app-theme-toggle.is-dark {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.parent-setting-theme #dashboardThemeToggle .app-theme-toggle-thumb {
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  height: 22px;
+  transform: translateX(0);
+  transition: transform 0.22s ease;
+  width: 22px;
+}
+
+.parent-setting-theme #dashboardThemeToggle.is-dark .app-theme-toggle-thumb {
+  transform: translateX(24px);
+}
+
+.parent-setting-theme #dashboardThemeToggle:focus-visible {
+  outline: 3px solid rgb(37 99 235 / 35%);
+  outline-offset: 3px;
+}
+
+body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-theme-toggle {
+  background: #555;
+  border-color: #666;
+}
+
+body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-theme-toggle.is-dark {
+  background: #2563eb;
+  border-color: #2563eb;
 }

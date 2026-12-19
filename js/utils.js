@@ -16,11 +16,10 @@ function applySavedAppTheme() {
   const updateToggle = (dark) => {
     const label = dark ? "Switch to light mode" : "Switch to dark mode";
     toggle.setAttribute("aria-pressed", String(dark));
+    toggle.setAttribute("aria-checked", String(dark));
     toggle.setAttribute("aria-label", label);
     toggle.title = label;
-    toggle.innerHTML = dark
-      ? '<i class="fa-solid fa-sun" aria-hidden="true"></i><span>Light mode</span>'
-      : '<i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span>';
+    toggle.classList.toggle("is-dark", dark);
   };
 
   if (toggle) updateToggle(isDark);
@@ -30,12 +29,11 @@ function applySavedAppTheme() {
     document.body.classList.toggle("app-dark", dark);
     document.querySelectorAll(".app-theme-toggle").forEach((themeToggle) => {
       themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.setAttribute("aria-checked", String(dark));
       const label = dark ? "Switch to light mode" : "Switch to dark mode";
       themeToggle.setAttribute("aria-label", label);
       themeToggle.title = label;
-      themeToggle.innerHTML = dark
-        ? '<i class="fa-solid fa-sun" aria-hidden="true"></i><span>Light mode</span>'
-        : '<i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span>';
+      themeToggle.classList.toggle("is-dark", dark);
     });
   };
   if (toggle && !toggle.dataset.themeBound) {

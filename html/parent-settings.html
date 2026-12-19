@@ -34,8 +34,17 @@
         <div class="parent-setting-row parent-setting-theme">
           <span class="parent-setting-icon"><i class="fa-solid fa-moon" aria-hidden="true"></i></span>
           <span class="parent-setting-copy"><strong>Dark theme</strong><small>Change the appearance of the portal</small></span>
-          <button id="dashboardThemeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-            <i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark mode</span>
+          <button
+            id="dashboardThemeToggle"
+            class="app-theme-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-pressed="false"
+            aria-label="Switch to dark mode"
+            title="Switch to dark mode"
+          >
+            <span class="app-theme-toggle-thumb" aria-hidden="true"></span>
           </button>
         </div>
         <button id="parentSignOut" class="parent-setting-row parent-setting-signout" type="button">

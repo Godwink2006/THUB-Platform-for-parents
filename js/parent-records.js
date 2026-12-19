@@ -1660,10 +1660,7 @@ function renderParentTimetable() {
               const meta = teacher.staff_id
                 ? `<small>${parentEscape(teacher.staff_id)}</small>`
                 : "";
-              const classTeacherBadge = teacher.is_class_teacher
-                ? '<small class="parent-class-teacher-badge">Class teacher / sponsor</small>'
-                : "";
-              teacherCell = `<span class="parent-record-author"><strong>${parentEscape(teacher.full_name)}</strong>${classTeacherBadge}${meta}</span>`;
+              teacherCell = `<span class="parent-record-author"><strong>${parentEscape(teacher.full_name)}</strong>${meta}</span>`;
             } else {
               teacherCell = '<span class="table-muted">Assigned</span>';
             }

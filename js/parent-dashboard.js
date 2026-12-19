@@ -4,7 +4,12 @@ const parentDashboardCachePrefix = "tHubParentDashboardCache:";
 document.addEventListener("DOMContentLoaded", loadParentDashboard);
 
 async function loadParentDashboard() {
-  document.getElementById("parentRefresh")?.addEventListener("click", () => {
+  const refreshButton = document.getElementById("parentRefresh");
+  refreshButton?.addEventListener("click", () => {
+    if (refreshButton.disabled) return;
+    refreshButton.disabled = true;
+    refreshButton.classList.add("is-refreshing");
+    refreshButton.setAttribute("aria-busy", "true");
     window.location.reload();
   });
   const container = document.getElementById("parentChildren");

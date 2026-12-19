@@ -146,7 +146,7 @@ async function loadStudentAnnouncements(client, student) {
         .eq("school_id", student.school_id),
       client
         .from("announcements")
-        .select("id, title, message, status, target_audience, expiry_date, created_at")
+        .select("id, title, message, status, target_audience, target_student_id, target_parent_user_id, expiry_date, created_at")
         .eq("school_id", student.school_id)
         .or(`expiry_date.is.null,expiry_date.gte.${today}`)
         .order("created_at", { ascending: false }),
@@ -167,7 +167,9 @@ async function loadStudentAnnouncements(client, student) {
     if (error) throw error;
     if (requestId !== parentAnnouncementRequestId) return;
 
-    const visible = (data || []).filter(isParentAnnouncementVisible);
+    const visible = (data || []).filter((announcement) =>
+      isParentAnnouncementVisible(announcement, student.id),
+    );
     if (!visible.length) {
       showAnnouncementMessage("There are no current announcements for this student.");
       return;
@@ -219,7 +221,16 @@ function showAnnouncementMessage(text, isError = false) {
   container.replaceChildren(message);
 }
 
-function isParentAnnouncementVisible(announcement) {
+function isParentAnnouncementVisible(announcement, selectedStudentId) {
+  // Private fee reminders belong to one parent/student pair. Never show them
+  // while a sibling is selected, even though both students share the school.
+  if (announcement?.target_student_id || announcement?.target_parent_user_id) {
+    return Boolean(
+      announcement.target_student_id &&
+      String(announcement.target_student_id) === String(selectedStudentId),
+    );
+  }
+
   const audiences = String(announcement?.target_audience || "")
     .split(",")
     .map((item) => item.trim().toLowerCase().replace(/s$/, ""));

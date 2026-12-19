@@ -94,10 +94,9 @@
 
 .avatar-upload-actions .upload-btn {
   align-items: center;
-  background: #eff5ff;
-  border: 1px solid #dbe7fb;
+  background: #2862ca;
   border-radius: 20px;
-  color: #2862ca;
+  color: #ffff;
   cursor: pointer;
   display: inline-flex;
   font-size: 0.8rem;
@@ -108,10 +107,9 @@
 
 .avatar-upload-actions .delete-photo-btn {
   align-items: center;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: #b91c1c;
   border-radius: 20px;
-  color: #b91c1c; 
+  color: #ffff; 
   cursor: pointer;
   display: inline-flex;
   font-size: 0.8rem;
