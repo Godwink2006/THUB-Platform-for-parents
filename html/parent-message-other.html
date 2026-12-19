@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Other Message | T-HUB Parent Portal</title>
+    <link rel="stylesheet" href="/css/parent-portal.css" />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="/css/app-visuals.css" />
+  </head>
+  <body class="parent-portal">
+    <main class="parent-main parent-messages-main">
+      <section class="parent-academics-heading">
+        <h1>Other messages</h1>
+        <button id="openOtherMessageModal" class="parent-message-submit" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New message</button>
+      </section>
+      <p id="otherPageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+      <section class="parent-message-history" aria-labelledby="otherMessageHistoryTitle">
+        <div class="parent-message-history-header">
+          <h2 id="otherMessageHistoryTitle">Message history</h2>
+          <label class="parent-message-history-filter" for="otherMessageTypeFilter">
+            <span>Filter by type</span>
+            <select id="otherMessageTypeFilter">
+              <option value="all">All types</option>
+              <option value="General question">General question</option>
+              <option value="School activity">School activity</option>
+              <option value="Transport">Transport</option>
+              <option value="School facilities">School facilities</option>
+              <option value="Other school concern">Other school concern</option>
+            </select>
+          </label>
+        </div>
+        <div id="parentOtherMessageHistory"><p class="parent-state">Loading messages…</p></div>
+      </section>
+    </main>
+
+    <dialog id="otherMessageModal" class="parent-message-modal" aria-labelledby="otherMessageModalTitle">
+      <div class="parent-message-modal-header">
+        <div><h2 id="otherMessageModalTitle">New other message</h2><p>Send a question or concern to the school admin.</p></div>
+        <button id="closeOtherMessageModal" class="parent-message-modal-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <p class="parent-message-recipient-note"><i class="fa-solid fa-users" aria-hidden="true"></i> Sent to the school admin.</p>
+      <form id="parentOtherMessageForm" class="parent-message-form">
+        <label for="otherMessageStudent">Student</label>
+        <select id="otherMessageStudent" name="student_id" required disabled><option value="">Loading linked students…</option></select>
+
+        <label for="otherMessageConcern">Concern type</label>
+        <select id="otherMessageConcern" required>
+          <option value="General question">General question</option>
+          <option value="School activity">School activity</option>
+          <option value="Transport">Transport</option>
+          <option value="School facilities">School facilities</option>
+          <option value="Other school concern">Other school concern</option>
+          
+        </select>
+
+        <label for="otherMessageDate">Date related to request <span>(optional)</span></label>
+        <input id="otherMessageDate" type="date" />
+
+        <label for="otherMessageSubject">Subject</label>
+        <input id="otherMessageSubject" type="text" maxlength="120" placeholder="For example: Question about a school activity" required />
+
+        <label for="otherMessageBody">Message</label>
+        <textarea id="otherMessageBody" rows="5" maxlength="5000" placeholder="Describe the question or concern…" required></textarea>
+
+        <label for="otherMessageFiles">Attachments <span>(up to 5 files)</span></label>
+        <input id="otherMessageFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,text/plain" />
+        <p class="parent-message-file-help">JPG, PNG, and WebP photos are compressed before upload. PDF and text files can be up to 5 MB each.</p>
+
+        <div class="parent-message-modal-actions">
+          <button id="cancelOtherMessageModal" class="parent-message-cancel" type="button">Cancel</button>
+          <button id="sendOtherMessage" class="parent-message-submit" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message</button>
+        </div>
+        <p id="otherMessageFormStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog id="deleteOtherMessageDialog" class="parent-message-delete-dialog" aria-labelledby="deleteOtherMessageTitle" aria-describedby="deleteOtherMessageDescription">
+      <h2 id="deleteOtherMessageTitle">Delete this sent message?</h2>
+      <p id="deleteOtherMessageDescription">It will be removed from the school inbox too.</p>
+      <p id="deleteOtherMessageStatus" class="parent-message-delete-status" role="status" aria-live="polite"></p>
+      <div class="parent-message-delete-actions">
+        <button id="cancelDeleteOtherMessage" class="parent-message-delete-cancel" type="button">Cancel</button>
+        <button id="confirmDeleteOtherMessage" class="parent-message-delete-confirm" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete message</button>
+      </div>
+    </dialog>
+    <dialog id="otherMessageAttachmentPreview" class="parent-message-preview-dialog" aria-label="Attachment preview">
+      <button id="closeOtherMessagePreview" class="parent-message-preview-close" type="button" aria-label="Close preview"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <img id="otherMessagePreviewImage" alt="Message attachment preview" />
+      <p id="otherMessagePreviewCaption"></p>
+    </dialog>
+
+    <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+      <a href="parent-dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a href="parent-academics.html"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span></a>
+      <a class="is-active" href="parent-messages.html" aria-current="page"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span></a>
+      <a href="parent-settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/parent-message-other.js"></script>
+    <script src="/js/app-icons.js"></script>
+  </body>
+</html>
