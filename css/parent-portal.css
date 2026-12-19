@@ -3077,9 +3077,19 @@ body.app-dark.parent-portal .my-profiles-form .savepassword-btn {
 }
 
 body.app-dark.parent-portal .my-profiles-form .cancel-btn {
-  background: #333 !important;
-  border: 1px solid #555 !important;
-  color: #eee !important;
+  background: #f1f5f9 !important;
+  border: 0 !important;
+  color: #53647d !important;
+}
+
+body.app-dark.parent-portal .avatar-upload-actions .upload-btn {
+  background: #2862ca !important;
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal .avatar-upload-actions .delete-photo-btn {
+  background: #b91c1c !important;
+  color: #fff !important;
 }
 
 body.app-dark.parent-portal.parent-auth-checking {
