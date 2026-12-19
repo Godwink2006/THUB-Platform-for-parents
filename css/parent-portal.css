@@ -3259,10 +3259,17 @@ body.app-dark.parent-portal .parent-message-history-student-details strong { col
 body.app-dark.parent-portal .parent-message-history-student-details > span { color: #aaa; }
 
 body.app-dark.parent-portal .parent-message-form input,
+body.app-dark.parent-portal .parent-message-form select,
 body.app-dark.parent-portal .parent-message-form textarea {
   background: #333;
   border-color: #555;
   color: #fff;
+}
+body.app-dark.parent-portal .parent-message-history-filter select {
+  background: #333;
+  border-color: #555;
+  color: #fff;
+  color-scheme: dark;
 }
 body.app-dark.parent-portal .parent-message-form input[type="file"] {
   background: #292929;
@@ -3287,9 +3294,9 @@ body.app-dark.parent-portal .parent-message-history-item {
 }
 body.app-dark.parent-portal .parent-message-history-filter { color: #ccc; } 
 body.app-dark.parent-portal .parent-message-delete {
-  background: #3a1f22;
-  border-color: #65343b;
-  color: #fda4af;
+  background: #dc2626;
+  border-color: #b91c1c;
+  color: #fff;
 }
 body.app-dark.parent-portal .parent-message-history-body,
 body.app-dark.parent-portal .parent-message-history-reply p {

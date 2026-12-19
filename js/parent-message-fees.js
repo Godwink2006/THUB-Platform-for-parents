@@ -57,6 +57,7 @@ async function initializeFeesMessagePage() {
     sessionStorage.setItem(FEES_SELECTED_STUDENT_KEY, studentSelect.value);
     studentSelect.disabled = false;
     studentSelect.addEventListener("change", () => sessionStorage.setItem(FEES_SELECTED_STUDENT_KEY, studentSelect.value));
+    document.getElementById("feesMessageTypeFilter").addEventListener("change", () => renderFeesMessages(feesMessages));
 
     const modal = document.getElementById("feesMessageModal");
     document.getElementById("openFeesMessageModal").addEventListener("click", () => modal.showModal());
@@ -301,16 +302,20 @@ async function loadFeesMessages() {
 function renderFeesMessages(messages) {
   const container = document.getElementById("parentFeesMessageHistory");
   feesMessages = Array.isArray(messages) ? messages : [];
-  if (!feesMessages.length) {
+  const selectedType = document.getElementById("feesMessageTypeFilter")?.value || "all";
+  const visibleMessages = feesMessages.filter((message) =>
+    selectedType === "all" || message.subject?.split(":", 1)[0] === selectedType,
+  );
+  if (!visibleMessages.length) {
     const empty = document.createElement("p");
     empty.className = "parent-state";
-    empty.textContent = "No fees messages sent yet.";
+    empty.textContent = feesMessages.length ? "No messages match this type." : "No fees messages sent yet.";
     container.replaceChildren(empty);
     return;
   }
   const list = document.createElement("div");
   list.className = "parent-message-history-list";
-  feesMessages.forEach((message) => {
+  visibleMessages.forEach((message) => {
     const card = document.createElement("article");
     card.className = "parent-message-history-item";
     card.append(renderFeesStudentIdentity(message));

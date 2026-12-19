@@ -24,6 +24,17 @@
       <section class="parent-message-history" aria-labelledby="feesMessageHistoryTitle">
         <div class="parent-message-history-header">
           <h2 id="feesMessageHistoryTitle">Message history</h2>
+          <label class="parent-message-history-filter" for="feesMessageTypeFilter">
+            <span>Filter by type</span>
+            <select id="feesMessageTypeFilter">
+              <option value="all">All types</option>
+              <option value="Fee balance question">Fee balance question</option>
+              <option value="Payment not showing">Payment not showing</option>
+              <option value="Receipt request">Receipt request</option>
+              <option value="Fee charge or structure question">Fee charge or structure question</option>
+              <option value="Other fee concern">Other fee concern</option>
+            </select>
+          </label>
         </div>
         <div id="parentFeesMessageHistory"><p class="parent-state">Loading messages…</p></div>
       </section>

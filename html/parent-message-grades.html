@@ -24,6 +24,18 @@
       <section class="parent-message-history" aria-labelledby="gradesMessageHistoryTitle">
         <div class="parent-message-history-header">
           <h2 id="gradesMessageHistoryTitle">Message history</h2>
+          <label class="parent-message-history-filter" for="gradesMessageTypeFilter">
+            <span>Filter by type</span>
+            <select id="gradesMessageTypeFilter">
+              <option value="all">All types</option>
+              <option value="Missing quiz result">Missing quiz result</option>
+              <option value="Missing test result">Missing test result</option>
+              <option value="Missing exam result">Missing exam result</option>
+              <option value="Grade correction">Grade correction</option>
+              <option value="Question about a grade">Question about a grade</option>
+              <option value="Other assessment concern">Other assessment concern</option>
+            </select>
+          </label>
         </div>
         <div id="parentGradesMessageHistory"><p class="parent-state">Loading messages…</p></div>
       </section>

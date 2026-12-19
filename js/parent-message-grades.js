@@ -57,6 +57,7 @@ async function initializeGradesMessagePage() {
     sessionStorage.setItem(GRADES_SELECTED_STUDENT_KEY, studentSelect.value);
     studentSelect.disabled = false;
     studentSelect.addEventListener("change", () => sessionStorage.setItem(GRADES_SELECTED_STUDENT_KEY, studentSelect.value));
+    document.getElementById("gradesMessageTypeFilter").addEventListener("change", () => renderGradesMessages(gradesMessages));
 
     const modal = document.getElementById("gradesMessageModal");
     document.getElementById("openGradesMessageModal").addEventListener("click", () => modal.showModal());
@@ -301,16 +302,20 @@ async function loadGradesMessages() {
 function renderGradesMessages(messages) {
   const container = document.getElementById("parentGradesMessageHistory");
   gradesMessages = Array.isArray(messages) ? messages : [];
-  if (!gradesMessages.length) {
+  const selectedType = document.getElementById("gradesMessageTypeFilter")?.value || "all";
+  const visibleMessages = gradesMessages.filter((message) =>
+    selectedType === "all" || message.subject?.split(":", 1)[0] === selectedType,
+  );
+  if (!visibleMessages.length) {
     const empty = document.createElement("p");
     empty.className = "parent-state";
-    empty.textContent = "No grades messages sent yet.";
+    empty.textContent = gradesMessages.length ? "No messages match this type." : "No grades messages sent yet.";
     container.replaceChildren(empty);
     return;
   }
   const list = document.createElement("div");
   list.className = "parent-message-history-list";
-  gradesMessages.forEach((message) => {
+  visibleMessages.forEach((message) => {
     const card = document.createElement("article");
     card.className = "parent-message-history-item";
     card.append(renderGradesStudentIdentity(message));
