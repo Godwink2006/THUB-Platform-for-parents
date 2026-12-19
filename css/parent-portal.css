@@ -3139,6 +3139,14 @@ body.app-dark.parent-portal .parent-timetable-table th {
   color: #ddd !important;
 }
 
+body.app-dark.parent-portal .parent-timetable-table .parent-record-author strong {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal .parent-record-content .parent-record-author strong {
+  color: #fff !important;
+}
+
 body.app-dark.parent-portal .parent-timetable-table th:first-child,
 body.app-dark.parent-portal .parent-timetable-table td:first-child {
   width: 112px;
