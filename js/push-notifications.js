@@ -23,16 +23,14 @@ window.initPushNotificationSetup = async function ({
   const renderState = () => {
     if (Notification.permission === "denied") {
       button.disabled = true;
-      button.innerHTML = `Blocked in Browser <i class="fa-solid fa-ban" aria-hidden="true"></i>`;
+      button.textContent = "Enable";
       status.textContent =
         "Notifications are blocked for this site. Change the site permission in your browser settings to enable them.";
       return;
     }
 
     button.disabled = false;
-    button.innerHTML = isEnabled
-      ? `Disable on This Device <i class="fa-solid fa-bell-slash" aria-hidden="true"></i>`
-      : `Enable on This Device <i class="fa-solid fa-bell" aria-hidden="true"></i>`;
+    button.textContent = isEnabled ? "Disable" : "Enable";
     status.textContent = isEnabled
       ? "This device is registered. Push alerts will arrive for updates sent to your parent account."
       : "Push alerts are off on this device. Enable them to hear about updates for your linked students.";
@@ -72,7 +70,7 @@ window.initPushNotificationSetup = async function ({
 
   button.addEventListener("click", async () => {
     button.disabled = true;
-    button.textContent = isEnabled ? "Turning off…" : "Setting up…";
+    button.textContent = isEnabled ? "Disabling…" : "Enabling…";
     try {
       if (isEnabled) {
         const subscription = await registration.pushManager.getSubscription();
