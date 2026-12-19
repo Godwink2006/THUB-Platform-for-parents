@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Fees Message | T-HUB Parent Portal</title>
+    <link rel="stylesheet" href="/css/parent-portal.css" />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="/css/app-visuals.css" />
+  </head>
+  <body class="parent-portal">
+    <main class="parent-main parent-messages-main">
+      <section class="parent-academics-heading">
+        <h1>Fees messages</h1>
+        <button id="openFeesMessageModal" class="parent-message-submit" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New message</button>
+      </section>
+      <p id="feesPageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+      <section class="parent-message-history" aria-labelledby="feesMessageHistoryTitle">
+        <div class="parent-message-history-header">
+          <h2 id="feesMessageHistoryTitle">Message history</h2>
+        </div>
+        <div id="parentFeesMessageHistory"><p class="parent-state">Loading messages…</p></div>
+      </section>
+    </main>
+
+    <dialog id="feesMessageModal" class="parent-message-modal" aria-labelledby="feesMessageModalTitle">
+      <div class="parent-message-modal-header">
+        <div><h2 id="feesMessageModalTitle">New fees message</h2><p>Ask about fees, payments, receipts, or a fee balance.</p></div>
+        <button id="closeFeesMessageModal" class="parent-message-modal-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <p class="parent-message-recipient-note"><i class="fa-solid fa-users" aria-hidden="true"></i> Sent to the school accountant and admin.</p>
+      <form id="parentFeesMessageForm" class="parent-message-form">
+        <label for="feesMessageStudent">Student</label>
+        <select id="feesMessageStudent" name="student_id" required disabled><option value="">Loading linked students…</option></select>
+
+        <label for="feesMessageConcern">Concern type</label>
+        <select id="feesMessageConcern" required>
+          <option value="Fee balance question">Fee balance question</option>
+          <option value="Payment not showing">Payment not showing</option>
+          <option value="Receipt request">Receipt request</option>
+          <option value="Fee charge or structure question">Fee charge or structure question</option>
+          <option value="Other fee concern">Other fee concern</option>
+          
+        </select>
+
+        <label for="feesMessageDate">Payment or fee date <span>(optional)</span></label>
+        <input id="feesMessageDate" type="date" />
+
+        <label for="feesMessageSubject">Subject</label>
+        <input id="feesMessageSubject" type="text" maxlength="120" placeholder="For example: Payment not showing" required />
+
+        <label for="feesMessageBody">Message</label>
+        <textarea id="feesMessageBody" rows="5" maxlength="5000" placeholder="Describe the fee or payment question…" required></textarea>
+
+        <label for="feesMessageFiles">Attachments <span>(up to 5 files)</span></label>
+        <input id="feesMessageFiles" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,text/plain" />
+        <p class="parent-message-file-help">JPG, PNG, and WebP photos are compressed before upload. PDF and text files can be up to 5 MB each.</p>
+
+        <div class="parent-message-modal-actions">
+          <button id="cancelFeesMessageModal" class="parent-message-cancel" type="button">Cancel</button>
+          <button id="sendFeesMessage" class="parent-message-submit" type="submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message</button>
+        </div>
+        <p id="feesMessageFormStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <dialog id="deleteFeesMessageDialog" class="parent-message-delete-dialog" aria-labelledby="deleteFeesMessageTitle" aria-describedby="deleteFeesMessageDescription">
+      <h2 id="deleteFeesMessageTitle">Delete this sent message?</h2>
+      <p id="deleteFeesMessageDescription">It will be removed from the school inbox too.</p>
+      <p id="deleteFeesMessageStatus" class="parent-message-delete-status" role="status" aria-live="polite"></p>
+      <div class="parent-message-delete-actions">
+        <button id="cancelDeleteFeesMessage" class="parent-message-delete-cancel" type="button">Cancel</button>
+        <button id="confirmDeleteFeesMessage" class="parent-message-delete-confirm" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete message</button>
+      </div>
+    </dialog>
+    <dialog id="feesMessageAttachmentPreview" class="parent-message-preview-dialog" aria-label="Attachment preview">
+      <button id="closeFeesMessagePreview" class="parent-message-preview-close" type="button" aria-label="Close preview"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <img id="feesMessagePreviewImage" alt="Message attachment preview" />
+      <p id="feesMessagePreviewCaption"></p>
+    </dialog>
+
+    <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+      <a href="parent-dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a href="parent-academics.html"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span></a>
+      <a class="is-active" href="parent-messages.html" aria-current="page"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span></a>
+      <a href="parent-settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    </nav>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/parent-message-fees.js"></script>
+    <script src="/js/app-icons.js"></script>
+  </body>
+</html>

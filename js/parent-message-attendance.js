@@ -9,6 +9,7 @@ const PARENT_MAX_PHOTO_DIMENSION = 1920;
 const PARENT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 let attendanceMessageUser = null;
 let attendanceMessageHistory = [];
+let attendanceMessageStudentsById = new Map();
 let pendingAttendanceMessageDeleteId = null;
 
 document.addEventListener("DOMContentLoaded", initializeAttendanceMessagePage);
@@ -43,7 +44,7 @@ async function initializeAttendanceMessagePage() {
 
     const { data: links, error: linksError } = await client
       .from("parent_student_links")
-      .select("student_id, students:student_id(id, student_id, profiles(full_name))")
+      .select("student_id, students:student_id(id, student_id, profiles(full_name, photo_url))")
       .eq("parent_user_id", attendanceMessageUser.id)
       .eq("status", "active");
     if (linksError) throw linksError;
@@ -51,6 +52,7 @@ async function initializeAttendanceMessagePage() {
     const students = (links || [])
       .map((link) => Array.isArray(link.students) ? link.students[0] : link.students)
       .filter(Boolean);
+    attendanceMessageStudentsById = new Map(students.map((student) => [String(student.id), student]));
     studentSelect.replaceChildren();
     if (!students.length) {
       studentSelect.add(new Option("No linked students found", ""));
@@ -62,7 +64,8 @@ async function initializeAttendanceMessagePage() {
 
     students.forEach((student) => {
       const label = student.profiles?.full_name || student.student_id || "Student";
-      studentSelect.add(new Option(label, student.id));
+      const studentCode = student.student_id || "ID not assigned";
+      studentSelect.add(new Option(`${label} · ${studentCode}`, student.id));
     });
     const remembered = sessionStorage.getItem(PARENT_SELECTED_STUDENT_KEY);
     if (students.some((student) => String(student.id) === String(remembered))) {
@@ -111,6 +114,8 @@ async function initializeAttendanceMessagePage() {
       .addEventListener("click", (event) => {
         const button = event.target.closest("[data-delete-message-id]");
         if (button) openAttendanceMessageDeleteDialog(button.dataset.deleteMessageId);
+        const photoButton = event.target.closest("[data-student-photo-src]");
+        if (photoButton) openParentMessagePreview(photoButton.dataset.studentPhotoSrc, photoButton.dataset.studentPhotoCaption || "Student photo");
       });
     await loadAttendanceMessageHistory();
   } catch (error) {
@@ -209,10 +214,13 @@ async function submitAttendanceMessage(event) {
 
     const result = Array.isArray(data) ? data[0] : data;
     if (result?.message_id) {
+      const selectedStudent = attendanceMessageStudentsById.get(String(studentId));
       upsertCachedAttendanceMessage({
         id: result.message_id,
         student_id: studentId,
-        student_name: document.getElementById("messageStudent").selectedOptions[0]?.textContent || "Student",
+        student_name: selectedStudent?.profiles?.full_name || "Student",
+        student_code: selectedStudent?.student_id || "",
+        student_photo: selectedStudent?.profiles?.photo_url || "",
         ...submission,
         status: "open",
         created_at: new Date().toISOString(),
@@ -328,7 +336,7 @@ async function loadAttendanceMessageHistory() {
   const [studentsResult, repliesResult, attachmentsResult] = await Promise.all([
     window.supabaseClient
       .from("students")
-      .select("id, student_id, profiles(full_name)")
+      .select("id, student_id, profiles(full_name, photo_url)")
       .in("id", studentIds),
     window.supabaseClient.rpc("get_parent_message_replies", {
       p_message_ids: messageIds,
@@ -346,6 +354,7 @@ async function loadAttendanceMessageHistory() {
     student.id,
     student.profiles?.full_name || student.student_id || "Student",
   ]));
+  const studentsById = new Map((students || []).map((student) => [student.id, student]));
   const repliesByMessage = new Map();
   (repliesResult.data || []).forEach((reply) => {
     const group = repliesByMessage.get(reply.message_id) || [];
@@ -372,6 +381,8 @@ async function loadAttendanceMessageHistory() {
   const historyRows = messages.map((message) => ({
     ...message,
     student_name: studentNames.get(message.student_id) || "Student",
+    student_code: studentsById.get(message.student_id)?.student_id || "",
+    student_photo: studentsById.get(message.student_id)?.profiles?.photo_url || "",
     replies: repliesByMessage.get(message.id) || [],
     attachments: attachmentsByMessage.get(message.id) || [],
   }));
@@ -402,13 +413,14 @@ function renderAttendanceMessageHistory(messages) {
   visibleMessages.forEach((message) => {
     const item = document.createElement("article");
     item.className = "parent-message-history-item";
+    item.append(renderAttendanceMessageStudentIdentity(message));
     const heading = document.createElement("strong");
     heading.textContent = message.subject;
     const details = document.createElement("span");
     const date = message.event_date ? new Date(`${message.event_date}T00:00:00`).toLocaleDateString() : "Date not set";
     const topic = message.topic === "late_arrival" ? "Expected late arrival" :
       message.topic === "absence" ? "Absence" : "Attendance question";
-    details.textContent = `${message.student_name || "Student"} · ${topic} · ${date} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
+    details.textContent = `${topic} · ${date} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
     const body = document.createElement("p");
     body.className = "parent-message-history-body";
     body.textContent = message.body;
@@ -459,6 +471,61 @@ function renderAttendanceMessageHistory(messages) {
     list.append(item);
   });
   container.replaceChildren(list);
+}
+
+function renderAttendanceMessageStudentIdentity(message) {
+  const identity = document.createElement("div");
+  identity.className = "parent-message-history-student";
+  const name = message.student_name || "Student";
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "S";
+  const photoUrl = getSafeParentStudentPhotoUrl(message.student_photo);
+  const photoButton = document.createElement("button");
+  photoButton.className = "parent-message-history-student-photo";
+  photoButton.type = "button";
+  photoButton.dataset.noAutoIcon = "";
+  photoButton.disabled = !photoUrl;
+  photoButton.setAttribute("aria-label", photoUrl ? `View ${name}'s photo` : `${name} photo unavailable`);
+  if (photoUrl) {
+    photoButton.dataset.studentPhotoSrc = photoUrl;
+    photoButton.dataset.studentPhotoCaption = `${name} photo`;
+  }
+  const initialsEl = document.createElement("span");
+  initialsEl.className = "parent-message-history-student-initials";
+  initialsEl.textContent = initials;
+  photoButton.append(initialsEl);
+  if (photoUrl) {
+    const image = document.createElement("img");
+    image.alt = `${name} photo`;
+    image.src = photoUrl;
+    image.addEventListener("load", () => { initialsEl.hidden = true; }, { once: true });
+    image.addEventListener("error", () => {
+      image.remove();
+      photoButton.disabled = true;
+      photoButton.removeAttribute("data-student-photo-src");
+      photoButton.removeAttribute("data-student-photo-caption");
+      photoButton.setAttribute("aria-label", `${name} photo unavailable`);
+    }, { once: true });
+    photoButton.append(image);
+  }
+  const details = document.createElement("span");
+  details.className = "parent-message-history-student-details";
+  const nameEl = document.createElement("strong");
+  nameEl.textContent = name;
+  const codeEl = document.createElement("span");
+  codeEl.textContent = `Student ID: ${message.student_code || "Not assigned"}`;
+  details.append(nameEl, codeEl);
+  identity.append(photoButton, details);
+  return identity;
+}
+
+function getSafeParentStudentPhotoUrl(photoUrl) {
+  if (!photoUrl) return "";
+  try {
+    const parsed = new URL(photoUrl, window.location.href);
+    return ["https:", "http:"].includes(parsed.protocol) ? parsed.href : "";
+  } catch {
+    return "";
+  }
 }
 
 function openAttendanceMessageDeleteDialog(messageId) {
@@ -610,6 +677,7 @@ function renderParentMessageAttachments(attachments) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "parent-message-history-image";
+      button.dataset.noAutoIcon = "";
       button.setAttribute("aria-label", `Preview ${attachment.file_name}`);
       const image = document.createElement("img");
       image.src = attachment.signed_url;
