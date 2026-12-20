@@ -316,9 +316,11 @@ function renderParentChildren(children, cacheKey) {
 
 function parentEnrollmentStatusTone(status) {
   const normalized = String(status || "").trim().toLowerCase();
-  if (normalized === "active") return "is-success";
-  if (["promoted", "transferred", "transfered"].includes(normalized)) return "is-info";
-  if (["graduated", "completed"].includes(normalized)) return "is-neutral";
+  if (normalized === "active") return "is-neutral";
+  if (normalized === "promoted") return "is-success";
+  if (["transferred", "transfered"].includes(normalized)) return "is-info";
+  if (["graduated", "completed"].includes(normalized)) return "is-graduated";
+  if (["repeating", "retained"].includes(normalized)) return "is-warning";
   if (["withdrawn", "expelled", "inactive"].includes(normalized)) {
     return "is-danger";
   }

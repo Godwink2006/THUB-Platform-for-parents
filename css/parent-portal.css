@@ -3378,7 +3378,7 @@ body.app-dark.parent-portal .parent-message-cancel {
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-info {
-  background: #059669;
+  background: #0369a1;
   color: #ffff;
 }
 
@@ -3388,11 +3388,16 @@ body.app-dark.parent-portal .parent-message-cancel {
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-warning {
-  background: #92400e;
+  background: #854d0e;
   color: #ffff;
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-neutral {
+  background: #475569;
+  color: #fff;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-graduated {
   background: #6b21a8;
   color: #fff;
 }
