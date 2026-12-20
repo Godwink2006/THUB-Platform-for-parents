@@ -3378,7 +3378,7 @@ body.app-dark.parent-portal .parent-message-cancel {
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-info {
-  background: #1d4ed8;
+  background: #059669;
   color: #ffff;
 }
 
@@ -3393,32 +3393,7 @@ body.app-dark.parent-portal .parent-message-cancel {
 }
 
 .parent-portal .parent-child-info .parent-enrollment-status.is-neutral {
-  background: #475569;
-  color: #fff;
-}
-
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-success {
-  background: #166534;
-  color: #fff;
-}
-
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-info {
-  background: #1d4ed8;
-  color: #fff;
-}
-
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-danger {
-  background: #b91c1c;
-  color: #fff;
-}
-
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-warning {
-  background: #92400e;
-  color: #fff;
-}
-
-body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-neutral {
-  background: #475569;
+  background: #6b21a8;
   color: #fff;
 }
 
