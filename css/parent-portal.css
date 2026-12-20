@@ -2214,9 +2214,9 @@ body.parent-portal {
   border-radius: 20px;
 }
 .parent-message-preview-dialog {
-  background: #111;
-  border: 1px solid #444;
-  color: #fff;
+  background: #fff;
+  border: 1px solid #dbe3ef;
+  color: #172033;
   margin: auto;
   max-height: 92dvh;
   max-width: min(1000px, calc(100vw - 28px));
@@ -2241,9 +2241,9 @@ body.parent-portal {
 }
 .parent-message-preview-close {
   align-items: center;
-  background: #333;
-  border: 1px solid #555;
-  color: #fff;
+  background: #f1f5f9;
+  border: 1px solid #dbe3ef;
+  color: #172033;
   cursor: pointer;
   display: flex;
   height: 34px;
@@ -3318,7 +3318,16 @@ body.app-dark.parent-portal .parent-message-history-file {
   border-color: #555;
   color: #bfdbfe;
 }
-body.app-dark.parent-portal .parent-message-preview-dialog { background: #111; border-color: #444; }
+body.app-dark.parent-portal .parent-message-preview-dialog {
+  background: #111;
+  border-color: #444;
+  color: #fff;
+}
+body.app-dark.parent-portal .parent-message-preview-close {
+  background: #333;
+  border-color: #555;
+  color: #fff;
+}
 
 body.app-dark.parent-portal .parent-message-modal {
   background: #222;
@@ -3381,6 +3390,36 @@ body.app-dark.parent-portal .parent-message-cancel {
 .parent-portal .parent-child-info .parent-enrollment-status.is-warning {
   background: #92400e;
   color: #ffff;
+}
+
+.parent-portal .parent-child-info .parent-enrollment-status.is-neutral {
+  background: #475569;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-success {
+  background: #166534;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-info {
+  background: #1d4ed8;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-danger {
+  background: #b91c1c;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-warning {
+  background: #92400e;
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-child-info .parent-enrollment-status.is-neutral {
+  background: #475569;
+  color: #fff;
 }
 
 body.app-dark.parent-portal .parent-announcement[data-status="Urgent"] {
