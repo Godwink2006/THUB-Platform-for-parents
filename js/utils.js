@@ -1157,3 +1157,92 @@ window.sendNotification = async function (
     return { success: false, error: err };
   }
 };
+
+function isParentPhotoViewCandidate(image) {
+  if (!(image instanceof HTMLImageElement)) return false;
+  if (image.closest("a, button, dialog, .parent-photo-viewer")) return false;
+  const source = image.getAttribute("src") || image.currentSrc || "";
+  if (!source || /^data:image\/svg/i.test(source)) return false;
+  try {
+    const pathname = new URL(source, window.location.href).pathname.toLowerCase();
+    if (pathname.endsWith(".svg") || pathname.includes("/icons/") || pathname.includes("flaticon.com/")) return false;
+  } catch {
+    return false;
+  }
+  return true;
+}
+
+function prepareParentPhotoForViewing(image) {
+  if (!isParentPhotoViewCandidate(image)) return;
+  if (image.dataset.parentPhotoView === "true") return;
+  const description = image.alt?.trim() || "photo";
+  image.alt = description;
+  image.removeAttribute("aria-hidden");
+  image.dataset.parentPhotoView = "true";
+  image.dataset.noAutoIcon = "";
+  image.tabIndex = 0;
+  image.setAttribute("role", "button");
+  image.setAttribute("aria-label", `View larger ${description}`);
+}
+
+function prepareAllParentPhotos(root = document) {
+  if (root.matches?.("img")) prepareParentPhotoForViewing(root);
+  root.querySelectorAll?.("img").forEach(prepareParentPhotoForViewing);
+}
+
+function openParentPhotoViewer(image) {
+  let dialog = document.getElementById("parentPhotoViewer");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "parentPhotoViewer";
+    dialog.className = "parent-photo-viewer";
+    dialog.setAttribute("aria-label", "Photo preview");
+    dialog.innerHTML = '<button class="parent-photo-viewer-close" type="button" aria-label="Close photo preview"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><img class="parent-photo-viewer-image" alt="" /><p class="parent-photo-viewer-caption"></p>';
+    document.body.append(dialog);
+    dialog.querySelector(".parent-photo-viewer-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+  const preview = dialog.querySelector(".parent-photo-viewer-image");
+  const caption = dialog.querySelector(".parent-photo-viewer-caption");
+  preview.src = image.currentSrc || image.src;
+  preview.alt = image.alt || "Photo preview";
+  caption.textContent = image.alt || "";
+  if (!dialog.open) dialog.showModal();
+}
+
+function initializeParentPhotoViewer() {
+  prepareAllParentPhotos();
+  document.addEventListener("click", (event) => {
+    const image = event.target.closest?.("img[data-parent-photo-view='true']");
+    if (image) openParentPhotoViewer(image);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const image = event.target.closest?.("img[data-parent-photo-view='true']");
+    if (!image) return;
+    event.preventDefault();
+    openParentPhotoViewer(image);
+  });
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === "attributes") prepareParentPhotoForViewing(mutation.target);
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) prepareAllParentPhotos(node);
+      });
+    });
+  });
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["src", "style", "hidden"],
+    childList: true,
+    subtree: true,
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeParentPhotoViewer, { once: true });
+} else {
+  initializeParentPhotoViewer();
+}

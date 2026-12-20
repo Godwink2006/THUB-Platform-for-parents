@@ -255,3 +255,73 @@ html.auth-welcome-open body {
   touch-action: none;
 }
 
+
+img[data-parent-photo-view="true"] {
+  cursor: zoom-in;
+}
+
+img[data-parent-photo-view="true"]:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.parent-photo-viewer {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(96vw, 1200px);
+  max-height: 94vh;
+  margin: auto;
+  padding: 46px 14px 14px;
+  overflow: hidden;
+  border: 1px solid #dbe3ef;
+  border-radius: 20px;
+  background: #fff;
+  color: #172033;
+}
+
+.parent-photo-viewer::backdrop {
+  background: rgb(15 23 42 / 72%);
+}
+
+.parent-photo-viewer-image {
+  display: block;
+  max-width: min(92vw, 1160px);
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+.parent-photo-viewer-caption {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.parent-photo-viewer-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #dbe3ef;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #172033;
+  cursor: pointer;
+}
+
+body.app-dark .parent-photo-viewer {
+  border-color: #444;
+  background: #222;
+  color: #fff;
+}
+
+body.app-dark .parent-photo-viewer-close {
+  border-color: #555;
+  background: #333;
+  color: #fff;
+}
