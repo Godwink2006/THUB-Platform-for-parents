@@ -5,13 +5,6 @@ document.addEventListener("DOMContentLoaded", loadParentDashboard);
 
 async function loadParentDashboard() {
   const refreshButton = document.getElementById("parentRefresh");
-  refreshButton?.addEventListener("click", () => {
-    if (refreshButton.disabled) return;
-    refreshButton.disabled = true;
-    refreshButton.classList.add("is-refreshing");
-    refreshButton.setAttribute("aria-busy", "true");
-    window.location.reload();
-  });
   const container = document.getElementById("parentChildren");
   const client = window.supabaseClient;
   if (!container || !client) return;
@@ -45,8 +38,40 @@ async function loadParentDashboard() {
       container.innerHTML = '<p class="parent-state">Checking your linked students…</p>';
     }
 
-    // Keep the current list visible while Supabase verifies access and refreshes it.
-    void refreshParentDashboard(user, container, cacheKey, cachedDashboard);
+    let dashboardSnapshot = cachedDashboard;
+    let refreshInFlight = null;
+    const refreshDashboardData = () => {
+      if (refreshInFlight) return refreshInFlight;
+      refreshInFlight = refreshParentDashboard(
+        user,
+        container,
+        cacheKey,
+        dashboardSnapshot,
+      )
+        .then((updatedDashboard) => {
+          if (updatedDashboard) dashboardSnapshot = updatedDashboard;
+        })
+        .finally(() => {
+          refreshInFlight = null;
+          if (refreshButton) {
+            refreshButton.disabled = false;
+            refreshButton.classList.remove("is-refreshing");
+            refreshButton.removeAttribute("aria-busy");
+          }
+        });
+      return refreshInFlight;
+    };
+
+    refreshButton?.addEventListener("click", () => {
+      if (refreshButton.disabled) return;
+      refreshButton.disabled = true;
+      refreshButton.classList.add("is-refreshing");
+      refreshButton.setAttribute("aria-busy", "true");
+      void refreshDashboardData();
+    });
+
+    // Refresh dashboard data in place so the bottom navigation stays fixed.
+    void refreshDashboardData();
   } catch (error) {
     console.error("Could not check the parent session:", error);
     window.location.replace("/index.html");
@@ -172,6 +197,7 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
       renderNoLinkedStudents(container);
     }
     container.setAttribute("aria-busy", "false");
+    return dashboardCache;
   } catch (error) {
     console.error("Could not load parent dashboard:", error);
     if (!cachedDashboard) {
