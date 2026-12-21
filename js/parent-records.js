@@ -204,7 +204,9 @@ async function loadParentRecordData(
         )
         .eq("class_id", student.class_id)
         .eq("school_id", student.school_id)
-        .order("created_at", { ascending: false }),
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(1),
     ]);
     if (enrollmentError) throw enrollmentError;
 
@@ -219,103 +221,36 @@ async function loadParentRecordData(
     if (parentRecordState.timetableBlockedForEnrollment) return;
 
     if (timetableError) throw timetableError;
-    if (!timetables?.length) return;
+    let timetable = timetables?.[0] || null;
+    if (!timetable) {
+      const { data: latestTimetable, error: latestTimetableError } = await client
+        .from("timetables")
+        .select(
+          "id, status, academic_year_id, created_at, academic_years:academic_year_id(id,year_label,status)",
+        )
+        .eq("class_id", student.class_id)
+        .eq("school_id", student.school_id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (latestTimetableError) throw latestTimetableError;
+      timetable = latestTimetable;
+    }
+    if (!timetable) return;
 
-    const currentYearTimetables = timetables.filter(
-      (item) =>
-        String(item.academic_years?.status || "").toLowerCase() === "active",
-    );
-    const candidates = currentYearTimetables.length
-      ? currentYearTimetables
-      : timetables;
-
-    const { data: allLessons, error: lessonsError } = await client
+    const { data: lessons, error: lessonsError } = await client
       .from("timetable_lessons")
       .select(
         "id, timetable_id, day_of_week, is_break, period_id, subject_id, teacher_id, periods:period_id(id,name,start_time,end_time), subjects:subject_id(name)",
       )
-      .in(
-        "timetable_id",
-        candidates.map((item) => item.id),
-      );
+      .eq("timetable_id", timetable.id);
     if (lessonsError) throw lessonsError;
 
-    // Admin can display active or inactive timetable records. Match its
-    // current-year schedule by completeness, preferring Active only on ties.
-    const completeness = (timetable) => {
-      const lessons = (allLessons || []).filter(
-        (lesson) => lesson.timetable_id === timetable.id,
-      );
-      const placed = lessons.filter(
-        (lesson) => lesson.period_id && lesson.periods?.id,
-      );
-      const periodCount = new Set(placed.map((lesson) => lesson.period_id))
-        .size;
-      const subjectCount = placed.filter((lesson) => lesson.subject_id).length;
-      const isActive =
-        String(timetable.status || "").toLowerCase() === "active";
-      return [periodCount, placed.length, subjectCount, Number(isActive)];
-    };
-    const timetable = candidates.reduce((best, candidate) => {
-      const candidateScore = completeness(candidate);
-      const bestScore = completeness(best);
-      for (let index = 0; index < candidateScore.length; index += 1) {
-        if (candidateScore[index] !== bestScore[index]) {
-          return candidateScore[index] > bestScore[index] ? candidate : best;
-        }
-      }
-      return best;
-    });
-    const lessons = (allLessons || []).filter(
-      (lesson) => lesson.timetable_id === timetable.id,
-    );
-
     parentRecordState.timetable = timetable;
-    parentRecordState.timetableLessons = lessons;
+    parentRecordState.timetableLessons = lessons || [];
 
-    const [
-      { data: teachers, error: teachersError },
-      { data: classTeacherData, error: classTeacherError },
-    ] = await Promise.all([
-      client.rpc("parent_portal_timetable_teacher_names", {
-        p_student_id: studentId,
-      }),
-      client.rpc("student_timetable_teacher_names", {
-        p_class_id: student.class_id,
-      }),
-    ]);
-    if (teachersError) {
-      console.warn("Parent timetable teachers unavailable:", teachersError);
-    } else {
-      parentRecordState.timetableTeachers = new Map(
-        (teachers || []).map((t) => [
-          String(t.teacher_id),
-          {
-            full_name: t.full_name,
-            staff_id: t.staff_id,
-            is_class_teacher:
-              t.is_class_teacher === true ||
-              String(t.is_class_teacher).toLowerCase() === "true",
-          },
-        ]),
-      );
-    }
-
-    if (classTeacherError) {
-      console.warn("Parent class teacher lookup unavailable:", classTeacherError);
-    } else {
-      for (const teacher of classTeacherData || []) {
-        const teacherId = String(teacher.teacher_id);
-        const existing = parentRecordState.timetableTeachers.get(teacherId);
-        parentRecordState.timetableTeachers.set(teacherId, {
-          full_name: existing?.full_name || teacher.full_name,
-          staff_id: existing?.staff_id,
-          is_class_teacher:
-            teacher.is_class_teacher === true ||
-            String(teacher.is_class_teacher).toLowerCase() === "true",
-        });
-      }
-    }
+    // Teacher labels can arrive later without keeping the timetable hidden.
+    void loadParentTimetableTeachers(client, studentId, student.class_id);
   } else if (parentRecordState.view === "fees") {
     const [feeMetaResult, enrollmentResult] = await Promise.all([
       client
@@ -495,6 +430,59 @@ async function loadParentRecordData(
         }
       }
     }
+  }
+}
+
+async function loadParentTimetableTeachers(client, studentId, classId) {
+  try {
+    const [
+      { data: teachers, error: teachersError },
+      { data: classTeacherData, error: classTeacherError },
+    ] = await Promise.all([
+      client.rpc("parent_portal_timetable_teacher_names", {
+        p_student_id: studentId,
+      }),
+      client.rpc("student_timetable_teacher_names", {
+        p_class_id: classId,
+      }),
+    ]);
+
+    if (teachersError) {
+      console.warn("Parent timetable teachers unavailable:", teachersError);
+    } else {
+      parentRecordState.timetableTeachers = new Map(
+        (teachers || []).map((teacher) => [
+          String(teacher.teacher_id),
+          {
+            full_name: teacher.full_name,
+            staff_id: teacher.staff_id,
+            is_class_teacher:
+              teacher.is_class_teacher === true ||
+              String(teacher.is_class_teacher).toLowerCase() === "true",
+          },
+        ]),
+      );
+    }
+
+    if (classTeacherError) {
+      console.warn("Parent class teacher lookup unavailable:", classTeacherError);
+    } else {
+      for (const teacher of classTeacherData || []) {
+        const teacherId = String(teacher.teacher_id);
+        const existing = parentRecordState.timetableTeachers.get(teacherId);
+        parentRecordState.timetableTeachers.set(teacherId, {
+          full_name: existing?.full_name || teacher.full_name,
+          staff_id: existing?.staff_id,
+          is_class_teacher:
+            teacher.is_class_teacher === true ||
+            String(teacher.is_class_teacher).toLowerCase() === "true",
+        });
+      }
+    }
+
+    if (parentRecordState.view === "timetable") renderParentRecords();
+  } catch (error) {
+    console.warn("Parent timetable teacher details unavailable:", error);
   }
 }
 
