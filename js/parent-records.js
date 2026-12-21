@@ -287,7 +287,7 @@ async function loadParentRecordData(
       client
         .from("attendance_records")
         .select(
-          "attendance!inner(school_id,academic_year_id,term_id,class_id,subject_id,assessment_id,classes(id,name,status),assessments(id,name),academic_years(id,year_label,status),terms(id,name,status),subjects(id,name),schools:school_id(id,school_name))",
+          "id,status,created_at,student_id,attendance_id,attendance!inner(id,date,school_id,academic_year_id,term_id,class_id,subject_id,period_id,teacher_id,assessment_id,classes(name,status),assessments(id,name),academic_years(id,year_label,status),terms(id,name,status),subjects(name),periods(name,start_time,end_time),schools:school_id(id,school_name),profiles:teacher_id(full_name,role,teachers(staff_id)))",
         )
         .eq("student_id", studentId),
       client
@@ -309,6 +309,7 @@ async function loadParentRecordData(
       ...(attendanceMetaResult.data || []),
       ...(enrollmentResult.error ? [] : enrollmentResult.data || []),
     ];
+    parentRecordState.attendance = attendanceMetaResult.data || [];
     parentRecordState.attendanceFilterRows = filterRows;
     parentRecordState.attendanceInitialized = false;
 
@@ -321,7 +322,6 @@ async function loadParentRecordData(
     );
 
     buildParentRecordFilters();
-    await loadFilteredAttendanceData(client, studentId);
   } else {
     const [gradesMetaResult, enrollmentResult] = await Promise.all([
       client
@@ -1449,20 +1449,20 @@ async function loadFilteredGradesData(client, studentId) {
 async function handleCascadingFilterChange(client, studentId, changedSelectId) {
   const type = parentRecordState.view;
   buildCascadingActiveFilters(type, changedSelectId);
+  if (type === "attendance") {
+    renderParentRecords();
+    return;
+  }
   const content = document.getElementById("parentRecordsContent");
   if (content) {
     content.setAttribute("aria-busy", "true");
     content.innerHTML =
-      type === "attendance"
-        ? '<p class="parent-state">Loading attendance…</p>'
-        : type === "grades"
-          ? '<p class="parent-state">Loading grades…</p>'
-          : '<p class="parent-state">Loading fees &amp; payments…</p>';
+      type === "grades"
+        ? '<p class="parent-state">Loading grades…</p>'
+        : '<p class="parent-state">Loading fees &amp; payments…</p>';
   }
   try {
-    if (type === "attendance") {
-      await loadFilteredAttendanceData(client, studentId);
-    } else if (type === "grades") {
+    if (type === "grades") {
       await loadFilteredGradesData(client, studentId);
     } else {
       await loadFilteredFeesData(client, studentId);
