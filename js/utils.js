@@ -88,6 +88,26 @@ window.formatSchoolMoney = function (amount, currencyCode) {
   return `${currencyLabel} ${formattedAmount}`;
 };
 
+window.getParentMessageSendError = function (error) {
+  const message = String(error?.message || error || "").trim();
+  const normalized = message.toLowerCase();
+
+  if (normalized.includes("active student link") && normalized.includes("standard")) {
+    return "You can send a message when your student is actively linked to your account and the school has a Standard or higher plan. Please contact the school if you think this is a mistake.";
+  }
+  if (normalized.includes("school is not active")) {
+    return "Messaging is unavailable because the school account is inactive. Please contact the school administrator.";
+  }
+  if (normalized.includes("row-level security") || normalized.includes("not allowed to upload")) {
+    return "The attachment could not be uploaded. Check that the student is actively linked and the school has parent messaging enabled, then try again.";
+  }
+  if (normalized.includes("only send a message as your own parent account")) {
+    return "Please sign in to your own parent account before sending a message.";
+  }
+
+  return message || "Could not send the message. Please try again.";
+};
+
 function renderNavigation(userRole) {
   const isAdmin = userRole === "admin";
   const isAccountant = userRole === "accountant";

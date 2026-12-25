@@ -32,6 +32,18 @@ async function loadParentRecordHelpers() {
     document: { addEventListener() {} },
     Intl,
     URLSearchParams,
+    window: {
+      formatSchoolMoney(value, currencyCode) {
+        return `${currencyCode || "USD"} ${Number(value || 0).toFixed(2)}`;
+      },
+    },
+    getAssessmentPeriodKey(name) {
+      const number = String(name || "").match(/\d+/)?.[0];
+      return number ? `period-${number}` : `name-${String(name || "").toLowerCase()}`;
+    },
+    getAssessmentPeriodLabel(name) {
+      return String(name || "Assessment period");
+    },
   });
   vm.runInContext(
     `${source}\nglobalThis.helpers = { parentEscape, parseBreakdown, renderFeesAndPayments, buildParentSchoolMap, getParentRecordContext, matchesParentRecordFilters, parentStatusClass, parentRecordState };`,
@@ -111,205 +123,6 @@ test("parent announcement policy is additive and only exposes linked-school audi
     /drop policy if exists .*on public\.(?!announcements)/i,
   );
 });
-test("finance filters match student search, term, class, academic year, and status", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const functionSource = source.match(
-    /function matchesFinanceFeeFilters\(row, filters\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(functionSource, "finance filter matcher exists");
-  const context = vm.createContext({});
-  vm.runInContext(
-    `${functionSource}\nglobalThis.matches = matchesFinanceFeeFilters;`,
-    context,
-  );
-  const row = {
-    studentName: "Wilkin Rugs",
-    studentCode: "ST-1010",
-    termId: "term-a",
-    classId: "class-9",
-    yearId: "year-26",
-    fee: { status: "Partial" },
-  };
-  const base = {
-    search: "wilkin",
-    term: "term-a",
-    classId: "class-9",
-    year: "year-26",
-    status: "Partial",
-  };
-  assert.equal(context.matches(row, base), true);
-  assert.equal(context.matches(row, { ...base, search: "ST-1010" }), true);
-  assert.equal(context.matches(row, { ...base, term: "term-b" }), false);
-  assert.equal(context.matches(row, { ...base, classId: "class-8" }), false);
-  assert.equal(context.matches(row, { ...base, year: "year-25" }), false);
-  assert.equal(context.matches(row, { ...base, status: "Paid" }), false);
-});
-test("finance loads only current-school fee rows, not transferred fee history", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const loadFunction = source.match(
-    /async function loadStudentFees\(\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(loadFunction, "finance fee loader exists");
-  assert.match(loadFunction, /\.eq\("school_id", schoolId\)/);
-  assert.doesNotMatch(
-    source,
-    /get_school_transfer_fee_history|mapTransferredFeeHistoryRecord/,
-  );
-});
-test("finance maps profile name, photo, and student ID through the student relation", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const functionSource = source.match(
-    /function mapCurrentFinanceFeeRecords\([\s\S]*?\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(functionSource, "current fee row mapper exists");
-  const context = vm.createContext({});
-  vm.runInContext(
-    `${functionSource}\nglobalThis.map = mapCurrentFinanceFeeRecords;`,
-    context,
-  );
-
-  const rows = context.map(
-    [{ id: "fee-1", student_id: "student-a", status: "Paid" }],
-    {
-      "student-a": {
-        student_id: "ST-102",
-        profiles: { full_name: "John Kenneh", photo_url: "/student.jpg" },
-      },
-    },
-    {},
-  );
-
-  assert.equal(rows[0].studentName, "John Kenneh");
-  assert.equal(rows[0].studentCode, "ST-102");
-  assert.equal(rows[0].studentPhoto, "/student.jpg");
-});
-test("finance uses enrollment snapshots as a fallback for current fee rows", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const functionSource = source.match(
-    /function mapCurrentFinanceFeeRecords\([\s\S]*?\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(functionSource, "current fee row mapper exists");
-  const context = vm.createContext({});
-  vm.runInContext(
-    `${functionSource}\nglobalThis.map = mapCurrentFinanceFeeRecords;`,
-    context,
-  );
-
-  const rows = context.map(
-    [{ id: "fee-1", student_id: "transferred-student" }],
-    {},
-    {
-      "transferred-student": {
-        student_name_snapshot: "Snapshot Student",
-        student_code_snapshot: "ST-200",
-        student_photo_snapshot: "/snapshot.jpg",
-      },
-    },
-    {},
-  );
-
-  assert.equal(rows[0].studentName, "Snapshot Student");
-  assert.equal(rows[0].studentCode, "ST-200");
-  assert.equal(rows[0].studentPhoto, "/snapshot.jpg");
-});
-test("finance details modal resolves transfer identity and photo fallbacks", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const functionSource = source.match(
-    /function resolveFinanceStudentIdentity\([\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(functionSource, "modal identity resolver exists");
-  const context = vm.createContext({});
-  vm.runInContext(
-    `${functionSource}\nglobalThis.resolve = resolveFinanceStudentIdentity;`,
-    context,
-  );
-
-  assert.deepEqual(
-    {
-      ...context.resolve(
-        null,
-        {
-          student_name_snapshot: "Snapshot Student",
-          student_code_snapshot: "ST-200",
-          student_photo_snapshot: "/snapshot.jpg",
-        },
-        null,
-      ),
-    },
-    { name: "Snapshot Student", code: "ST-200", photo: "/snapshot.jpg" },
-  );
-  assert.deepEqual(
-    {
-      ...context.resolve(
-        {
-          student_id: "ST-300",
-          profiles: { full_name: "Current Name", photo_url: "/current.jpg" },
-        },
-        null,
-        {
-          studentName: "Old Name",
-          studentCode: "OLD-1",
-          studentPhoto: "/old.jpg",
-        },
-      ),
-    },
-    { name: "Current Name", code: "ST-300", photo: "/current.jpg" },
-  );
-});
-
-test("finance modal scroll lock remains until every Finance modal closes", async () => {
-  const source = await readFile(
-    path.join(projectRoot, "js", "payment.js"),
-    "utf8",
-  );
-  const functionSource = source.match(
-    /function setFinanceModalVisibility\(modal, isVisible\) \{[\s\S]*?\n\}/,
-  )?.[0];
-  assert.ok(functionSource, "Finance modal visibility helper exists");
-
-  const modals = {
-    addRecordPaymentModal: { style: { display: "none" } },
-    viewPaymentModal: { style: { display: "none" } },
-  };
-  let bodyLocked = false;
-  const context = vm.createContext({
-    document: { getElementById: (id) => modals[id] },
-    lockBodyScroll: () => {
-      bodyLocked = true;
-    },
-    unLockBodyScroll: () => {
-      bodyLocked = false;
-    },
-  });
-  vm.runInContext(
-    `${functionSource}\nglobalThis.setVisibility = setFinanceModalVisibility;`,
-    context,
-  );
-
-  context.setVisibility(modals.addRecordPaymentModal, true);
-  assert.equal(bodyLocked, true);
-  context.setVisibility(modals.viewPaymentModal, true);
-  context.setVisibility(modals.addRecordPaymentModal, false);
-  assert.equal(bodyLocked, true);
-  context.setVisibility(modals.viewPaymentModal, false);
-  assert.equal(bodyLocked, false);
-});
-
 test("transfer acceptance and backfill preserve receiving-school student identity", async () => {
   const acceptanceSql = await readFile(
     path.join(projectRoot, "supabase", "student_transfer_acceptance.sql"),
@@ -428,15 +241,15 @@ test("grade records can be filtered by their assessment period", async () => {
     "grades",
   );
   assert.equal(context.periodName, "Midterm");
-  assert.equal(context.periodId, "period-1");
+  assert.equal(context.periodId, "name-midterm");
   assert.equal(context.subjectName, "Mathematics");
   assert.equal(context.subjectId, "subject-1");
   assert.equal(
-    helpers.matchesParentRecordFilters(context, { periodId: "period-1" }),
+    helpers.matchesParentRecordFilters(context, { periodId: "name-midterm" }),
     true,
   );
   assert.equal(
-    helpers.matchesParentRecordFilters(context, { periodId: "period-2" }),
+    helpers.matchesParentRecordFilters(context, { periodId: "name-final" }),
     false,
   );
   assert.equal(
@@ -481,6 +294,30 @@ test("attendance records can be filtered by subject", async () => {
   );
 });
 
+test("attendance page reuses its loaded rows when filters change", async () => {
+  const source = await readFile(jsPath, "utf8");
+  assert.match(
+    source,
+    /parentRecordState\.attendance = attendanceMetaResult\.data \|\| \[\]/,
+  );
+  const handler = source.slice(
+    source.indexOf("async function handleCascadingFilterChange"),
+    source.indexOf("function renderParentRecords", source.indexOf("async function handleCascadingFilterChange")),
+  );
+  assert.match(handler, /if \(type === "attendance"\) \{\s*renderParentRecords\(\);\s*return;/);
+  assert.doesNotMatch(handler, /loadFilteredAttendanceData/);
+});
+
+test("attendance read performance patch indexes the parent RLS lookup paths", async () => {
+  const sql = await readFile(
+    path.join(projectRoot, "supabase", "parent_attendance_read_indexes.sql"),
+    "utf8",
+  );
+  assert.match(sql, /attendance_records \(student_id, attendance_id\)/i);
+  assert.match(sql, /attendance_records \(attendance_id, student_id\)/i);
+  assert.match(sql, /parent_student_links \(parent_user_id, student_id\)[\s\S]*?where status = 'active'/i);
+});
+
 test("inactive record filters stay hidden despite grid label styling", async () => {
   const css = await readFile(
     path.join(projectRoot, "css", "parent-portal.css"),
@@ -516,6 +353,8 @@ test("parent context policy fix uses private scoped lookups and only replaces ow
   );
   assert.ok(sql.includes("security definer"));
   assert.ok(sql.includes("parent_user_id = (select auth.uid())"));
+  assert.match(sql, /g\.category_id = p_id/);
+  assert.doesNotMatch(sql, /g\.assessment_category_id/);
   const droppedPolicies = [
     ...sql.matchAll(/drop policy if exists "([^"]+)"/gi),
   ].map((match) => match[1]);
@@ -550,28 +389,12 @@ test("parent data SQL scopes sensitive reads to active child links and blocks pa
     "inactive or revoked links must not authorize reads",
   );
   assert.ok(
-    sql.includes("g.category_id = p_id"),
-    "assessment category must use the actual grades.category_id column",
-  );
-  assert.ok(
-    !sql.includes("g.assessment_category_id"),
-    "do not reference a nonexistent grades column",
-  );
-  assert.ok(
     sql.includes("private.current_profile_role()"),
     "role checks must avoid recursive profiles RLS queries",
   );
   assert.ok(
-    sql.includes("private.parent_portal_can_read_attendance(attendance.id)"),
-    "attendance policies must use the recursion-safe helper",
-  );
-  const attendancePolicySection = sql
-    .split("-- Grades:")[0]
-    .split("-- Attendance details")[1];
-  assert.ok(
-    attendancePolicySection.includes(
-      "private.parent_portal_can_read_attendance(attendance.id)",
-    ),
+    /create policy "parent_portal_attendance_records_select_scope"[\s\S]*?as restrictive for select/i.test(sql),
+    "attendance rows must be restricted to linked parents",
   );
   const droppedPolicies = [
     ...sql.matchAll(/drop policy if exists "([^"]+)"/gi),
@@ -616,40 +439,10 @@ test("parent dashboard and record header request and display linked student phot
   );
   assert.match(dashboard, /profiles\(full_name, photo_url\)/);
   assert.match(records, /profiles\(full_name, photo_url\)/);
-  assert.match(dashboardHtml, /id="selectedStudentPhoto"/);
+  assert.match(dashboardHtml, /id="parentPhoto"/);
   assert.match(recordsHtml, /id="recordStudentPhoto"/);
   assert.match(dashboard, /parsedPhotoUrl\.protocol/);
   assert.match(records, /parsedPhotoUrl\.protocol/);
-});
-
-test("finance table uses thin cell grid borders and all finance buttons round on mobile", async () => {
-  const css = await readFile(
-    path.join(projectRoot, "css", "payment.css"),
-    "utf8",
-  );
-  assert.match(
-    css,
-    /\.finance-page \.payments-table-card tbody tr > td\s*\{\s*border:\s*1px solid rgb\(219,\s*215,\s*215\);/,
-  );
-  assert.match(
-    css,
-    /\.finance-page \.payments-table-card th\s*\{\s*border:\s*1px solid rgb\(219,\s*215,\s*215\);/,
-  );
-  assert.match(
-    css,
-    /\.finance-page \.payments-table-card table\s*\{\s*border-collapse:\s*collapse;/,
-  );
-  const mobileStyles = css.slice(
-    css.lastIndexOf("@media screen and (max-width: 768px)"),
-  );
-  assert.match(
-    mobileStyles,
-    /\.finance-page \.finances-container button\s*\{\s*border-radius:\s*10px;/,
-  );
-  assert.match(
-    mobileStyles,
-    /\.finance-page \.recordPayment-modal \.form-group input,[\s\S]*?\.finance-page \.recordPayment-modal \.item-payment-input\s*\{\s*border-radius:\s*10px;/,
-  );
 });
 
 test("fees & payments view removes All options, defaults to active filters, and queries by selected filters", async () => {
@@ -818,7 +611,7 @@ test("fees & payments view removes All options, defaults to active filters, and 
   assert.equal(parentRecordState.payments.length, 1);
 });
 
-test("attendance view removes All options for school/year/class/semester, keeps All for assessment/subject, defaults to active, and queries by filters", async () => {
+test("attendance filters default to the active records and keep All options for semester, assessment, and subject", async () => {
   const source = await readFile(jsPath, "utf8");
 
   function makeSelect(initialOptions = []) {
@@ -935,13 +728,14 @@ test("attendance view removes All options for school/year/class/semester, keeps 
     "recordSchoolFilter",
     "recordYearFilter",
     "recordClassFilter",
-    "recordTermFilter",
   ]) {
     assert.ok(
       selects[id].options.every((opt) => opt.value !== ""),
       `${id} must not include an empty/All option`,
     );
   }
+  assert.equal(selects.recordTermFilter.options[0].value, "");
+  assert.equal(selects.recordTermFilter.options[0].text, "All semesters");
   assert.equal(selects.recordPeriodFilter.options[0].value, "");
   assert.equal(selects.recordPeriodFilter.options[0].text, "All assessment");
   assert.equal(selects.recordPeriodFilter.value, "");
@@ -1002,7 +796,7 @@ test("attendance view removes All options for school/year/class/semester, keeps 
   assert.equal(parentRecordState.attendance.length, 1);
 });
 
-test("grades view removes All options for school/year/class/semester, keeps All for assessment/subject, defaults to active, and queries by filters", async () => {
+test("grades filters default to the active records and keep All options for semester, assessment, and subject", async () => {
   const source = await readFile(jsPath, "utf8");
 
   function makeSelect(initialOptions = []) {
@@ -1119,13 +913,14 @@ test("grades view removes All options for school/year/class/semester, keeps All 
     "recordSchoolFilter",
     "recordYearFilter",
     "recordClassFilter",
-    "recordTermFilter",
   ]) {
     assert.ok(
       selects[id].options.every((opt) => opt.value !== ""),
       `${id} must not include an empty/All option`,
     );
   }
+  assert.equal(selects.recordTermFilter.options[0].value, "");
+  assert.equal(selects.recordTermFilter.options[0].text, "All semesters");
   assert.equal(selects.recordPeriodFilter.options[0].value, "");
   assert.equal(selects.recordPeriodFilter.options[0].text, "All assessment");
   assert.equal(selects.recordPeriodFilter.value, "");

@@ -186,7 +186,7 @@ async function submitFeesMessage(event) {
   } catch (error) {
     console.error("Could not submit fees message:", error);
     if (uploadedPaths.length) await window.supabaseClient.storage.from(FEES_MESSAGE_BUCKET).remove(uploadedPaths);
-    setFeesFormStatus(error.message || "Could not send the message. Try again.", true);
+    setFeesFormStatus(window.getParentMessageSendError(error), true);
   } finally {
     button.disabled = false;
     button.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message';

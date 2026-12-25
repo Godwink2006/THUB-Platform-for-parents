@@ -186,7 +186,7 @@ async function submitLibraryMessage(event) {
   } catch (error) {
     console.error("Could not submit library message:", error);
     if (uploadedPaths.length) await window.supabaseClient.storage.from(LIBRARY_MESSAGE_BUCKET).remove(uploadedPaths);
-    setLibraryFormStatus(error.message || "Could not send the message. Try again.", true);
+    setLibraryFormStatus(window.getParentMessageSendError(error), true);
   } finally {
     button.disabled = false;
     button.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message';

@@ -241,7 +241,7 @@ async function submitAttendanceMessage(event) {
     if (uploadedPaths.length) {
       await client.storage.from(PARENT_MESSAGE_BUCKET).remove(uploadedPaths);
     }
-    setAttendanceMessageStatus(error.message || "Could not send the message. Try again.", true);
+    setAttendanceMessageStatus(window.getParentMessageSendError(error), true);
   } finally {
     button.disabled = false;
     button.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message';

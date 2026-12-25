@@ -186,7 +186,7 @@ async function submitOtherMessage(event) {
   } catch (error) {
     console.error("Could not submit other message:", error);
     if (uploadedPaths.length) await window.supabaseClient.storage.from(OTHER_MESSAGE_BUCKET).remove(uploadedPaths);
-    setOtherFormStatus(error.message || "Could not send the message. Try again.", true);
+    setOtherFormStatus(window.getParentMessageSendError(error), true);
   } finally {
     button.disabled = false;
     button.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send message';
