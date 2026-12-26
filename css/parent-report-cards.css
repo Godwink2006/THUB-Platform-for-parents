@@ -1,0 +1,401 @@
+.parent-report-panel,
+.parent-report-content article {
+  background: #fff;
+  border: 1px solid #e4eaf2;
+  border-radius: 20px;
+  padding: 18px;
+}
+.parent-report-panel {
+  display: block;
+}
+.report-panel-title,
+.report-preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.report-panel-title h2,
+.report-preview-heading h2 {
+  font-size: 1.05rem;
+  color: #172b47;
+  margin: 0;
+}
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.report-filters button,
+.report-preview-heading button {
+  font:
+    600 0.78rem Poppins,
+    sans-serif;
+  border: 1px solid #dbe4f0;
+  border-radius: 20px;
+  padding: 8px 13px;
+  cursor: pointer;
+  background: #fff;
+  color: #315b9e;
+}
+.report-filters button[aria-pressed="true"],
+.report-preview-heading button {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.report-list {
+  display: grid;
+  gap: 0;
+  border: 1px solid #e4eaf2;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.report-list:empty {
+  display: none;
+}
+.parent-report-panel .report-list-item {
+  display: grid;
+  text-align: left;
+  gap: 3px;
+  font: inherit;
+  background: transparent;
+  color: #172b47;
+  border: 0;
+  border-bottom: 1px solid #edf1f6;
+  padding: 12px 14px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.parent-report-panel .report-list-item:last-child {
+  border-bottom: 0;
+}
+.parent-report-panel .report-list-item.is-selected {
+  background: #edf4ff;
+  box-shadow: inset 3px 0 #2563eb;
+}
+.report-list-item span,
+.report-list-item small,
+#parentReportStatus {
+  color: #6b7d97;
+  font-size: 0.78rem;
+}
+.report-preview-heading {
+  margin: 0;
+}
+.report-preview-heading[hidden] {
+  display: none;
+}
+.parent-report-content .sheet-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #e4eaf2;
+  padding-bottom: 12px;
+}
+.parent-report-content .sheet-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.parent-report-content h2,
+.parent-report-content h3,
+.parent-report-content p {
+  margin: 5px 0;
+}
+.parent-report-content .student-meta,
+.parent-report-content .attendance-summary,
+.parent-report-content .signature-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.parent-report-content .student-meta > div {
+  flex: 1 1 160px;
+}
+.parent-report-content .student-meta > div,
+.parent-report-content .attendance-stat {
+  background: #f4f6f9;
+  border-radius: 20px;
+  padding: 10px;
+  font-size: 0.8rem;
+}
+.parent-report-content .section-title {
+  font-size: 1rem;
+  margin: 18px 0 8px;
+}
+.parent-report-content .table-wrap {
+  overflow-x: auto;
+}
+.parent-report-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.parent-report-content th,
+.parent-report-content td {
+  border: 1px solid #dce4ef;
+  padding: 8px;
+  text-align: left;
+  font-size: 0.78rem;
+}
+.parent-report-content th {
+  background: #edf4ff;
+}
+.parent-report-content .student-sub {
+  display: block;
+  font-size: 0.8em;
+}
+.parent-report-content .report-note,
+.parent-report-content .empty-report {
+  font-size: 0.78rem;
+  color: #6b7d97;
+}
+.parent-report-content .signature-line {
+  border-top: 1px solid #94a3b8;
+  padding-top: 8px;
+  flex: 1 1 140px;
+  margin-top: 22px;
+  font-size: 0.8rem;
+}
+body.app-dark .parent-report-panel,
+body.app-dark .parent-report-content article {
+  background: #222;
+  border-color: #444;
+  color: #eee;
+}
+body.app-dark .report-panel-title h2,
+body.app-dark .report-preview-heading h2,
+body.app-dark .parent-report-panel .report-list-item {
+  color: #eee;
+}
+body.app-dark .report-list,
+body.app-dark .parent-report-panel .report-list-item,
+body.app-dark .parent-report-content th,
+body.app-dark .parent-report-content td {
+  border-color: #444;
+}
+body.app-dark .parent-report-panel .report-list-item.is-selected {
+  background: #263b59;
+}
+body.app-dark .report-filters button:not([aria-pressed="true"]) {
+  background: #333;
+  color: #eee;
+  border-color: #555;
+}
+body.app-dark .parent-report-content .student-meta > div,
+body.app-dark .parent-report-content .attendance-stat,
+body.app-dark .parent-report-content th {
+  background: #333;
+  color: #eee;
+}
+body.app-dark .report-list-item span,
+body.app-dark .report-list-item small,
+body.app-dark #parentReportStatus,
+body.app-dark .parent-report-content .report-note,
+body.app-dark .parent-report-content .empty-report {
+  color: #b8c4d5;
+}
+@media print {
+  .parent-bottom-nav,
+  .parent-report-panel,
+  .parent-main > header,
+  .report-preview-heading,
+  #parentReportStatus,
+  .parent-auth-loading {
+    display: none !important;
+  }
+  body.parent-portal,
+  .parent-main,
+  .parent-report-content article {
+    background: white !important;
+    color: #111 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+  .parent-report-content .table-wrap {
+    overflow: visible;
+  }
+  .parent-report-content th,
+  .parent-report-content td {
+    font-size: 10pt;
+    padding: 5px;
+    color: #111 !important;
+  }
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+}
+
+/* Report document spacing */
+.parent-report-content article {
+  min-width: 0;
+  line-height: 1.55;
+}
+.parent-report-content .sheet-title {
+  margin: 20px 0 14px;
+}
+.parent-report-content .student-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 8px;
+  margin: 14px 0 22px;
+}
+.parent-report-content .student-meta > div {
+  overflow-wrap: anywhere;
+}
+.parent-report-content .section-title {
+  font-size: 1.1rem;
+  line-height: 1.35;
+  margin: 24px 0 12px;
+}
+.parent-report-content .table-wrap {
+  border: 1px solid #dce4ef;
+  border-radius: 20px;
+  overflow-x: auto;
+}
+.parent-report-content table {
+  border-collapse: collapse;
+}
+.parent-report-content th,
+.parent-report-content td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+.parent-report-content .student-sub {
+  display: block;
+  margin-top: 2px;
+  color: #6b7d97;
+}
+.parent-report-content .overall-average-row th {
+  background: #e8effa;
+  font-weight: 700;
+}
+.parent-report-content .report-note {
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+.parent-report-content .attendance-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.parent-report-content .attendance-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid #dce4ef;
+  border-radius: 20px;
+}
+.parent-report-content .attendance-stat b {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.parent-report-content .attendance-stat span {
+  font-size: 0.78rem;
+  color: #526781;
+}
+.parent-report-content .attendance-present b {
+  color: #167144;
+}
+.parent-report-content .attendance-absent b {
+  color: #b91c1c;
+}
+.parent-report-content .signature-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 32px 0 4px;
+}
+.parent-report-content .signature-line {
+  margin: 14px 0 0;
+  padding: 8px 0 0;
+  line-height: 1.45;
+}
+body.app-dark .parent-report-content .attendance-stat,
+body.app-dark .parent-report-content .table-wrap {
+  border-color: #444;
+}
+body.app-dark .parent-report-content .attendance-stat span,
+body.app-dark .parent-report-content .student-sub {
+  color: #b8c4d5;
+}
+body.app-dark .parent-report-content .attendance-present b {
+  color: #86efac;
+}
+body.app-dark .parent-report-content .attendance-absent b {
+  color: #fca5a5;
+}
+body.app-dark .parent-report-content .overall-average-row th {
+  background: #293b55;
+  color: #eee;
+}
+@media screen and (max-width: 520px) {
+  .parent-report-content article {
+    padding: 14px;
+  }
+  .parent-report-content th,
+  .parent-report-content td {
+    padding: 8px;
+  }
+  .parent-report-content .attendance-stat {
+    padding: 10px;
+  }
+  .parent-report-content .signature-row {
+    gap: 12px;
+    margin-top: 24px;
+  }
+}
+@media print {
+  .parent-report-content .table-wrap {
+    border-radius: 0;
+  }
+  .parent-report-content .student-meta,
+  .parent-report-content .attendance-summary,
+  .parent-report-content .signature-row {
+    break-inside: avoid;
+  }
+}
+
+/* School heading and student information */
+.parent-report-content .sheet-heading {
+  align-items:center;gap:16px;padding:0 0 18px;
+}
+.parent-report-content .sheet-logo {
+  flex:0 0 64px;width:64px;height:64px;object-fit:contain;
+}
+.parent-report-content .sheet-school {min-width:0}
+.parent-report-content .sheet-school h2 {
+  font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.3;margin:0 0 5px;
+}
+.parent-report-content .sheet-school p {
+  font-size:.84rem;line-height:1.5;margin:3px 0 0;color:#526781;
+}
+.parent-report-content .sheet-title {margin:20px 0 14px}
+.parent-report-content .sheet-title h3 {font-size:1.2rem;line-height:1.3;margin:0 0 5px}
+.parent-report-content .sheet-title p {font-size:.85rem;margin:0;color:#526781}
+.parent-report-content .student-meta > div {
+  display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:2px;
+  border:1px solid #e4eaf2;border-radius:10px;padding:10px 12px;
+  line-height:1.45;min-width:0;
+}
+.parent-report-content .student-meta strong {font-weight:600}
+.parent-report-content .grade-table thead th {line-height:1.4;vertical-align:middle}
+body.app-dark .parent-report-content .sheet-school p,
+body.app-dark .parent-report-content .sheet-title p {color:#b8c4d5}
+body.app-dark .parent-report-content .student-meta > div {border-color:#444}
+@media screen and (max-width:520px) {
+  .parent-report-content .sheet-heading {gap:12px;align-items:flex-start;padding-bottom:14px}
+  .parent-report-content .sheet-logo {flex-basis:44px;width:44px;height:44px}
+  .parent-report-content .sheet-title {margin:16px 0 12px}
+  .parent-report-content .student-meta {gap:7px;margin:12px 0 18px}
+  .parent-report-content .student-meta > div {padding:8px 10px}
+  .parent-report-content .sheet-school p,.parent-report-content .sheet-title p {font-size:.78rem}
+}

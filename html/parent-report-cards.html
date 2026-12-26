@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report cards | T-HUB Parent Portal</title>
+  <link rel="stylesheet" href="/css/parent-portal.css">
+  <link rel="stylesheet" href="/css/utils.css">
+  <link rel="stylesheet" href="/css/parent-report-cards.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body class="parent-portal parent-auth-checking parent-reports-page">
+  <div class="parent-auth-loading" role="status"><div class="parent-auth-loading__content"><span class="parent-auth-spinner"></span><p>Loading reports…</p></div></div>
+  <main class="parent-main">
+    <header class="parent-academics-heading">
+      <h1>Report cards &amp; grade sheets</h1>
+      <p>Review the reports the school has published for your selected student.</p>
+    </header>
+    <section class="parent-report-panel" aria-label="Browse reports">
+      <div class="report-panel-title"><h2>Published reports</h2></div>
+      <div id="parentReportStats" hidden></div>
+      <div class="report-filters" aria-label="Filter report type">
+        <button type="button" data-report-filter="all" aria-pressed="true">All reports</button>
+        <button type="button" data-report-filter="report_card" aria-pressed="false">Report cards</button>
+        <button type="button" data-report-filter="grade_sheet" aria-pressed="false">Grade sheets</button>
+      </div>
+      <div id="parentReportList" class="report-list" aria-label="Published reports"></div>
+      <select id="parentReportSelect" aria-label="Selected report" hidden disabled><option>Loading reports…</option></select>
+    </section>
+    <p id="parentReportStatus" role="status" aria-live="polite"></p>
+    <div class="report-preview-heading" id="parentReportPreviewHeading" hidden>
+      <h2>Report details</h2>
+      <button type="button" id="parentReportPrint" class="parent-receipt-button" disabled><i class="fa-solid fa-print" aria-hidden="true"></i> Print report</button>
+    </div>
+    <div id="parentReportContent" class="parent-report-content"></div>
+  </main>
+  <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+    <a href="parent-dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+    <a class="is-active" href="parent-academics.html" aria-current="page"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span></a>
+    <a href="parent-messages.html"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span></a>
+    <a href="parent-settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+  </nav>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+  <script src="/js/supabase.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/parent-report-snapshot.js"></script>
+  <script src="/js/parent-report-cards.js"></script>
+  <script src="/js/app-icons.js"></script>
+</body>
+</html>
