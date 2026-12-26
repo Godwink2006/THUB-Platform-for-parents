@@ -33,6 +33,13 @@ let parentRecordState = {
 };
 
 document.addEventListener("DOMContentLoaded", initializeParentRecords);
+document.getElementById("parentRecordsContent")?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-payment-receipt]");
+  if (!button) return;
+  const payment = parentRecordState.payments.find((row) => String(row.id) === button.dataset.paymentReceipt);
+  const fee = parentRecordState.fees.find((row) => String(row.id) === String(payment?.student_fee_id));
+  if (payment && fee) openParentPaymentReceipt(payment, fee);
+});
 
 async function initializeParentRecords() {
   const client = window.supabaseClient;
@@ -1194,7 +1201,7 @@ async function loadFilteredFeesData(client, studentId) {
     const paymentResult = await client
       .from("payment_transactions")
       .select(
-        `id, student_id, school_id, amount, payment_method, reference_number, notes, created_at, student_fee_id,
+        `id, student_id, school_id, amount, payment_method, reference_number, notes, payment_date, is_historical, created_at, student_fee_id,
           payment_allocations (
             id,
             item_name,
@@ -1210,7 +1217,7 @@ async function loadFilteredFeesData(client, studentId) {
       .order("created_at", { ascending: false });
     if (paymentResult.error) throw paymentResult.error;
     if (token !== parentRecordState.feesLoadToken) return;
-    payments = paymentResult.data || [];
+    payments = (paymentResult.data || []).sort(compareParentPayments);
   }
 
   parentRecordState.fees = fees;
@@ -1756,10 +1763,10 @@ function renderFeesAndPayments(fees) {
             .join("")}</ul>`
         : '<span style="color: #60708a; font-style: italic;">General payment</span>';
 
-      return `<tr><td>${parentDate(payment.created_at)}</td><td>${parentEscape(payment.payment_method || "Cash / Other")}</td><td>${payment.reference_number ? `<code>${parentEscape(payment.reference_number)}</code>` : "-"}</td><td>${allocationsHtml}</td><td>${parentEscape(payment.notes || "-")}</td><td class="money">${parentMoney(payment.amount, feeCurrencyById.get(String(payment.student_fee_id)))}</td></tr>`;
+      return `<tr><td>${parentPaymentDate(payment)}</td><td>${parentEscape(payment.payment_method || "Cash / Other")}</td><td>${payment.reference_number ? `<code>${parentEscape(payment.reference_number)}</code>` : "-"}</td><td>${allocationsHtml}</td><td>${parentEscape(payment.notes || "-")}</td><td class="money">${parentMoney(payment.amount, feeCurrencyById.get(String(payment.student_fee_id)))}</td><td><button type="button" class="parent-receipt-button" data-payment-receipt="${parentEscape(payment.id)}">Receipt</button></td></tr>`;
     })
     .join("");
-  return `<h3>Fee balances</h3><div class="parent-table-container"><table><thead><tr><th>School</th><th>Academic year</th><th>Class</th><th>Semester</th><th>Fee items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>${feeRows}</tbody></table></div><h3>Payment history</h3>${payments.length ? `<div class="parent-table-container"><table><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Allocated items</th><th>Note</th><th>Amount</th></tr></thead><tbody>${paymentRows}</tbody></table></div>` : '<p class="parent-empty">No payments are recorded for the selected fees.</p>'}`;
+  return `<h3>Fee balances</h3><div class="parent-table-container"><table><thead><tr><th>School</th><th>Academic year</th><th>Class</th><th>Semester</th><th>Fee items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>${feeRows}</tbody></table></div><h3>Payment history</h3>${payments.length ? `<div class="parent-table-container"><table><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Allocated items</th><th>Note</th><th>Amount</th><th>Receipt</th></tr></thead><tbody>${paymentRows}</tbody></table></div>` : '<p class="parent-empty">No payments are recorded for the selected fees.</p>'}`;
 }
 
 function renderAttendanceStats(records) {
@@ -1999,6 +2006,52 @@ function parseBreakdown(value) {
   } catch {
     return [];
   }
+}
+
+function getParentPaymentDateValue(payment) {
+  return payment?.payment_date || payment?.created_at || null;
+}
+
+function compareParentPayments(a, b) {
+  const timestamp = (payment) => {
+    const value = getParentPaymentDateValue(payment);
+    const parsed = value ? Date.parse(value) : NaN;
+    return Number.isFinite(parsed) ? parsed : -Infinity;
+  };
+  const first = timestamp(a);
+  const second = timestamp(b);
+  return first === second ? 0 : second > first ? 1 : -1;
+}
+
+function parentPaymentDate(payment) {
+  const value = getParentPaymentDateValue(payment);
+  // A database date has no time zone. Preserve its calendar day in every locale.
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+  return parentDate(value);
+}
+
+function openParentPaymentReceipt(payment, fee) {
+  const receipt = window.open("", "_blank", "width=760,height=850");
+  if (!receipt) {
+    window.alert("Please allow pop-ups to open the payment receipt.");
+    return;
+  }
+  const student = parentRecordState.student;
+  const school = parentRecordState.schools.get(String(payment.school_id));
+  const allocations = Array.isArray(payment.payment_allocations) ? payment.payment_allocations : [];
+  const items = allocations.length
+    ? allocations.map((item) => `<li>${parentEscape(item.item_name || "Fee item")} · ${parentEscape(parentMoney(item.amount, fee.currency_code))}</li>`).join("")
+    : "<li>General payment</li>";
+  receipt.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Payment receipt</title>
+    <style>body{font:15px/1.5 system-ui,sans-serif;color:#172033;background:#f1f5f9;margin:0;padding:24px}main{max-width:660px;margin:auto;background:white;padding:28px;border:1px solid #dce4ef;border-radius:14px}h1{font-size:24px;margin:4px 0}h2{font-size:18px}dl{display:grid;grid-template-columns:minmax(100px,1fr) 2fr;gap:10px;border-top:1px solid #dce4ef;padding-top:18px}dt{color:#475569}dd{margin:0;overflow-wrap:anywhere}button{background:#2563eb;color:white;border:0;border-radius:20px;padding:10px 18px;cursor:pointer}@media print{body{background:white;padding:0}main{border:0}button{display:none}}</style></head><body><main>
+    <p>${parentEscape(school || student?.schools?.school_name || "School")}</p><h1>Payment receipt</h1>
+    <dl><dt>Payment date</dt><dd>${parentPaymentDate(payment)}</dd><dt>Student</dt><dd>${parentEscape(student?.profiles?.full_name || "Student")}</dd><dt>Student ID</dt><dd>${parentEscape(student?.student_id || "-")}</dd><dt>Reference</dt><dd>${parentEscape(payment.reference_number || payment.id || "-")}</dd><dt>Method</dt><dd>${parentEscape(payment.payment_method || "Cash / Other")}</dd><dt>Amount paid</dt><dd>${parentEscape(parentMoney(payment.amount, fee.currency_code))}</dd><dt>Notes</dt><dd>${parentEscape(payment.notes || "-")}</dd></dl>
+    <h2>Allocated items</h2><ul>${items}</ul><button type="button" onclick="window.print()">Print receipt</button></main></body></html>`);
+  receipt.document.close();
 }
 
 function parentMoney(value, currencyCode) {
