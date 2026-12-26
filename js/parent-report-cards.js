@@ -43,7 +43,7 @@ async function loadParentReports() {
       return;
     }
     const result = await client.from("student_report_cards")
-      .select("id,report_type,report_data,version,sent_at")
+      .select("id,report_type,report_data,scope_key,academic_year_id,version,sent_at")
       .eq("school_id", link.data.school_id).eq("student_id", studentId)
       .order("sent_at", { ascending: false });
     if (result.error) throw result.error;
@@ -55,8 +55,22 @@ async function loadParentReports() {
     }
     const list = document.getElementById("parentReportList");
     const heading = document.getElementById("parentReportPreviewHeading");
+    const versionPicker = document.getElementById("parentReportVersionPicker");
+    const versionSelect = document.getElementById("parentReportVersion");
     const filters = Array.from(document.querySelectorAll("[data-report-filter]"));
     let filter = "all";
+    const reportGroups = new Map();
+    for (const report of reports) {
+      const period = report.report_data?.period || {};
+      const scope = JSON.stringify([report.academic_year_id, report.scope_key || [
+        report.report_type, period.year_label, period.term_label, period.assessment_label
+      ]]);
+      if (!reportGroups.has(scope)) reportGroups.set(scope, []);
+      reportGroups.get(scope).push(report);
+    }
+    for (const group of reportGroups.values()) {
+      group.sort((a, b) => Number(b.version) - Number(a.version));
+    }
     const reportLabel = (report) => {
       const period = report.report_data?.period || {};
       return [
@@ -67,11 +81,12 @@ async function loadParentReports() {
       ].filter(Boolean).join(" · ");
     };
     const renderPicker = () => {
-      const visible = reports.filter((report) => filter === "all" || report.report_type === filter);
-      select.replaceChildren(...visible.map((report) => new Option(reportLabel(report), report.id)));
+      const visible = [...reportGroups.values()].filter((group) => filter === "all" || group[0].report_type === filter);
+      select.replaceChildren(...visible.flatMap((group) => group.map((report) => new Option(reportLabel(report), report.id))));
       if (!visible.length) select.add(new Option("No reports of this type", ""));
       select.disabled = !visible.length;
-      list.replaceChildren(...visible.map((report) => {
+      list.replaceChildren(...visible.map((group) => {
+        const report = group[0];
         const button = document.createElement("button");
         button.type = "button";
         button.className = "report-list-item";
@@ -82,9 +97,11 @@ async function loadParentReports() {
         detail.textContent = [report.report_data?.period?.year_label, report.report_data?.period?.term_label,
           report.report_data?.period?.assessment_label].filter(Boolean).join(" · ") || "Academic report";
         const meta = document.createElement("small");
-        meta.textContent = "Version " + report.version + (report.sent_at ? " · " + new Date(report.sent_at).toLocaleDateString() : "");
+        meta.textContent = (group.length > 1 ? group.length + " versions" : "Version " + report.version)
+          + (report.sent_at ? " · " + new Date(report.sent_at).toLocaleDateString() : "");
         button.append(title, detail, meta);
         button.addEventListener("click", () => { select.value = report.id; showReport(); });
+        button.dataset.reportScope = [...reportGroups.entries()].find(([, value]) => value === group)[0];
         return button;
       }));
       showReport();
@@ -95,7 +112,7 @@ async function loadParentReports() {
       print.disabled = true;
       heading.hidden = true;
       list.querySelectorAll("[data-report-id]").forEach((button) => {
-        const active = button.dataset.reportId === select.value;
+        const active = reportGroups.get(button.dataset.reportScope)?.some((item) => item.id === select.value);
         button.classList.toggle("is-selected", active);
         button.setAttribute("aria-pressed", String(active));
       });
@@ -103,6 +120,12 @@ async function loadParentReports() {
         status.textContent = select.value ? "This report is unavailable." : "No reports of this type have been published.";
         return;
       }
+      const group = [...reportGroups.values()].find((items) => items.some((item) => item.id === report.id)) || [];
+      versionPicker.hidden = group.length < 2;
+      versionSelect.replaceChildren(...group.map((item) => new Option(
+        "Version " + item.version + (item.sent_at ? " · " + new Date(item.sent_at).toLocaleDateString() : ""), item.id
+      )));
+      versionSelect.value = report.id;
       content.append(window.ParentReportSnapshot.render(report.report_data));
       status.textContent = "";
       print.disabled = false;
@@ -114,6 +137,7 @@ async function loadParentReports() {
       renderPicker();
     }));
     select.addEventListener("change", showReport);
+    versionSelect.addEventListener("change", () => { select.value = versionSelect.value; showReport(); });
     print.addEventListener("click", () => window.print());
     renderPicker();
   } catch (error) {

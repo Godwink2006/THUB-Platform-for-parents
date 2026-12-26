@@ -399,3 +399,13 @@ body.app-dark .parent-report-content .student-meta > div {border-color:#444}
   .parent-report-content .student-meta > div {padding:8px 10px}
   .parent-report-content .sheet-school p,.parent-report-content .sheet-title p {font-size:.78rem}
 }
+
+.report-version-picker:not([hidden]) {display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#6b7d97}
+.report-version-picker select {
+  font:inherit;color:#315b9e;background:#fff;border:1px solid #dbe4f0;
+  border-radius:10px;padding:6px 9px;max-width:170px;
+}
+.parent-report-panel .report-list-item {grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.report-list-item strong,.report-list-item span {grid-column:1}
+.report-list-item small {grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right}
+body.app-dark .report-version-picker select {background:#333;color:#eee;border-color:#555}
