@@ -366,46 +366,128 @@ body.app-dark .parent-report-content .overall-average-row th {
 
 /* School heading and student information */
 .parent-report-content .sheet-heading {
-  align-items:center;gap:16px;padding:0 0 18px;
+  align-items: center;
+  gap: 16px;
+  padding: 0 0 18px;
 }
 .parent-report-content .sheet-logo {
-  flex:0 0 64px;width:64px;height:64px;object-fit:contain;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
-.parent-report-content .sheet-school {min-width:0}
+.parent-report-content .sheet-school {
+  min-width: 0;
+}
 .parent-report-content .sheet-school h2 {
-  font-size:clamp(1.15rem,3vw,1.55rem);line-height:1.3;margin:0 0 5px;
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  line-height: 1.3;
+  margin: 0 0 5px;
 }
 .parent-report-content .sheet-school p {
-  font-size:.84rem;line-height:1.5;margin:3px 0 0;color:#526781;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 3px 0 0;
+  color: #526781;
 }
-.parent-report-content .sheet-title {margin:20px 0 14px}
-.parent-report-content .sheet-title h3 {font-size:1.2rem;line-height:1.3;margin:0 0 5px}
-.parent-report-content .sheet-title p {font-size:.85rem;margin:0;color:#526781}
+.parent-report-content .sheet-title {
+  margin: 20px 0 14px;
+}
+.parent-report-content .sheet-title h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  margin: 0 0 5px;
+}
+.parent-report-content .sheet-title p {
+  font-size: 0.85rem;
+  margin: 0;
+  color: #526781;
+}
 .parent-report-content .student-meta > div {
-  display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:2px;
-  border:1px solid #e4eaf2;border-radius:10px;padding:10px 12px;
-  line-height:1.45;min-width:0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 5px;
+  row-gap: 2px;
+  border: 1px solid #e4eaf2;
+  border-radius: 20px;
+  padding: 10px 12px;
+  line-height: 1.45;
+  min-width: 0;
 }
-.parent-report-content .student-meta strong {font-weight:600}
-.parent-report-content .grade-table thead th {line-height:1.4;vertical-align:middle}
+.parent-report-content .student-meta strong {
+  font-weight: 600;
+}
+.parent-report-content .grade-table thead th {
+  line-height: 1.4;
+  vertical-align: middle;
+}
 body.app-dark .parent-report-content .sheet-school p,
-body.app-dark .parent-report-content .sheet-title p {color:#b8c4d5}
-body.app-dark .parent-report-content .student-meta > div {border-color:#444}
-@media screen and (max-width:520px) {
-  .parent-report-content .sheet-heading {gap:12px;align-items:flex-start;padding-bottom:14px}
-  .parent-report-content .sheet-logo {flex-basis:44px;width:44px;height:44px}
-  .parent-report-content .sheet-title {margin:16px 0 12px}
-  .parent-report-content .student-meta {gap:7px;margin:12px 0 18px}
-  .parent-report-content .student-meta > div {padding:8px 10px}
-  .parent-report-content .sheet-school p,.parent-report-content .sheet-title p {font-size:.78rem}
+body.app-dark .parent-report-content .sheet-title p {
+  color: #b8c4d5;
+}
+body.app-dark .parent-report-content .student-meta > div {
+  border-color: #444;
+}
+@media screen and (max-width: 520px) {
+  .parent-report-content .sheet-heading {
+    gap: 12px;
+    align-items: flex-start;
+    padding-bottom: 14px;
+  }
+  .parent-report-content .sheet-logo {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .parent-report-content .sheet-title {
+    margin: 16px 0 12px;
+  }
+  .parent-report-content .student-meta {
+    gap: 7px;
+    margin: 12px 0 18px;
+  }
+  .parent-report-content .student-meta > div {
+    padding: 8px 10px;
+  }
+  .parent-report-content .sheet-school p,
+  .parent-report-content .sheet-title p {
+    font-size: 0.78rem;
+  }
 }
 
-.report-version-picker:not([hidden]) {display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#6b7d97}
-.report-version-picker select {
-  font:inherit;color:#315b9e;background:#fff;border:1px solid #dbe4f0;
-  border-radius:10px;padding:6px 9px;max-width:170px;
+.report-version-picker:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #6b7d97;
 }
-.parent-report-panel .report-list-item {grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
-.report-list-item strong,.report-list-item span {grid-column:1}
-.report-list-item small {grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right}
-body.app-dark .report-version-picker select {background:#333;color:#eee;border-color:#555}
+.report-version-picker select {
+  font: inherit;
+  color: #315b9e;
+  background: #fff;
+  border: 1px solid #dbe4f0;
+  border-radius: 20px;
+  padding: 6px 9px;
+  max-width: 170px;
+}
+.parent-report-panel .report-list-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+.report-list-item strong,
+.report-list-item span {
+  grid-column: 1;
+}
+.report-list-item small {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  text-align: right;
+}
+body.app-dark .report-version-picker select {
+  background: #333;
+  color: #eee;
+  border-color: #555;
+}
