@@ -917,6 +917,48 @@ background: #047857;
   outline: 3px solid #60a5fa;
   outline-offset: 2px;
 }
+
+.parent-attendance-history-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 18px 0 16px;
+  position: static;
+}
+
+.parent-attendance-history-heading h3 {
+  margin: 0;
+}
+
+.parent-record-content .parent-attendance-history-heading .parent-receipt-button {
+  flex: 0 0 auto;
+  position: static;
+}
+
+.parent-attendance-history-heading + .parent-table-container {
+  clear: both;
+  margin-top: 0;
+}
+
+.parent-timetable-print-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.parent-timetable-print-heading .parent-timetable-summary {
+  margin: 0;
+}
+
+.parent-record-content .parent-timetable-print-heading .parent-receipt-button {
+  flex: 0 0 auto;
+  position: static;
+}
 .parent-record-content .status-pill {
   background: #eef2f7;
   display: inline-block;

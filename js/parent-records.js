@@ -16,6 +16,7 @@ let parentRecordState = {
   feesLoadToken: 0,
   payments: [],
   attendance: [],
+  visibleAttendance: [],
   attendanceFilterRows: [],
   attendanceInitialized: false,
   attendanceLoadToken: 0,
@@ -34,6 +35,23 @@ let parentRecordState = {
 
 document.addEventListener("DOMContentLoaded", initializeParentRecords);
 document.getElementById("parentRecordsContent")?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-fees-print-all]")) {
+    printParentFeeBalances();
+    return;
+  }
+  if (event.target.closest("[data-grades-print-all]")) {
+    printParentGrades(parentRecordState.visibleGrades || []);
+    return;
+  }
+  if (event.target.closest("[data-timetable-print]")) {
+    printParentTimetable();
+    return;
+  }
+  const attendanceButton = event.target.closest("[data-attendance-print-all]");
+  if (attendanceButton) {
+    printParentAttendanceRecords(parentRecordState.visibleAttendance);
+    return;
+  }
   const button = event.target.closest("[data-payment-receipt]");
   if (!button) return;
   const payment = parentRecordState.payments.find((row) => String(row.id) === button.dataset.paymentReceipt);
@@ -1670,7 +1688,9 @@ function renderParentTimetable() {
     })
     .join("");
 
-  return `${summary}<div class="parent-table-container"><table class="parent-timetable-table">
+  return `<div class="parent-timetable-print-heading">${summary}
+    <button type="button" class="parent-receipt-button" data-timetable-print><i class="fa-solid fa-print" aria-hidden="true"></i> Print timetable</button>
+  </div><div class="parent-table-container"><table class="parent-timetable-table">
     <thead>
       <tr>
         <th>Time</th>
@@ -1679,6 +1699,67 @@ function renderParentTimetable() {
     </thead>
     <tbody>${rows}</tbody>
   </table></div>`;
+}
+
+function printParentTimetable() {
+  const table = document.querySelector(".parent-timetable-table");
+  if (!table) return;
+  const page = window.open("", "_blank", "width=1100,height=760");
+  if (!page) {
+    window.alert("Please allow pop-ups to print the timetable.");
+    return;
+  }
+  const summaryElement = document.querySelector(".parent-timetable-summary");
+  const classSummary = summaryElement?.cloneNode(true);
+  classSummary?.querySelector(".parent-timetable-class-teacher")?.remove();
+  const summary = summaryElement
+    ? [classSummary?.textContent?.trim(),
+       summaryElement.querySelector(".parent-timetable-class-teacher")?.textContent?.trim().replace(/\s+/g, " ")]
+        .filter(Boolean).join(" · ")
+    : "Class timetable";
+  const days = Array.from(table.tHead?.rows[0]?.cells || []).slice(1);
+  const dayPreview = days.map((day, dayIndex) => {
+    const entries = Array.from(table.tBodies[0]?.rows || []).map((row) => {
+      const time = row.cells[0]?.textContent || "-";
+      const lesson = row.cells.length === 2 && row.cells[1].colSpan > 1
+        ? row.cells[1] : row.cells[dayIndex + 1];
+      return `<div class="preview-entry"><div class="preview-time">${parentEscape(time)}</div><div>${lesson?.innerHTML || "—"}</div></div>`;
+    }).join("");
+    return `<section class="preview-day"><h2>${parentEscape(day.textContent)}</h2>${entries}</section>`;
+  }).join("");
+  const student = parentRecordState.student;
+  page.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Class timetable</title>
+    <style>
+      *{box-sizing:border-box}
+      body{font:14px/1.5 system-ui,sans-serif;color:#172033;background:#f1f5f9;margin:0;padding:16px}
+      main,nav{max-width:1100px;margin:auto}
+      main{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:18px}
+      nav{display:flex;justify-content:space-between;margin-bottom:12px}
+      button{font:600 14px system-ui;background:#2563eb;color:white;border:1px solid #2563eb;border-radius:20px;padding:10px 16px;cursor:pointer}
+      button.close{background:white;color:#334155;border-color:#cbd5e1}
+      table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}
+      th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;overflow-wrap:break-word}
+      small{display:block;color:#475569}thead{display:table-header-group}tr{break-inside:avoid}
+      .preview-days{display:none}
+      @media screen and (max-width:760px){
+        body{padding:10px;overflow-wrap:anywhere}
+        main{padding:14px;min-width:0}
+        h1{font-size:1.5rem;line-height:1.25;margin:0 0 12px}
+        nav{gap:8px}button{padding:9px 12px}
+        table{display:none}
+        .preview-days{display:grid;gap:14px}
+        .preview-day{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+        .preview-day h2{font-size:1rem;margin:0;background:#e2e8f0;padding:8px 10px}
+        .preview-entry{display:grid;grid-template-columns:minmax(75px, 35%) minmax(0,1fr);gap:8px;padding:9px;border-top:1px solid #cbd5e1}
+        .preview-time{font-size:12px;color:#475569}
+      }
+      @media print{body{background:white;padding:0}main{border:0;padding:0}nav,.preview-days{display:none}table{display:table}}
+      @page{size:landscape;margin:10mm}
+    </style></head><body>
+    <nav><button class="close" onclick="window.close()">Close</button><button onclick="window.print()">Print timetable</button></nav>
+    <main><h1>Class timetable</h1><p>${parentEscape(student?.profiles?.full_name || "Student")} · ${parentEscape(student?.student_id || "-")}</p>
+    <p>${parentEscape(summary)}</p>${table.outerHTML}<div class="preview-days">${dayPreview}</div></main></body></html>`);
+  page.document.close();
 }
 
 function matchesParentRecordFilters(context, filters) {
@@ -1746,7 +1827,17 @@ function renderFeesAndPayments(fees) {
     .map((fee) => {
       const breakdown = parseBreakdown(fee.fee_breakdown);
       const status = fee.status || "Unpaid";
-      return `<tr><td>${parentEscape(getParentRecordContext(fee, "fees").schoolName || "-")}</td><td>${parentEscape(fee.academic_years?.year_label || "-")}</td><td>${parentEscape(fee.classes?.name || "-")}</td><td>${parentEscape(fee.terms?.name || "-")}</td><td>${breakdown.length ? `<ul>${breakdown.map((item) => `<li>${parentEscape(item.fee_name || "Fee item")}: ${parentMoney(item.amount, fee.currency_code)}</li>`).join("")}</ul>` : "-"}</td><td class="money">${parentMoney(fee.total_fees, fee.currency_code)}</td><td class="money">${parentMoney(fee.total_paid, fee.currency_code)}</td><td class="money">${parentMoney(fee.balance, fee.currency_code)}</td><td><span class="status-pill ${parentStatusClass(status)}">${parentEscape(status)}</span></td></tr>`;
+      return `<tr>
+        <td>${parentEscape(fee.terms?.name || "-")}</td>
+        <td>${breakdown.length ? `<ul>${breakdown.map((item) => `<li>${parentEscape(item.fee_name || "Fee item")}: ${parentMoney(item.amount, fee.currency_code)}</li>`).join("")}</ul>` : "-"}</td>
+        <td class="money">${parentMoney(fee.total_fees, fee.currency_code)}</td>
+        <td class="money">${parentMoney(fee.total_paid, fee.currency_code)}</td>
+        <td class="money">${parentMoney(fee.balance, fee.currency_code)}</td>
+        <td><span class="status-pill ${parentStatusClass(status)}">${parentEscape(status)}</span></td>
+        <td>${parentEscape(getParentRecordContext(fee, "fees").schoolName || "-")}</td>
+        <td>${parentEscape(fee.academic_years?.year_label || "-")}</td>
+        <td>${parentEscape(fee.classes?.name || "-")}</td>
+      </tr>`;
     })
     .join("");
   const paymentRows = payments
@@ -1763,10 +1854,62 @@ function renderFeesAndPayments(fees) {
             .join("")}</ul>`
         : '<span style="color: #60708a; font-style: italic;">General payment</span>';
 
-      return `<tr><td>${parentPaymentDate(payment)}</td><td>${parentEscape(payment.payment_method || "Cash / Other")}</td><td>${payment.reference_number ? `<code>${parentEscape(payment.reference_number)}</code>` : "-"}</td><td>${allocationsHtml}</td><td>${parentEscape(payment.notes || "-")}</td><td class="money">${parentMoney(payment.amount, feeCurrencyById.get(String(payment.student_fee_id)))}</td><td><button type="button" class="parent-receipt-button" data-payment-receipt="${parentEscape(payment.id)}" aria-label="View payment receipt"><i class="fa-solid fa-receipt" aria-hidden="true"></i> View receipt</button></td></tr>`;
+      return `<tr>
+        <td>${parentPaymentDate(payment)}</td>
+        <td>${allocationsHtml}</td>
+        <td class="money">${parentMoney(payment.amount, feeCurrencyById.get(String(payment.student_fee_id)))}</td>
+        <td><button type="button" class="parent-receipt-button" data-payment-receipt="${parentEscape(payment.id)}" aria-label="View payment receipt"><i class="fa-solid fa-receipt" aria-hidden="true"></i> View receipt</button></td>
+        <td>${parentEscape(payment.payment_method || "Cash / Other")}</td>
+        <td>${payment.reference_number ? `<code>${parentEscape(payment.reference_number)}</code>` : "-"}</td>
+        <td>${parentEscape(payment.notes || "-")}</td>
+      </tr>`;
     })
     .join("");
-  return `<h3>Fee balances</h3><div class="parent-table-container"><table><thead><tr><th>School</th><th>Academic year</th><th>Class</th><th>Semester</th><th>Fee items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>${feeRows}</tbody></table></div><h3>Payment history</h3>${payments.length ? `<div class="parent-table-container"><table><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Allocated items</th><th>Note</th><th>Amount</th><th>Receipt</th></tr></thead><tbody>${paymentRows}</tbody></table></div>` : '<p class="parent-empty">No payments are recorded for the selected fees.</p>'}`;
+  return `<div class="parent-attendance-history-heading"><h3>Fee balances</h3>
+    <button type="button" class="parent-receipt-button" data-fees-print-all ${fees.length ? "" : "disabled"}><i class="fa-solid fa-print" aria-hidden="true"></i> Print balances</button></div>
+    <div class="parent-table-container" id="parentFeeBalancesTable"><table><thead><tr><th>Semester</th><th>Fee items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>School</th><th>Academic year</th><th>Class</th></tr></thead><tbody>${feeRows}</tbody></table></div><h3>Payment history</h3>${payments.length ? `<div class="parent-table-container"><table><thead><tr><th>Date</th><th>Allocated items</th><th>Amount</th><th>Receipt</th><th>Method</th><th>Reference</th><th>Note</th></tr></thead><tbody>${paymentRows}</tbody></table></div>` : '<p class="parent-empty">No payments are recorded for the selected fees.</p>'}`;
+}
+
+function printParentFeeBalances() {
+  const table = document.querySelector("#parentFeeBalancesTable table");
+  if (!table?.tBodies[0]?.rows.length) return;
+  const page = window.open("", "_blank", "width=1100,height=760");
+  if (!page) {
+    window.alert("Please allow pop-ups to print the fee balances.");
+    return;
+  }
+  const labels = Array.from(table.tHead.rows[0].cells, (cell) => cell.textContent);
+  const cards = Array.from(table.tBodies[0].rows, (row) =>
+    `<article><dl>${Array.from(row.cells, (cell, index) =>
+      `<dt>${parentEscape(labels[index])}</dt><dd>${parentEscape(cell.innerText.trim())}</dd>`
+    ).join("")}</dl></article>`
+  ).join("");
+  const student = parentRecordState.student;
+  page.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>Fee balances</title>
+    <style>
+      *{box-sizing:border-box}
+      body{font:15px/1.5 system-ui,sans-serif;color:#172033;background:#f1f5f9;margin:0;padding:16px}
+      main,nav{max-width:1100px;margin:auto}
+      main{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:18px}
+      nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+      button{font:600 14px system-ui;background:#2563eb;color:white;border:1px solid #2563eb;border-radius:20px;padding:10px 16px;cursor:pointer}
+      button.close{background:white;color:#334155;border-color:#cbd5e1}
+      table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}
+      th,td{border:1px solid #cbd5e1;padding:7px;text-align:left;overflow-wrap:anywhere}
+      ul{padding-left:16px;margin:0}thead{display:table-header-group}tr,article{break-inside:avoid}
+      .cards{display:none}
+      .cards article{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
+      dl{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:8px;margin:0}
+      dt{color:#475569}dd{margin:0;overflow-wrap:anywhere}
+      @media screen and (max-width:760px){body{padding:10px}main{padding:14px}table{display:none}.cards{display:block}}
+      @media print{body{background:white;padding:0}main{border:0;padding:0}nav,.cards{display:none}table{display:table}}
+      @page{size:landscape;margin:10mm}
+    </style></head><body>
+    <nav><button class="close" onclick="window.close()">Close</button><button onclick="window.print()">Print balances</button></nav>
+    <main><h1>Fee balances</h1><p>${parentEscape(student?.profiles?.full_name || "Student")} · ${parentEscape(student?.student_id || "-")}</p>
+    ${table.outerHTML}<div class="cards">${cards}</div></main></body></html>`);
+  page.document.close();
 }
 
 function renderAttendanceStats(records) {
@@ -1811,33 +1954,112 @@ function renderAttendanceStats(records) {
   `;
 }
 
+function parentAttendancePeriod(session) {
+  const period = session.periods;
+  return period?.start_time && period?.end_time
+    ? `${period.start_time} to ${period.end_time}`
+    : period?.name || "-";
+}
+
+function printParentAttendanceRecords(records) {
+  if (!records.length) return;
+  const page = window.open("", "_blank", "width=1100,height=760");
+  if (!page) {
+    window.alert("Please allow pop-ups to print this attendance record.");
+    return;
+  }
+  const student = parentRecordState.student;
+  const labels = ["Date", "Period", "Status", "Entered by", "Subject", "Semester", "School", "Academic year", "Class"];
+  const recordValues = records.map((row) => {
+    const session = row.attendance || {};
+    const ctx = getParentRecordContext(row, "attendance");
+    const values = [
+      parentDate(session.date), parentAttendancePeriod(session), row.status || "-",
+      [session.profiles?.full_name, session.profiles?.role].filter(Boolean).join(" · ") || "Unknown",
+      session.subjects?.name || "-", ctx.termName || "-", ctx.schoolName || "-",
+      ctx.yearName || "-", ctx.className || "-",
+    ];
+    return values;
+  });
+  const rows = recordValues.map((values) =>
+    `<tr>${values.map((value) => `<td>${parentEscape(value)}</td>`).join("")}</tr>`
+  ).join("");
+  const cards = recordValues.map((values) =>
+    `<article><dl>${values.map((value, index) => `<dt>${labels[index]}</dt><dd>${parentEscape(value)}</dd>`).join("")}</dl></article>`
+  ).join("");
+  page.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Attendance record</title>
+    <style>body{font:15px/1.5 system-ui,sans-serif;color:#172033;background:#f1f5f9;margin:0;padding:20px}main,nav{max-width:640px;margin:auto}main{background:white;border:1px solid #dce4ef;border-radius:14px;padding:24px}nav{display:flex;justify-content:space-between;margin-bottom:14px;gap:10px}button{background:#2563eb;color:white;border:1px solid #2563eb;border-radius:20px;padding:10px 18px;font:600 14px system-ui;cursor:pointer}button.close{background:white;color:#334155;border-color:#cbd5e1}dl{display:grid;grid-template-columns:1fr 2fr;gap:10px}dt{color:#475569}dd{margin:0;overflow-wrap:anywhere}@media print{body{background:white;padding:0}main{border:0}nav{display:none}}</style></head><body>
+    <nav><button class="close" onclick="window.close()">Close</button><button onclick="window.print()">Print records</button></nav>
+    <main><h1>Attendance history</h1><p>${parentEscape(student?.profiles?.full_name || "Student")} · ${parentEscape(student?.student_id || "-")}</p>
+    <table><thead><tr>${labels.map((label) => `<th>${label}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+    <section class="record-cards" aria-label="Attendance records">${cards}</section></main>
+    <style>
+      *{box-sizing:border-box}
+      main,nav{max-width:1100px}
+      table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}
+      th,td{border:1px solid #cbd5e1;padding:7px;text-align:left;overflow-wrap:break-word}
+      thead{display:table-header-group}tr,article{break-inside:avoid}
+      .record-cards{display:none}
+      .record-cards article{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:12px 0}
+      .record-cards dl{margin:0;grid-template-columns:minmax(85px,1fr) minmax(0,2fr)}
+      @media screen and (max-width:760px){
+        body{padding:12px}
+        main{padding:16px}
+        main table{display:none}
+        .record-cards{display:block}
+      }
+      @media print{
+        main,nav{max-width:none}
+        main{padding:0}
+        main table{display:table}
+        .record-cards{display:none}
+      }
+      @page{size:landscape;margin:10mm}
+    </style></body></html>`);
+  page.document.close();
+}
+
 function renderAttendance(records) {
+  parentRecordState.visibleAttendance = records;
   const statsHtml = renderAttendanceStats(records);
   const rows = records
     .map((row) => {
       const session = row.attendance || {};
       const ctx = getParentRecordContext(row, "attendance");
       const status = row.status || "-";
-      return `<tr><td>${parentDate(session.date)}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td><td>${parentEscape(session.subjects?.name || "-")}</td><td>${parentEscape(session.periods?.start_time && session.periods?.end_time ? `${session.periods.start_time} to ${session.periods.end_time}` : session.periods?.name || "-")}</td><td>${renderParentRecordAuthor(session.profiles)}</td><td><span class="status-pill ${parentStatusClass(status)}">${parentEscape(status)}</span></td></tr>`;
+      return `<tr>
+        <td>${parentDate(session.date)}</td>
+        <td>${parentEscape(parentAttendancePeriod(session))}</td>
+        <td><span class="status-pill ${parentStatusClass(status)}">${parentEscape(status)}</span></td>
+        <td>${renderParentRecordAuthor(session.profiles)}</td>
+        <td>${parentEscape(session.subjects?.name || "-")}</td>
+        <td>${parentEscape(ctx.termName || "-")}</td>
+        <td>${parentEscape(ctx.schoolName || "-")}</td>
+        <td>${parentEscape(ctx.yearName || "-")}</td>
+        <td>${parentEscape(ctx.className || "-")}</td>
+      </tr>`;
     })
     .join("");
 
   return `
     ${statsHtml}
-    <h3>Attendance history</h3>
+    <div class="parent-attendance-history-heading">
+      <h3>Attendance history</h3>
+      <button type="button" class="parent-receipt-button" data-attendance-print-all><i class="fa-solid fa-print" aria-hidden="true"></i> Print records</button>
+    </div>
     <div class="parent-table-container">
       <table>
         <thead>
           <tr>
             <th>Date</th>
+            <th>Period</th>
+            <th>Status</th>
+            <th>Entered by</th>
+            <th>Subject</th>
+            <th>Semester</th>
             <th>School</th>
             <th>Academic year</th>
-            <th>Semester</th>
             <th>Class</th>
-            <th>Subject</th>
-            <th>Period</th>
-            <th>Entered by</th>
-            <th>Status</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -1919,6 +2141,7 @@ function renderGradesStats(records) {
 }
 
 function renderGrades(records) {
+  parentRecordState.visibleGrades = records;
   const statsHtml = renderGradesStats(records);
   const recordsBySubject = new Map();
   records.forEach((row) => {
@@ -1939,7 +2162,7 @@ function renderGrades(records) {
           const creator =
             (creatorId && parentRecordState.gradeCreators?.get(creatorId)) ||
             null;
-          return `<tr><td>${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(row.score ?? "-")}</td><td>${parentEscape(grade.assessment_categories?.marks ?? "-")}</td></tr>`;
+          return `<tr><td>${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td>${parentEscape(row.score ?? "-")}</td><td>${parentEscape(grade.assessment_categories?.marks ?? "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td></tr>`;
         })
         .join("");
 
@@ -1951,15 +2174,15 @@ function renderGrades(records) {
               <thead>
                 <tr>
                   <th>Date</th>
+                  <th>Category</th>
+                  <th>Score</th>
+                  <th>Maximum</th>
+                  <th>Entered by</th>
+                  <th>Assessment</th>
                   <th>School</th>
                   <th>Academic year</th>
                   <th>Semester</th>
                   <th>Class</th>
-                  <th>Assessment</th>
-                  <th>Category</th>
-                  <th>Entered by</th>
-                  <th>Score</th>
-                  <th>Maximum</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>
@@ -1970,7 +2193,58 @@ function renderGrades(records) {
     })
     .join("");
 
-  return `${statsHtml}<h3>Grade records</h3>${subjectSections}`;
+  return `${statsHtml}<div class="parent-attendance-history-heading"><h3>Grade records</h3>
+    <button type="button" class="parent-receipt-button" data-grades-print-all ${records.length ? "" : "disabled"}><i class="fa-solid fa-print" aria-hidden="true"></i> Print records</button>
+    </div>${subjectSections}`;
+}
+
+function printParentGrades(records) {
+  if (!records.length) return;
+  const groups = Array.from(document.querySelectorAll(".parent-grade-subject-group"));
+  if (!groups.length) return;
+  const page = window.open("", "_blank", "width=1100,height=760");
+  if (!page) {
+    window.alert("Please allow pop-ups to print these grade records.");
+    return;
+  }
+  const content = groups.map((group) => {
+    const table = group.querySelector("table");
+    if (!table) return "";
+    const labels = Array.from(table.tHead.rows[0].cells, (cell) => cell.textContent);
+    const cards = Array.from(table.tBodies[0].rows, (row) =>
+      `<article><dl>${Array.from(row.cells, (cell, index) =>
+        `<dt>${parentEscape(labels[index])}</dt><dd>${parentEscape(cell.innerText.trim())}</dd>`
+      ).join("")}</dl></article>`
+    ).join("");
+    return `<section><h2>${parentEscape(group.querySelector("h3")?.textContent || "Subject")}</h2>
+      ${table.outerHTML}<div class="cards">${cards}</div></section>`;
+  }).join("");
+  const student = parentRecordState.student;
+  page.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>Grade records</title>
+    <style>
+      *{box-sizing:border-box}
+      body{font:15px/1.5 system-ui,sans-serif;color:#172033;background:#f1f5f9;margin:0;padding:16px}
+      main,nav{max-width:1100px;margin:auto}
+      main{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:18px}
+      nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+      button{font:600 14px system-ui;background:#2563eb;color:white;border:1px solid #2563eb;border-radius:20px;padding:10px 16px;cursor:pointer}
+      button.close{background:white;color:#334155;border-color:#cbd5e1}
+      table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}
+      th,td{border:1px solid #cbd5e1;padding:7px;text-align:left;overflow-wrap:anywhere}
+      small{display:block;color:#475569}thead{display:table-header-group}tr,article{break-inside:avoid}
+      .cards{display:none}
+      .cards article{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
+      dl{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,2fr);gap:8px;margin:0}
+      dt{color:#475569}dd{margin:0;overflow-wrap:anywhere}
+      @media screen and (max-width:760px){body{padding:10px}main{padding:14px}section table{display:none}.cards{display:block}}
+      @media print{body{background:white;padding:0}main{border:0;padding:0}nav,.cards{display:none}section table{display:table}}
+      @page{size:landscape;margin:10mm}
+    </style></head><body>
+    <nav><button class="close" onclick="window.close()">Close</button><button onclick="window.print()">Print records</button></nav>
+    <main><h1>Grade records</h1><p>${parentEscape(student?.profiles?.full_name || "Student")} · ${parentEscape(student?.student_id || "-")}</p>
+    ${content}</main></body></html>`);
+  page.document.close();
 }
 
 function renderParentRecordAuthor(profile, profileId) {
