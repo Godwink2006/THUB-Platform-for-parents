@@ -1,0 +1,749 @@
+.app-person-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-person-meta {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-person-id {
+  font-size: 0.82em;
+  opacity: 0.8;
+}
+
+.app-person-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.app-action-icon {
+  margin-right: 0.45em;
+}
+
+.app-academic-icon {
+  margin-right: 0.5em;
+}
+
+.header-titles {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.page-header-actions {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+
+.page-header-actions .back-my-profiles-btn,
+.page-header-actions .back-school-informations-btn,
+.page-header-actions .back-academic-settings-btn {
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+.header-titles .page-header-actions {
+  margin-bottom: 0;
+}
+
+.catalog-title-actions {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+}
+
+.page-refresh-button {
+  align-items: center;
+   background: #1d4ed8;
+    color: #ffffff;
+  border-radius: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 40px;
+  height: 40px;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  width: 40px;
+}
+
+.page-refresh-button:hover:not(:disabled) {
+  background-color: #1e40af;
+  border-color: #94a3b8;
+}
+
+.page-refresh-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.page-refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.student-photo,
+.teacher-photo,
+.systemUser-photo,
+.app-person-avatar,
+.view-student-photo,
+.view-teacher-photo,
+.finance-student-avatar,
+.audit-image-preview,
+.book-photo,
+.view-book-cover,
+.parent-student-avatar-stack img,
+#appHeaderLogo,
+#schoolLogoPreview,
+#profileAvatar,
+#modal-student-photo,
+#studentPhotoPreview,
+#editStudentPhotoPreview,
+#teacherPhotoPreview,
+#editTeacherPhotoPreview,
+#addAvatarPreview,
+#editAvatarPreview,
+#viewBookCover {
+  cursor: zoom-in;
+}
+
+.app-photo-viewer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  color: #1e293b;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  max-height: 94vh;
+  max-width: min(1100px, 94vw);
+  overflow: hidden;
+  padding: 42px 18px 16px;
+  position: fixed;
+  transform: translate(-50%, -50%);
+  width: max-content;
+}
+
+.app-photo-viewer::backdrop {
+  background: rgba(8, 15, 28, 0.86);
+  backdrop-filter: blur(3px);
+}
+
+.app-photo-viewer-image {
+  display: block;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  max-height: min(78vh, 900px);
+  max-width: min(88vw, 1040px);
+}
+
+.app-photo-viewer-close {
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 15px;
+  color: #1e293b;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 25px;
+  height: 36px;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 36px;
+}
+
+.app-photo-viewer-caption {
+  color: #334155;
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+  text-align: center;
+
+}
+
+.app-photo-viewer-close:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .header-titles {
+    align-items: flex-start;
+  }
+
+}
+
+/* Shared presentation for read-only detail dialogs. */
+.modern-view-modal {
+  align-items: center;
+  backdrop-filter: blur(5px);
+  background: rgb(15 23 42 / 58%);
+  box-sizing: border-box;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 32px);
+}
+
+.modern-view-modal__content {
+  animation: modalShow 0.22s ease-out;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  box-shadow: 0 28px 80px rgb(15 23 42 / 28%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  margin: 0;
+  max-height: min(90dvh, 960px);
+  max-width: min(980px, calc(100vw - 32px));
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.view-timetable-modal .modern-view-modal__content {
+  max-width: min(1320px, calc(100vw - 32px));
+}
+
+:is(.view-payment-modal, .view-book-modal) .modern-view-modal__content {
+  max-width: min(1120px, calc(100vw - 32px));
+}
+
+.modern-view-modal__header {
+  align-items: center;
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  border-bottom: 1px solid #e8edf4;
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 16px;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 18px 24px;
+}
+
+.modern-view-modal__header h2 {
+  color: #172033;
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.modern-view-modal__header > button {
+  align-items: center;
+    color: #ffffff;
+  background: #1f2937;
+  border-radius: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 42px;
+  font-size: 23px;
+  height: 42px;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+  width: 42px;
+}
+
+:is(.modern-view-modal__header > button, .modern-view-modal__body button):focus-visible {
+  outline: 3px solid rgb(37 99 235 / 35%);
+  outline-offset: 2px;
+}
+
+.modern-view-modal__body {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 2.5vw, 26px);
+  scrollbar-gutter: stable;
+}
+
+.modern-view-modal__body .details-grid {
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.modern-view-modal__body .details-item {
+  background: #f8fafc;
+  border: 1px solid #e8edf4;
+  border-radius: 15px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 13px 15px;
+}
+
+.modern-view-modal__body .details-item label {
+  color: #64748b;
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  line-height: 1.4;
+  margin: 0 0 5px;
+  text-transform: uppercase;
+}
+
+.modern-view-modal__body .details-item p {
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal-inline-feedback {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 15px;
+  color: #9f1239;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  white-space: pre-line;
+}
+
+.modal-inline-feedback[hidden] {
+  display: none;
+}
+
+.modal-inline-feedback.is-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.modern-view-modal__content :is(
+  .grade-table-card,
+  .studentAttendance-table-card,
+  .payment-table-card,
+  .book-table-card,
+  .structure-table-card,
+  .timetable-table-card
+) {
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 4%);
+  margin: 16px 0 0;
+  overflow: auto;
+}
+
+.modern-view-modal__content :is(
+  .grade-table-card,
+  .studentAttendance-table-card,
+  .payment-table-card,
+  .book-table-card,
+  .structure-table-card,
+  .timetable-table-card
+) h4 {
+  color: #253247;
+  font-size: 14px;
+  margin: 0;
+  padding: 15px 17px 10px;
+}
+
+.modern-view-modal__content :is(
+  .grade-table-card,
+  .studentAttendance-table-card,
+  .payment-table-card,
+  .book-table-card,
+  .structure-table-card,
+  .timetable-table-card
+) table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.modern-view-modal__content :is(
+  .grade-table-card,
+  .studentAttendance-table-card,
+  .payment-table-card,
+  .book-table-card,
+  .structure-table-card,
+  .timetable-table-card
+) th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  padding: 12px 14px;
+  text-transform: uppercase;
+}
+
+.modern-view-modal__content :is(
+  .grade-table-card,
+  .studentAttendance-table-card,
+  .payment-table-card,
+  .book-table-card,
+  .structure-table-card,
+  .timetable-table-card
+) td {
+  border-top: 1px solid #edf1f5;
+  color: #334155;
+  font-size: 13px;
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  #gradeModal.modern-view-modal,
+  #viewGradeModal.modern-view-modal {
+    align-items: center;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    inset: 0;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 10px;
+    position: fixed;
+    width: 100%;
+  }
+
+  #gradeModal .grade-modal-content {
+    align-self: center;
+    height: auto !important;
+    margin: auto;
+    max-height: calc(100vh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-width: min(520px, calc(100vw - 20px));
+    width: 100%;
+  }
+
+  #gradeModal .grade-modal-body {
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+  }
+
+  #viewGradeModal .view-grade-modal-content {
+    align-self: center;
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
+    margin: auto;
+    max-height: calc(100vh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-width: min(850px, calc(100vw - 20px));
+    width: 100%;
+  }
+
+  #viewGradeModal .view-grade-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #viewGradeModal .view-grade-body .details-grid {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #editGradeModal.modern-view-modal,
+  #enterGradeModal.modern-view-modal {
+    align-items: center;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    inset: 0;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 10px;
+    position: fixed;
+    width: 100%;
+  }
+
+  #editGradeModal .editGrade-modal-content,
+  #enterGradeModal .enterGrade-modal-content {
+    align-self: center;
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
+    margin: auto;
+    max-height: calc(100vh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-width: min(850px, calc(100vw - 20px));
+    width: 100%;
+  }
+
+  #editGradeModal .editGrade-modal-body,
+  #enterGradeModal .enterGrade-modal-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #editGradeModal .editGrade-modal-body .details-grid,
+  #enterGradeModal .enterGrade-modal-body .details-grid {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 12px;
+  }
+
+  #editGradeModal #editGradeForm,
+  #enterGradeModal #enterGradeForm {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #editGradeModal .editGrade-table-card,
+  #enterGradeModal .enterGrade-table-card {
+    flex: 1 1 auto;
+    height: clamp(220px, 38vh, 360px);
+    max-height: 50vh;
+    min-height: 220px;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #editGradeModal .editGrade-table-card td.form-group input.edit-score-input,
+  #enterGradeModal .enterGrade-table-card input.student-score-input {
+    box-sizing: border-box;
+    display: block;
+    max-width: 100%;
+    min-width: 88px;
+    width: 100% !important;
+  }
+
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    width: 100%;
+  }
+
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) table {
+    min-width: 0 !important;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) th:first-child,
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) td:first-child {
+    white-space: normal;
+    width: 55%;
+  }
+
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) th:last-child,
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) td:last-child {
+    white-space: normal;
+    width: 45%;
+  }
+
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) .app-person-cell,
+  .modern-view-modal :is(
+    .grade-table-card,
+    .editGrade-table-card,
+    .enterGrade-table-card
+  ) .app-person-meta {
+    min-width: 0;
+  }
+
+  .modern-view-modal .edit-score-input,
+  .modern-view-modal .student-score-input {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .modern-view-modal .studentAttendance-table-card {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    width: 100%;
+  }
+
+  .modern-view-modal .studentAttendance-table-card table {
+    min-width: 0 !important;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .modern-view-modal .studentAttendance-table-card th:first-child,
+  .modern-view-modal .studentAttendance-table-card td:first-child {
+    white-space: normal;
+    width: 55%;
+  }
+
+  .modern-view-modal .studentAttendance-table-card th:last-child,
+  .modern-view-modal .studentAttendance-table-card td:last-child {
+    white-space: normal;
+    width: 45%;
+  }
+
+  .modern-view-modal .studentAttendance-table-card .app-person-cell,
+  .modern-view-modal .studentAttendance-table-card .app-person-meta {
+    min-width: 0;
+  }
+
+  .modern-view-modal .studentAttendance-table-card .app-person-meta > span {
+    overflow-wrap: anywhere;
+  }
+}
+
+:is(
+  .view-modal-footer,
+  .view-payment-modal-footer,
+  .view-structure-modal-footer,
+  .view-timetable-modal-footer
+) {
+  align-items: center;
+  border-top: 1px solid #e8edf4;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-top: 16px;
+}
+
+:is(
+  .view-modal-footer,
+  .view-payment-modal-footer,
+  .view-structure-modal-footer,
+  .view-timetable-modal-footer
+) button {
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 10px 16px;
+}
+
+:is(.view-student-modal, .view-teacher-modal) .profile-section {
+  align-items: center;
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 16px;
+  text-align: left;
+}
+
+:is(
+  .view-student-photo,
+  .view-teacher-photo,
+  .view-book-cover,
+  .view-payment-modal .finance-modal-student img
+) {
+  box-sizing: border-box;
+  border: 3px solid yellow;
+  box-shadow: 0 5px 16px rgb(15 23 42 / 12%);
+}
+
+:is(.view-student-photo, .view-teacher-photo) {
+  flex: 0 0 68px;
+  height: 68px;
+  object-fit: cover;
+  width: 68px;
+}
+
+:is(.view-student-modal, .view-teacher-modal) .profile-section h3 {
+  color: #172033;
+  flex: 1 1 auto;
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .modern-view-modal {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
+  .modern-view-modal__content {
+    border-radius: 15px 15px 15px 15px;
+    max-height: calc(100dvh - 16px);
+    max-width: none;
+    width: 100%;
+  }
+
+  .modern-view-modal__header {
+    min-height: 64px;
+    padding: 13px 16px;
+  }
+
+  .modern-view-modal__body {
+    padding: 15px;
+  }
+
+  .modern-view-modal__body .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :is(.view-student-modal, .view-teacher-modal) .profile-section {
+    flex-wrap: wrap;
+  }
+
+  :is(
+    .view-modal-footer,
+    .view-payment-modal-footer,
+    .view-structure-modal-footer,
+    .view-timetable-modal-footer
+  ) button {
+    flex: 1 1 auto;
+  }
+}

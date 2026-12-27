@@ -1,0 +1,1528 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: rgb(231, 226, 226);
+}
+
+.edit-lesson {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.edit {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.view {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.copy {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.delete-lesson {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.lesson-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.lesson-modal-content {
+  overflow: auto;
+  width: 850px;
+  max-width: 95%;
+  background: #ffff;
+  animation: modalShow 0.25s ease;
+  height: 500px;
+}
+
+@keyframes modalShow {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.topbar h1 {
+  font-size: 32px;
+  color: #1f2937;
+}
+
+.topbar p {
+  color: #6b7280;
+  margin-top: 5px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.toolbar input,
+.toolbar select {
+  height: 48px;
+  border: 0.5px solid rgb(219, 215, 215);
+  padding: 0 15px;
+  outline: none;
+  background: #ffff;
+}
+
+.toolbar input {
+  width: 320px;
+}
+
+.timetables-container {
+  display: flex;
+}
+
+.timetables-main-content {
+  width: 100%;
+  min-height: 100vh;
+  padding: 10px;
+}
+
+.lesson-modal-body {
+  padding: 25px;
+}
+
+.timetables-table-card {
+  background: #ffff;
+  overflow: hidden;
+  border-radius: 15px !important;
+}
+
+.timetable-teacher {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+
+.timetable-teacher small {
+  color: #64748b;
+  font-size: 0.82em;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #f8fafc;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+th {
+  padding: 18px;
+  text-align: left;
+  font-size: 14px;
+  color: #6b7280;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+td {
+  padding: 18px;
+}
+
+tr {
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.status {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.timetables-status-active {
+  background: #dcfce7;
+  color: #166534;
+  padding: 10px;
+}
+
+.timetables-status-inactive {
+  background: #fcdcdc;
+  color: #651616;
+  padding: 10px;
+}
+
+.timetables-actions-btn {
+  width: 38px;
+  height: 38px;
+  border: none;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.details-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.details-item label {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.details-item p {
+  font-weight: 500;
+  color: #111827;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 0.5px solid rgb(219, 215, 215);
+  outline: none;
+  font-size: 15px;
+}
+
+.lesson-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.lesson-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.lesson-modal-header h2 {
+  font-size: 22px;
+}
+
+.lesson-modal-header button {
+  cursor: pointer;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+  color: #f9fafb;
+  border: none;
+  height: 40px;
+  width: 40px;
+  font-size: 22px;
+}
+
+.add-lessons-btn {
+  width: auto;
+  height: 40px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  background: #2563eb;
+    color: #ffffff;
+  margin-top: 10px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  width: 100%;
+}
+
+.back-academics-btn {
+  width: auto;
+  height: 48px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #ffffff;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.import-template-btn,
+.import-timetable-btn {
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 15px !important;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  height: 48px;
+  justify-content: center;
+  padding: 0 16px;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.import-template-btn:disabled,
+.import-timetable-btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.add-timetables-btn {
+  width: auto;
+  height: 48px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+ background: #2563eb;
+    color: #ffffff;
+}
+
+.edit-lesson-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.edit-lesson-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.edit-lesson-modal-header h2 {
+  font-size: 22px;
+}
+
+.edit-lesson-modal-header button {
+  cursor: pointer;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+  color: #f9fafb;
+  border: none;
+  height: 40px;
+  width: 40px;
+  font-size: 22px;
+}
+
+.edit-lesson-modal-body {
+  padding: 25px;
+}
+
+.edit-lesson-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.edit-lesson-modal-content {
+  overflow: auto;
+  width: 850px;
+  max-width: 95%;
+  background: #ffff;
+  animation: modalShow 0.25s ease;
+  height: 500px;
+}
+
+.confirm-modal {
+  width: 430px;
+  background: #ffff;
+  padding: 35px;
+  text-align: center;
+  animation: modalShow 0.25s ease;
+}
+
+.confirm-icon {
+  width: 70px;
+  height: 70px;
+  background: #fee2e2;
+  color: #dc2626;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.confirm-modal h2 {
+  margin-bottom: 15px;
+}
+
+.confirm-modal p {
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.modal-timetable {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.timetable-modal-content {
+  overflow: auto;
+  width: 850px;
+  max-width: 95%;
+  background: #ffff;
+  animation: modalShow 0.25s ease;
+  height: 500px;
+}
+
+.timetable-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.timetable-modal-header h2 {
+  font-size: 22px;
+}
+
+.timetable-modal-header button {
+  cursor: pointer;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+  color: #f9fafb;
+  border: none;
+  height: 40px;
+  width: 40px;
+  font-size: 22px;
+}
+
+.timetable-modal-body {
+  padding: 25px;
+}
+
+.timetable-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.cancel-btn {
+  padding: 12px 22px;
+  border: none;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+  color: #f9fafb;
+  cursor: pointer;
+}
+
+.save-btn {
+  padding: 12px 22px;
+  border: none;
+  background: #2563eb;
+  color: #ffff;
+  cursor: pointer;
+}
+
+.edit-timetable-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.edit-timetable-modal-header h2 {
+  font-size: 22px;
+}
+
+.edit-timetable-modal-header button {
+  cursor: pointer;
+  background: #1f2937;
+  border: 0.5px solid rgb(219, 215, 215);
+  color: #f9fafb;
+  border: none;
+  height: 40px;
+  width: 40px;
+  font-size: 22px;
+}
+
+.edit-timetable-modal-body {
+  padding: 25px;
+}
+
+.edit-timetable-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.edit-modal-timetable {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.edit-timetable-modal-content {
+  overflow: auto;
+  width: 850px;
+  max-width: 95%;
+  background: #ffff;
+  animation: modalShow 0.25s ease;
+  height: 500px;
+}
+
+.view-timetable-modal-content {
+  width: 100%;
+  max-width: 900px;
+  background: #ffff;
+  overflow: auto;
+  height: 550px;
+  animation: modalShow 0.25s ease;
+}
+
+.view-timetable-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.view-timetable-body {
+  padding: 30px;
+}
+
+.view-timetable-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  border: 0.5px solid rgb(219, 215, 215);
+}
+
+.view-timetable-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.view-timetable-modal-header button {
+  cursor: pointer;
+  background: #1f2937;
+  border: none;
+  color: #f9fafb;
+  height: 40px;
+  width: 40px;
+  font-size: 22px;
+}
+
+@media screen and (max-width: 768px) {
+  .timetable-modal-header,
+  .edit-timetable-modal-header,
+  .view-timetable-modal-header,
+  .lesson-modal-header,
+  .edit-lesson-modal-header {
+    gap: 12px;
+  }
+
+  th,
+  td {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+  }
+
+  .topbar {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    align-items: center !important;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .topbar h1 {
+    grid-column: 1 / -1;
+    font-size: 24px;
+    margin: 0;
+  }
+
+  .topbar p {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  .top-right {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    width: auto !important;
+    margin-left: auto !important;
+  }
+
+  .import-template-btn,
+  .import-timetable-btn {
+    width: auto !important;
+    height: 40px !important;
+    padding: 0 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .back-academics-btn {
+    width: auto !important;
+    height: 40px !important;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .add-timetables-btn {
+    width: auto !important;
+    height: 40px !important;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .add-lessons-btn {
+    height: 40px !important;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: row;
+    gap: 8px;
+    margin: 10px 0;
+    width: 100%;
+  }
+
+  .toolbar input,
+  .toolbar select {
+    height: 40px;
+    border: 0.5px solid rgb(219, 215, 215);
+    padding: 0 8px;
+    outline: none;
+    background: #ffffff;
+    font-size: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .timetables-table-card {
+    background: #ffffff;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .timetable-modal-content,
+  .edit-timetable-modal-content,
+  .lesson-modal-content,
+  .edit-lesson-modal-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 95% !important;
+    height: auto;
+    max-height: 650px !important;
+    background: #ffffff;
+    animation: modalShow 0.25s ease;
+    overflow: hidden;
+  }
+
+  .view-timetable-modal-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 95% !important;
+    height: min(650px, calc(100dvh - 20px));
+    max-height: calc(100vh - 20px) !important;
+    background: #ffffff;
+    animation: modalShow 0.25s ease;
+    overflow: hidden;
+  }
+
+  .modal-timetable,
+  .edit-modal-timetable,
+  .lesson-modal,
+  .edit-lesson-modal,
+  .view-timetable-modal {
+    padding: 10px;
+  }
+
+  .timetable-modal-header,
+  .edit-timetable-modal-header,
+  .view-timetable-modal-header,
+  .lesson-modal-header,
+  .edit-lesson-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 0.5px solid rgb(219, 215, 215);
+    flex-shrink: 0;
+  }
+
+  .timetable-modal-header h2,
+  .edit-timetable-modal-header h2,
+  .view-timetable-modal-header h2,
+  .lesson-modal-header h2,
+  .edit-lesson-modal-header h2 {
+    font-size: 18px;
+  }
+
+  .timetable-modal-header button,
+  .edit-timetable-modal-header button,
+  .view-timetable-modal-header button,
+  .lesson-modal-header button,
+  .edit-lesson-modal-header button {
+    cursor: pointer;
+    color: #f9fafb;
+    border: 0.5px solid rgb(219, 215, 215);
+    height: 34px;
+    width: 34px;
+    font-size: 16px;
+    background: #1f2937;
+  }
+
+  .timetable-modal-body,
+  .edit-timetable-modal-body,
+  .view-timetable-body,
+  .lesson-modal-body,
+  .edit-lesson-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .timetable-modal-footer,
+  .edit-timetable-modal-footer,
+  .view-timetable-modal-footer,
+  .lesson-modal-footer,
+  .edit-lesson-modal-footer {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+  }
+
+  .view-timetable-modal-footer {
+    position: static;
+    flex-shrink: 0;
+    margin-top: 16px;
+  }
+
+  .timetable-table-card,
+  .timetables-table-card,
+  .edit-timetable-table-card {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .form-grid,
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-group label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 0.5px solid rgb(219, 215, 215);
+    outline: none;
+    font-size: 13px;
+  }
+
+  .timetable-modal-footer,
+  .edit-timetable-modal-footer,
+  .view-timetable-modal-footer,
+  .lesson-modal-footer,
+  .edit-lesson-modal-footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 0.5px solid rgb(219, 215, 215);
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .timetable-modal-footer,
+  .edit-timetable-modal-footer,
+  .view-timetable-modal-footer,
+  .lesson-modal-footer,
+  .edit-lesson-modal-footer {
+    position: static;
+    bottom: auto;
+  }
+
+  .form-group .lesson-break-toggle {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-start;
+    margin: 0;
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  .form-group .lesson-break-toggle input[type="checkbox"] {
+    flex: 0 0 auto;
+    height: 18px;
+    margin: 0;
+    width: 18px;
+  }
+
+  .cancel-btn,
+  .save-btn {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .cancel-btn {
+    background: #1f2937;
+    border: 0.5px solid rgb(219, 215, 215);
+    color: #f9fafb;
+  }
+
+  .save-btn {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  .modal-timetable.modern-view-modal,
+  .edit-modal-timetable.modern-view-modal,
+  .view-timetable-modal.modern-view-modal,
+  .lesson-modal.modern-view-modal,
+  .edit-lesson-modal.modern-view-modal {
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .modal-timetable .timetable-modal-content,
+  .edit-modal-timetable .edit-timetable-modal-content,
+  .view-timetable-modal .view-timetable-modal-content,
+  .lesson-modal .lesson-modal-content,
+  .edit-lesson-modal .edit-lesson-modal-content {
+    border-radius: 15px !important;
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
+    margin: 0;
+    max-height: calc(100vh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    max-width: 100% !important;
+    width: 100%;
+  }
+}
+
+  .timetables-status-active,
+  .timetables-status-inactive,
+  .timetables-actions-btn,
+  .confirm-icon,
+  .cancel-btn,
+  .save-btn,
+   .form-group input,
+  .form-group select,
+    .timetable-modal-header button,
+  .edit-timetable-modal-header button,
+  .view-timetable-modal-header button,
+  .lesson-modal-header button,
+  .edit-lesson-modal-header button,
+  .toolbar input,
+  .toolbar select,
+    .view-timetable-modal-content,
+   .timetable-modal-content,
+  .edit-timetable-modal-content,
+  .lesson-modal-content,
+  .edit-lesson-modal-content,
+  .timetables-table-card,
+    .add-lessons-btn,
+   .add-timetables-btn,
+   .back-academics-btn,
+  .timetables-table-card,
+  .edit-timetable-table-card,
+  .timetable-table-card{
+    border-radius: 15px !important;
+  }
+
+.period-filter-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.period-filter-hint {
+  flex: 1;
+  min-width: 0;
+}
+
+.period-filter-toggle,
+.form-group label.period-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.period-filter-toggle input[type="checkbox"],
+.form-group .period-filter-toggle input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 15px !important;
+  cursor: pointer;
+}
+
+.timetable-import-preview-modal {
+  align-items: center;
+  background: rgb(15 23 42 / 55%);
+  display: none;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 1200;
+}
+
+.timetable-import-preview-modal.is-open {
+  display: flex;
+}
+
+.timetable-import-preview-content {
+  animation: modalShow 0.2s ease;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgb(15 23 42 / 25%);
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 940px);
+  max-width: 1440px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.timetable-import-preview-header {
+  align-items: flex-start;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+
+.timetable-import-preview-header h2 {
+  color: #1f2937;
+  font-size: 20px;
+  margin: 0;
+}
+
+.timetable-import-preview-header p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.timetable-import-preview-header > button {
+  align-items: center;
+  background: #1f2937;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 38px;
+  font-size: 24px;
+  height: 38px;
+  justify-content: center;
+  line-height: 1;
+}
+
+.timetable-import-preview-error {
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+  padding: 10px 24px;
+}
+
+.timetable-import-preview-error[hidden] {
+  display: none;
+}
+
+.timetable-import-preview-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.timetable-import-preview-table {
+  border-collapse: collapse;
+  min-width: 1200px;
+  width: 100%;
+}
+
+.timetable-import-preview-table th,
+.timetable-import-preview-table td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.timetable-import-preview-table th {
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.timetable-import-preview-table td {
+  color: #334155;
+  font-size: 13px;
+}
+
+.timetable-import-preview-items {
+  display: grid;
+  gap: 8px;
+  min-width: 680px;
+}
+
+.timetable-import-preview-items.is-invalid {
+  background: #fef2f2;
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.timetable-import-preview-item {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 112px minmax(190px, 1.2fr) 58px minmax(150px, 1fr) minmax(190px, 1.15fr) 34px;
+}
+
+.timetable-import-preview-break-label {
+  align-items: center;
+  color: #475569;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 4px;
+  justify-content: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.timetable-import-preview-break-label input[type="checkbox"] {
+  accent-color: #2563eb;
+  cursor: pointer;
+  height: 15px;
+  width: 15px;
+}
+
+.timetable-import-preview-select {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12.5px;
+  height: 34px;
+  padding: 5px 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.timetable-import-preview-select--meta {
+  min-width: 110px;
+}
+
+.timetable-import-preview-select:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.timetable-import-preview-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+  outline: none;
+}
+
+.timetable-import-preview-select.is-invalid {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.timetable-import-preview-icon-btn {
+  align-items: center;
+  background: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  height: 34px;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+  width: 34px;
+}
+
+.timetable-import-preview-icon-btn:hover {
+  background: #b91c1c;
+}
+
+.timetable-import-preview-add-item,
+.timetable-import-preview-add-group {
+  align-items: center;
+  background: #15803d;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.timetable-import-preview-add-item {
+  border-style: dashed;
+  font-size: 12px;
+  justify-self: start;
+  padding: 5px 10px;
+}
+
+.timetable-import-preview-add-group {
+  font-size: 13px;
+  padding: 10px 16px;
+}
+
+.timetable-import-preview-add-item:hover:not(:disabled),
+.timetable-import-preview-add-group:hover:not(:disabled) {
+  background: #166534;
+}
+
+.timetable-import-preview-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timetable-import-preview-empty,
+.timetable-import-preview-empty-items {
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.timetable-import-preview-empty {
+  padding: 24px 14px !important;
+  text-align: center !important;
+}
+
+.timetable-import-preview-footer {
+  align-items: center;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.timetable-import-preview-footer-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.timetable-import-preview-footer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media screen and (max-width: 768px) {
+  .timetable-import-preview-modal {
+    padding: 10px;
+  }
+
+  .timetable-import-preview-header,
+  .timetable-import-preview-footer {
+    padding: 14px 16px;
+  }
+
+  .timetable-import-preview-table th,
+  .timetable-import-preview-table td {
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  .timetable-import-preview-footer-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+.print-timetable-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.timetable-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .timetables-container,
+  .lesson-modal,
+  .edit-lesson-modal,
+  .modal-timetable,
+  .edit-modal-timetable,
+  .view-timetable-modal,
+  .timetable-import-preview-modal,
+  #toastContainer {
+    display: none !important;
+  }
+
+  .timetable-print-sheet {
+    display: block !important;
+    width: 100%;
+    background: #ffffff;
+    border-top: 5px solid #1e40af;
+    padding-top: 16px;
+  }
+
+  .tt-print-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #e2e8f0;
+    margin-bottom: 16px;
+    break-inside: avoid;
+  }
+
+  .tt-print-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .tt-print-logo {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    padding: 4px;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .tt-print-school h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .tt-print-school p {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  .tt-print-motto {
+    font-style: italic;
+    color: #475569 !important;
+  }
+
+  .tt-print-title {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .tt-print-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .tt-print-title h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .tt-print-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    break-inside: avoid;
+  }
+
+  .tt-print-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tt-print-meta-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+
+  .tt-print-meta-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .tt-print-table-wrap {
+    border: 1px solid #cbd5e1;
+    overflow: hidden;
+  }
+
+  .tt-print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .tt-print-table thead {
+    display: table-header-group;
+  }
+
+  .tt-print-table th,
+  .tt-print-table td {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 11px;
+    vertical-align: top;
+  }
+
+  .tt-print-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+  }
+
+  .tt-print-table tr {
+    break-inside: avoid;
+  }
+
+  .tt-print-footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #94a3b8;
+    break-inside: avoid;
+  }
+}
