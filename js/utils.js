@@ -195,6 +195,8 @@ const PARENT_ONLY_PAGES = [
   "parent-message-fees.html",
   "parent-message-library.html",
   "parent-records.html",
+  "parent-notifications.html",
+  "parent-historical-records.html",
   "parent-settings.html",
   "my-profile.html",
 ];
@@ -502,7 +504,9 @@ async function checkPageAccess() {
     [
       "parent-dashboard.html",
       "parent-announcements.html",
-      "parent-settings.html",
+      "parent-notifications.html",
+  "parent-historical-records.html",
+  "parent-settings.html",
     ].includes(currentPage)
   ) {
     try {
@@ -669,6 +673,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (typeof renderNavigation === "function") {
     renderNavigation(authCtx?.profile?.role || null);
   }
+  initParentAlertsNavBadge(authCtx);
 });
 
 async function loadHeaderSchoolLogo() {
@@ -779,7 +784,9 @@ window.addEventListener("pageshow", async (event) => {
   const isFastParentPage = [
     "parent-dashboard.html",
     "parent-announcements.html",
-    "parent-settings.html",
+    "parent-notifications.html",
+  "parent-historical-records.html",
+  "parent-settings.html",
   ].some((page) => path.endsWith(page));
 
   if (!window.supabaseClient) {
@@ -1265,4 +1272,96 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initializeParentPhotoViewer, { once: true });
 } else {
   initializeParentPhotoViewer();
+}
+
+
+window.updateParentAlertsNavBadge = function (count) {
+  const unread = Math.max(0, Number(count) || 0);
+  document
+    .querySelectorAll('.parent-bottom-nav a[href="parent-notifications.html"]')
+    .forEach((link) => {
+      let badge = link.querySelector(".parent-nav-badge");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "parent-nav-badge";
+        badge.setAttribute("aria-hidden", "true");
+        link.append(badge);
+      }
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+      badge.hidden = unread === 0;
+      link.setAttribute(
+        "aria-label",
+        unread > 0 ? `Alerts (${unread} unread)` : "Alerts",
+      );
+    });
+};
+
+let _parentAlertsChannel = null;
+let _parentAlertsBadgeInitialized = false;
+
+window.refreshParentAlertsNavBadge = async function () {
+  if (!window.supabaseClient) return;
+  try {
+    const authCtx = await window.getAuthContext();
+    const user = authCtx?.user;
+    if (
+      !user ||
+      String(authCtx?.profile?.role || "").toLowerCase() !== "parent"
+    ) {
+      return;
+    }
+    const { count, error } = await window.supabaseClient
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("is_read", false);
+    if (!error && typeof count === "number") {
+      window.updateParentAlertsNavBadge(count);
+    }
+  } catch (err) {
+    console.warn("Could not refresh parent alerts badge:", err);
+  }
+};
+
+function initParentAlertsNavBadge(authCtx) {
+  const hasAlertsLink = document.querySelector(
+    '.parent-bottom-nav a[href="parent-notifications.html"]',
+  );
+  if (!hasAlertsLink || !window.supabaseClient) return;
+  const user = authCtx?.user;
+  if (
+    !user ||
+    String(authCtx?.profile?.role || "").toLowerCase() !== "parent"
+  ) {
+    return;
+  }
+
+  void window.refreshParentAlertsNavBadge();
+
+  if (_parentAlertsBadgeInitialized) return;
+  _parentAlertsBadgeInitialized = true;
+
+  if (typeof window.supabaseClient.channel === "function") {
+    _parentAlertsChannel = window.supabaseClient
+      .channel(`parent-alerts-badge:${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          void window.refreshParentAlertsNavBadge();
+        },
+      )
+      .subscribe();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      void window.refreshParentAlertsNavBadge();
+    }
+  });
 }

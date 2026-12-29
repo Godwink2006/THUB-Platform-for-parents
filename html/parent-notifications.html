@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta
+      http-equiv="Cache-Control"
+      content="no-cache, no-store, must-revalidate"
+    />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Notifications | T-HUB Parent Portal</title>
+    <link rel="stylesheet" href="/css/parent-portal.css" />
+    <link rel="stylesheet" href="/css/utils.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/icons/apple-touch-icon.png"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="T-HUB" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="stylesheet" href="/css/app-visuals.css" />
+  </head>
+  <body class="parent-portal">
+    <main class="parent-main parent-notifications-main">
+      <section class="parent-academics-heading">
+        <h1>Notifications</h1>
+        <p>Updates and alerts for your parent account.</p>
+      </section>
+
+      <section class="parent-notifications-panel" aria-labelledby="notificationsTitle">
+        <div class="parent-notifications-toolbar">
+          <div class="parent-notifications-filters" role="group" aria-label="Filter notifications">
+            <button
+              type="button"
+              class="parent-notif-filter-btn is-active"
+              data-notif-filter="all"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="parent-notif-filter-btn"
+              data-notif-filter="unread"
+              aria-pressed="false"
+            >
+              Unread <span id="parentNotifUnreadCount" class="parent-notif-count" hidden>0</span>
+            </button>
+          </div>
+          <div class="parent-notifications-bulk-actions">
+            <button
+              type="button"
+              id="markAllNotificationsReadBtn"
+              class="parent-notif-bulk-btn"
+              hidden
+            >
+              <i class="fa-solid fa-check-double" aria-hidden="true"></i>
+              <span>Mark all read</span>
+            </button>
+          </div>
+        </div>
+
+        <h2 id="notificationsTitle" class="sr-only">Notifications list</h2>
+        <div
+          id="parentNotificationsList"
+          class="parent-notifications-list"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <p class="parent-state">Loading notifications…</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="parent-bottom-nav" aria-label="Parent portal navigation">
+      <a href="parent-dashboard.html">
+        <i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span>
+      </a>
+      <a href="parent-academics.html">
+        <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Academics</span>
+      </a>
+      <a href="parent-messages.html">
+        <i class="fa-solid fa-message" aria-hidden="true"></i><span>Messages</span>
+      </a>
+      <a class="is-active" href="parent-notifications.html" aria-current="page">
+        <i class="fa-solid fa-bell" aria-hidden="true"></i><span>Alerts</span>
+      </a>
+      <a href="parent-settings.html">
+        <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span>
+      </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/parent-portal.js"></script>
+    <script src="/js/parent-notifications.js"></script>
+    <script src="/js/app-icons.js"></script>
+  </body>
+</html>

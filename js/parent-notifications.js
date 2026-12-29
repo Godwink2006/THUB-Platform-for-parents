@@ -1,0 +1,337 @@
+let parentNotificationsState = {
+  userId: null,
+  filter: "all",
+  items: [],
+};
+
+document.addEventListener("DOMContentLoaded", initializeParentNotifications);
+
+async function initializeParentNotifications() {
+  const list = document.getElementById("parentNotificationsList");
+  const client = window.supabaseClient;
+  if (!list || !client) return;
+
+  bindNotificationToolbar(client);
+
+  try {
+    const authCtx =
+      typeof window.getAuthContext === "function"
+        ? await window.getAuthContext()
+        : null;
+    let user = authCtx?.user;
+    let profile = authCtx?.profile;
+
+    if (!user) {
+      const { data, error } = await client.auth.getUser();
+      if (error || !data?.user) {
+        window.location.replace("/index.html");
+        return;
+      }
+      user = data.user;
+    }
+
+    if (!profile) {
+      const { data, error } = await client
+        .from("profiles")
+        .select("role, status")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      profile = data;
+    }
+
+    if (
+      String(profile?.role || "").toLowerCase() !== "parent" ||
+      String(profile?.status || "").toLowerCase() !== "active"
+    ) {
+      await client.auth.signOut();
+      window.location.replace("/index.html");
+      return;
+    }
+
+    parentNotificationsState.userId = user.id;
+    await loadParentNotifications(client, user.id);
+  } catch (error) {
+    console.error("Could not load parent notifications:", error);
+    list.setAttribute("aria-busy", "false");
+    renderNotificationMessage(
+      list,
+      "Notifications could not be loaded right now. Refresh and try again.",
+      true,
+    );
+  } finally {
+    document.body.classList.remove("parent-auth-checking");
+    document.querySelector(".parent-auth-loading")?.remove();
+    document.documentElement.style.visibility = "";
+  }
+}
+
+function bindNotificationToolbar(client) {
+  document.querySelectorAll("[data-notif-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextFilter = button.dataset.notifFilter === "unread" ? "unread" : "all";
+      parentNotificationsState.filter = nextFilter;
+      document.querySelectorAll("[data-notif-filter]").forEach((btn) => {
+        const active = btn.dataset.notifFilter === nextFilter;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      renderParentNotifications(client);
+    });
+  });
+
+  const markAllBtn = document.getElementById("markAllNotificationsReadBtn");
+  markAllBtn?.addEventListener("click", async () => {
+    const userId = parentNotificationsState.userId;
+    if (!userId) return;
+    markAllBtn.disabled = true;
+    try {
+      const { error } = await client
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", userId)
+        .eq("is_read", false);
+      if (error) throw error;
+      parentNotificationsState.items = parentNotificationsState.items.map(
+        (item) => ({ ...item, is_read: true }),
+      );
+      renderParentNotifications(client);
+      if (typeof window.showToast === "function") {
+        window.showToast("All notifications marked as read.", "success");
+      }
+    } catch (error) {
+      console.error("Could not mark all notifications read:", error);
+      if (typeof window.showToast === "function") {
+        window.showToast("Could not update notifications. Try again.", "error");
+      }
+    } finally {
+      markAllBtn.disabled = false;
+    }
+  });
+}
+
+async function loadParentNotifications(client, userId) {
+  const list = document.getElementById("parentNotificationsList");
+  list.setAttribute("aria-busy", "true");
+
+  const { data, error } = await client
+    .from("notifications")
+    .select("id, title, message, type, is_read, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+
+  parentNotificationsState.items = data || [];
+  list.setAttribute("aria-busy", "false");
+  renderParentNotifications(client);
+}
+
+function renderParentNotifications(client) {
+  const list = document.getElementById("parentNotificationsList");
+  const unreadBadge = document.getElementById("parentNotifUnreadCount");
+  const markAllBtn = document.getElementById("markAllNotificationsReadBtn");
+  if (!list) return;
+
+  const items = parentNotificationsState.items || [];
+  const unreadCount = items.filter((item) => !item.is_read).length;
+
+  if (unreadBadge) {
+    unreadBadge.textContent = String(unreadCount);
+    unreadBadge.hidden = unreadCount === 0;
+  }
+  if (typeof window.updateParentAlertsNavBadge === "function") {
+    window.updateParentAlertsNavBadge(unreadCount);
+  }
+  if (markAllBtn) {
+    markAllBtn.hidden = unreadCount === 0;
+  }
+
+  const visible =
+    parentNotificationsState.filter === "unread"
+      ? items.filter((item) => !item.is_read)
+      : items;
+
+  if (!visible.length) {
+    renderNotificationMessage(
+      list,
+      parentNotificationsState.filter === "unread"
+        ? "You have no unread notifications."
+        : "You have no notifications yet.",
+      false,
+    );
+    return;
+  }
+
+  list.replaceChildren(
+    ...visible.map((item) => buildNotificationCard(client, item)),
+  );
+}
+
+function getNotificationMeta(type) {
+  const normalized = String(type || "general")
+    .trim()
+    .toLowerCase();
+  if (normalized.includes("report")) {
+    return { label: "Report card", icon: "fa-file-lines" };
+  }
+  if (normalized.includes("grade")) {
+    return { label: "Grades", icon: "fa-chart-column" };
+  }
+  if (normalized.includes("attendance")) {
+    return { label: "Attendance", icon: "fa-calendar-check" };
+  }
+  if (normalized.includes("fee") || normalized.includes("payment")) {
+    return { label: "Fees", icon: "fa-wallet" };
+  }
+  if (normalized.includes("link")) {
+    return { label: "Student link", icon: "fa-user-check" };
+  }
+  if (normalized.includes("message")) {
+    return { label: "Message", icon: "fa-message" };
+  }
+  if (normalized.includes("announcement")) {
+    return { label: "Announcement", icon: "fa-bullhorn" };
+  }
+  return { label: "Update", icon: "fa-bell" };
+}
+
+function formatNotificationDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function buildNotificationCard(client, item) {
+  const meta = getNotificationMeta(item.type);
+  const article = document.createElement("article");
+  article.className = `parent-notification-card${item.is_read ? "" : " is-unread"}`;
+
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "parent-notification-icon";
+  iconWrap.setAttribute("aria-hidden", "true");
+  const icon = document.createElement("i");
+  icon.className = `fa-solid ${meta.icon}`;
+  iconWrap.append(icon);
+
+  const body = document.createElement("div");
+  body.className = "parent-notification-body";
+
+  const top = document.createElement("div");
+  top.className = "parent-notification-top";
+
+  const badge = document.createElement("span");
+  badge.className = "parent-notification-type";
+  badge.textContent = meta.label;
+  top.append(badge);
+
+  const dateText = formatNotificationDate(item.created_at);
+  if (dateText) {
+    const timeEl = document.createElement("time");
+    timeEl.className = "parent-notification-time";
+    timeEl.dateTime = item.created_at;
+    timeEl.textContent = dateText;
+    top.append(timeEl);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = item.title || "Notification";
+
+  const message = document.createElement("p");
+  message.textContent = item.message || "";
+
+  const actions = document.createElement("div");
+  actions.className = "parent-notification-actions";
+
+  if (!item.is_read) {
+    const markReadBtn = document.createElement("button");
+    markReadBtn.type = "button";
+    markReadBtn.className = "parent-notif-action-btn";
+    markReadBtn.textContent = "Mark read";
+    markReadBtn.addEventListener("click", () =>
+      markNotificationRead(client, item.id, markReadBtn),
+    );
+    actions.append(markReadBtn);
+  }
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.className = "parent-notif-action-btn is-danger";
+  deleteBtn.textContent = "Delete";
+  deleteBtn.addEventListener("click", () =>
+    deleteNotification(client, item.id, deleteBtn),
+  );
+  actions.append(deleteBtn);
+
+  body.append(top, title, message, actions);
+  article.append(iconWrap, body);
+  return article;
+}
+
+async function markNotificationRead(client, notificationId, button) {
+  const userId = parentNotificationsState.userId;
+  if (!userId || !notificationId) return;
+  if (button) button.disabled = true;
+  try {
+    const { error } = await client
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId)
+      .eq("user_id", userId);
+    if (error) throw error;
+    parentNotificationsState.items = parentNotificationsState.items.map(
+      (item) =>
+        item.id === notificationId ? { ...item, is_read: true } : item,
+    );
+    renderParentNotifications(client);
+  } catch (error) {
+    console.error("Could not mark notification as read:", error);
+    if (button) button.disabled = false;
+    if (typeof window.showToast === "function") {
+      window.showToast("Could not mark notification as read.", "error");
+    }
+  }
+}
+
+async function deleteNotification(client, notificationId, button) {
+  const userId = parentNotificationsState.userId;
+  if (!userId || !notificationId) return;
+  if (button) button.disabled = true;
+  try {
+    const { error } = await client
+      .from("notifications")
+      .delete()
+      .eq("id", notificationId)
+      .eq("user_id", userId);
+    if (error) throw error;
+    parentNotificationsState.items = parentNotificationsState.items.filter(
+      (item) => item.id !== notificationId,
+    );
+    renderParentNotifications(client);
+    if (typeof window.showToast === "function") {
+      window.showToast("Notification deleted.", "success");
+    }
+  } catch (error) {
+    console.error("Could not delete notification:", error);
+    if (button) button.disabled = false;
+    if (typeof window.showToast === "function") {
+      window.showToast("Could not delete notification.", "error");
+    }
+  }
+}
+
+function renderNotificationMessage(container, text, isError = false) {
+  container.replaceChildren();
+  const p = document.createElement("p");
+  p.className = isError ? "parent-state is-error" : "parent-state";
+  p.textContent = text;
+  container.append(p);
+}

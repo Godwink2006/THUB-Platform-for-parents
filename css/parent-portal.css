@@ -1863,7 +1863,7 @@ body.parent-portal {
   border-top: 1px solid #e4eaf2;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   left: 50%;
   max-width: 620px;
   padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
@@ -1874,6 +1874,7 @@ body.parent-portal {
 }
 
 .parent-bottom-nav a {
+  position: relative;
   align-items: center;
   border-radius: 20px;
   color: #697b96;
@@ -2834,6 +2835,7 @@ body.app-dark.parent-portal .parent-avatar-shell {
 }
 
 body.app-dark.parent-portal .parent-bottom-nav a {
+  position: relative;
   color: #777;
 }
 
@@ -3530,4 +3532,309 @@ body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-them
 body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-theme-toggle.is-dark {
   background: #2563eb;
   border-color: #2563eb;
+}
+
+
+.sr-only {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.parent-notifications-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.parent-notifications-toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.parent-notifications-filters {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.parent-notif-filter-btn,
+.parent-notif-bulk-btn,
+.parent-notif-action-btn {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dbe4f0;
+  border-radius: 20px;
+  color: #364761;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  gap: 6px;
+  padding: 7px 13px;
+}
+
+.parent-notif-filter-btn.is-active {
+  background: #edf4ff;
+  border-color: #bfdbfe;
+  color: #2864d7;
+}
+
+.parent-notif-count {
+  background: #2563eb;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  min-width: 20px;
+  padding: 2px 6px;
+  text-align: center;
+}
+
+.parent-notif-bulk-btn {
+  background: #eff5ff;
+  border-color: #dbe7fb;
+  color: #2862ca;
+}
+
+.parent-notifications-list {
+  display: grid;
+  gap: 10px;
+}
+
+.parent-notification-card {
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid #e4eaf2;
+  border-radius: 20px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  padding: 14px;
+}
+
+.parent-notification-card.is-unread {
+  background: #f6f9ff;
+  border-color: #bfdbfe;
+  box-shadow: inset 3px 0 #2563eb;
+}
+
+.parent-notification-icon {
+  align-items: center;
+  background: #edf4ff;
+  border-radius: 14px;
+  color: #2563eb;
+  display: inline-flex;
+  font-size: 1rem;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.parent-notification-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.parent-notification-top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.parent-notification-type {
+  background: #edf4ff;
+  border-radius: 999px;
+  color: #2563eb;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+}
+
+.parent-notification-time {
+  color: #697b96;
+  font-size: 0.75rem;
+}
+
+.parent-notification-body h3 {
+  color: #162238;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.parent-notification-body p {
+  color: #475874;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0;
+  word-break: break-word;
+}
+
+.parent-notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.parent-notif-action-btn {
+  font-size: 0.76rem;
+  padding: 5px 11px;
+}
+
+.parent-notif-action-btn.is-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.parent-notif-action-btn:disabled,
+.parent-notif-bulk-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+body.app-dark.parent-portal .parent-notification-card {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal .parent-notification-card.is-unread {
+  background: #1f2736;
+  border-color: #3b4f73;
+  box-shadow: inset 3px 0 #60a5fa;
+}
+
+body.app-dark.parent-portal .parent-notification-icon,
+body.app-dark.parent-portal .parent-notification-type {
+  background: #333;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal .parent-notification-time,
+body.app-dark.parent-portal .parent-notification-body p {
+  color: #bbb;
+}
+
+body.app-dark.parent-portal .parent-notif-filter-btn,
+body.app-dark.parent-portal .parent-notif-bulk-btn,
+body.app-dark.parent-portal .parent-notif-action-btn {
+  background: #222;
+  border-color: #444;
+  color: #ddd;
+}
+
+body.app-dark.parent-portal .parent-notif-filter-btn.is-active {
+  background: #2b3240;
+  border-color: #3b4659;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal .parent-notif-action-btn.is-danger {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}
+
+
+.parent-historical-card {
+  background: #fff;
+  border: 1px solid #e4eaf2;
+  border-radius: 20px;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 16px;
+}
+
+.parent-historical-header {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.parent-historical-header h3 {
+  color: #162238;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+.parent-historical-meta {
+  color: #697b96;
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.parent-historical-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.parent-historical-notes {
+  background: #f8fafd;
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+  color: #475874;
+  font-size: 0.84rem;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+body.app-dark.parent-portal .parent-historical-card {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal .parent-historical-meta {
+  color: #aaa;
+}
+
+body.app-dark.parent-portal .parent-historical-notes {
+  background: #1b1b1b;
+  border-color: #333;
+  color: #ccc;
+}
+
+
+.parent-nav-badge {
+  align-items: center;
+  background: #dc2626;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.62rem;
+  font-weight: 700;
+  height: 18px;
+  justify-content: center;
+  line-height: 1;
+  min-width: 18px;
+  padding: 0 5px;
+  position: absolute;
+  right: calc(50% - 20px);
+  top: 6px;
+}
+
+.parent-nav-badge[hidden] {
+  display: none;
+}
+
+body.app-dark.parent-portal .parent-nav-badge {
+  border-color: #222;
 }
