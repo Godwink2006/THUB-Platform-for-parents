@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (message) message.textContent = "";
 
     try {
+      await window.disablePushNotificationsForCurrentUser?.();
       const { error } = await client.auth.signOut();
       if (error) throw error;
 

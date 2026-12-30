@@ -443,7 +443,61 @@ window.loadTransferredStudentIdentitySnapshots = async function (studentIds) {
   return snapshots;
 };
 
+window.disablePushNotificationsForCurrentUser = async function () {
+  if (
+    typeof navigator === "undefined" ||
+    !("serviceWorker" in navigator) ||
+    typeof window === "undefined" ||
+    !("PushManager" in window)
+  ) {
+    return;
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (!subscription) return;
+
+    if (window.supabaseClient) {
+      try {
+        const authCtx =
+          typeof window.getAuthContext === "function"
+            ? await window.getAuthContext()
+            : null;
+        let user = authCtx?.user || null;
+        if (!user) {
+          const {
+            data: { session },
+          } = await window.supabaseClient.auth.getSession();
+          user = session?.user || null;
+        }
+        if (user?.id) {
+          const { error } = await window.supabaseClient
+            .from("push_subscriptions")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("endpoint", subscription.endpoint);
+          if (error) {
+            console.warn("Could not remove push subscription on logout:", error);
+          }
+        }
+      } catch (dbErr) {
+        console.warn("Could not clean up push subscription on logout:", dbErr);
+      }
+    }
+
+    try {
+      await subscription.unsubscribe();
+    } catch (unsubErr) {
+      console.warn("Could not unsubscribe push manager on logout:", unsubErr);
+    }
+  } catch (err) {
+    console.warn("Push notification cleanup skipped on logout:", err);
+  }
+};
+
 window.forceLogout = async function () {
+  await window.disablePushNotificationsForCurrentUser?.();
   window.clearAuthContext?.();
   if (window.supabaseClient) {
     try {
