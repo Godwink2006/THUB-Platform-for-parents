@@ -417,10 +417,16 @@ function renderAttendanceMessageHistory(messages) {
     const heading = document.createElement("strong");
     heading.textContent = message.subject;
     const details = document.createElement("span");
-    const date = message.event_date ? new Date(`${message.event_date}T00:00:00`).toLocaleDateString() : "Date not set";
     const topic = message.topic === "late_arrival" ? "Expected late arrival" :
       message.topic === "absence" ? "Absence" : "Attendance question";
-    details.textContent = `${topic} · ${date} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
+    const sentAt = new Date(message.created_at).toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    details.textContent = `${topic} · Sent ${sentAt}`;
     const body = document.createElement("p");
     body.className = "parent-message-history-body";
     body.textContent = message.body;

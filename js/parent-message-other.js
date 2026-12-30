@@ -322,8 +322,14 @@ function renderOtherMessages(messages) {
     const subject = document.createElement("strong");
     subject.textContent = message.subject;
     const meta = document.createElement("span");
-    const assessmentDate = message.event_date ? new Date(`${message.event_date}T00:00:00`).toLocaleDateString() : "Date not specified";
-    meta.textContent = `Other · ${assessmentDate} · Sent ${new Date(message.created_at).toLocaleDateString()}`;
+    const sentAt = new Date(message.created_at).toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    meta.textContent = `Other · Sent ${sentAt}`;
     const body = document.createElement("p");
     body.className = "parent-message-history-body";
     body.textContent = message.body;

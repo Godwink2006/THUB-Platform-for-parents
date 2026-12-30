@@ -121,7 +121,7 @@ async function loadParentReports() {
         return;
       }
       const group = [...reportGroups.values()].find((items) => items.some((item) => item.id === report.id)) || [];
-      versionPicker.hidden = group.length < 2;
+      versionPicker.hidden = !group.length;
       versionSelect.replaceChildren(...group.map((item) => new Option(
         "Version " + item.version + (item.sent_at ? " · " + new Date(item.sent_at).toLocaleDateString() : ""), item.id
       )));

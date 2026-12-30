@@ -196,7 +196,6 @@ const PARENT_ONLY_PAGES = [
   "parent-message-library.html",
   "parent-records.html",
   "parent-notifications.html",
-  "parent-historical-records.html",
   "parent-settings.html",
   "my-profile.html",
 ];
@@ -505,7 +504,6 @@ async function checkPageAccess() {
       "parent-dashboard.html",
       "parent-announcements.html",
       "parent-notifications.html",
-  "parent-historical-records.html",
   "parent-settings.html",
     ].includes(currentPage)
   ) {
@@ -785,7 +783,6 @@ window.addEventListener("pageshow", async (event) => {
     "parent-dashboard.html",
     "parent-announcements.html",
     "parent-notifications.html",
-  "parent-historical-records.html",
   "parent-settings.html",
   ].some((page) => path.endsWith(page));
 

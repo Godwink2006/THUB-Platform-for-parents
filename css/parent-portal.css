@@ -3838,3 +3838,379 @@ body.app-dark.parent-portal .parent-historical-notes {
 body.app-dark.parent-portal .parent-nav-badge {
   border-color: #222;
 }
+
+
+/* =========================================================
+   Parent Messages — Elevated Light & Dark Theme Polish
+   ========================================================= */
+
+.parent-messages-main {
+  gap: 16px;
+}
+
+.parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+  padding: 18px;
+}
+
+.parent-messages-main .parent-academics-heading h1 {
+  color: #13213c;
+  font-size: 1.32rem;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.parent-messages-main .parent-academics-heading p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+.parent-messages-main .parent-academics-heading .parent-message-submit {
+  align-items: center;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 8px;
+  margin-top: 0;
+  padding: 10px 16px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.parent-messages-main .parent-academics-heading .parent-message-submit:hover {
+  transform: translateY(-1px);
+}
+
+.parent-message-type-list {
+  gap: 12px;
+}
+
+.parent-message-type-card {
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 4%);
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  padding: 15px 16px;
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.parent-message-type-card:hover {
+  border-color: #bfd4fa;
+  box-shadow: 0 10px 24px rgb(37 99 235 / 10%);
+  transform: translateY(-2px);
+}
+
+.parent-message-type-card .parent-link-chevron {
+  color: #94a3b8;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.parent-message-type-card:hover .parent-link-chevron {
+  color: #2563eb;
+  transform: translateX(3px);
+}
+
+.parent-message-type-icon {
+  border-radius: 16px;
+  font-size: 1.08rem;
+  height: 48px;
+  width: 48px;
+}
+
+.parent-message-type-card strong {
+  color: #13213c;
+  font-size: 0.96rem;
+}
+
+.parent-message-type-card em {
+  background: #eff6ff;
+  border-radius: 999px;
+  color: #1d4ed8;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-top: 3px;
+  padding: 3px 9px;
+  width: fit-content;
+}
+
+/* Per-topic color identities */
+.parent-message-type-card[href="parent-message-attendance.html"] .parent-message-type-icon {
+  background: #eff6ff;
+  color: #2563eb;
+}
+.parent-message-type-card[href="parent-message-attendance.html"] em {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.parent-message-type-card[href="parent-message-grades.html"] .parent-message-type-icon {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+.parent-message-type-card[href="parent-message-grades.html"] em {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.parent-message-type-card[href="parent-message-fees.html"] .parent-message-type-icon {
+  background: #ecfdf5;
+  color: #059669;
+}
+.parent-message-type-card[href="parent-message-fees.html"] em {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.parent-message-type-card[href="parent-message-library.html"] .parent-message-type-icon {
+  background: #fffbeb;
+  color: #d97706;
+}
+.parent-message-type-card[href="parent-message-library.html"] em {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.parent-message-type-card[href="parent-message-other.html"] .parent-message-type-icon {
+  background: #f0f9ff;
+  color: #0284c7;
+}
+.parent-message-type-card[href="parent-message-other.html"] em {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.parent-message-history {
+  border-color: #e2e9f4;
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+  gap: 14px;
+  padding: 18px;
+}
+
+.parent-message-history-list {
+  gap: 12px;
+}
+
+.parent-message-history-item {
+  background: #fcfdff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px rgb(15 23 42 / 3%);
+  gap: 8px;
+  padding: 15px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.parent-message-history-item:hover {
+  border-color: #c7d9f7;
+  box-shadow: 0 6px 18px rgb(15 23 42 / 6%);
+}
+
+.parent-message-history-student {
+  border-bottom: 1px solid #edf2f8;
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+}
+
+.parent-message-status {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  padding: 4px 10px;
+}
+
+.parent-message-status.is-resolved {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.parent-message-delete {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 6px 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.parent-message-delete:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.parent-message-history-reply {
+  background: #f4f8ff;
+  border-left: 3px solid #2563eb;
+  border-radius: 14px;
+  margin-top: 8px;
+  padding: 11px 13px;
+}
+
+.parent-message-modal {
+  border: 1px solid #e2e9f4;
+  border-radius: 24px;
+  box-shadow: 0 24px 48px rgb(15 23 42 / 20%);
+  padding: 22px;
+}
+
+.parent-message-modal::backdrop,
+.parent-message-delete-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+  backdrop-filter: blur(5px);
+}
+
+.parent-message-modal-close,
+.parent-message-cancel,
+.parent-message-delete-cancel {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.parent-message-modal-close:hover,
+.parent-message-cancel:hover,
+.parent-message-delete-cancel:hover {
+  background: #e2e8f0;
+}
+
+.parent-message-form input:focus,
+.parent-message-form select:focus,
+.parent-message-form textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 14%);
+  outline: none;
+}
+
+.parent-message-delete-dialog {
+  border-radius: 24px;
+  box-shadow: 0 24px 48px rgb(15 23 42 / 22%);
+  padding: 22px;
+}
+
+/* Dark theme parity */
+body.app-dark.parent-portal .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
+body.app-dark.parent-portal .parent-messages-main .parent-academics-heading h1 {
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-messages-main .parent-academics-heading p {
+  color: #aaa;
+}
+
+body.app-dark.parent-portal .parent-message-type-card {
+  border-color: #333;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+}
+
+body.app-dark.parent-portal .parent-message-type-card:hover {
+  border-color: #4b6491;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+}
+
+body.app-dark.parent-portal .parent-message-type-card strong {
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-attendance.html"] .parent-message-type-icon,
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-attendance.html"] em {
+  background: #1e2d45;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-grades.html"] .parent-message-type-icon,
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-grades.html"] em {
+  background: #2b2142;
+  color: #c4b5fd;
+}
+
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-fees.html"] .parent-message-type-icon,
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-fees.html"] em {
+  background: #17332a;
+  color: #6ee7b7;
+}
+
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-library.html"] .parent-message-type-icon,
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-library.html"] em {
+  background: #382a16;
+  color: #fcd34d;
+}
+
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-other.html"] .parent-message-type-icon,
+body.app-dark.parent-portal .parent-message-type-card[href="parent-message-other.html"] em {
+  background: #182f3e;
+  color: #7dd3fc;
+}
+
+body.app-dark.parent-portal .parent-message-history-student {
+  border-bottom-color: #3a3a3a;
+}
+
+body.app-dark.parent-portal .parent-message-status {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal .parent-message-status.is-resolved {
+  background: #17332a;
+  border-color: #275948;
+  color: #6ee7b7;
+}
+
+body.app-dark.parent-portal .parent-message-delete {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}
+
+body.app-dark.parent-portal .parent-message-history-reply {
+  background: #222b38;
+  border-left-color: #60a5fa;
+}
+
+
+/* Clean notifications page polish */
+.parent-notifications-main {
+  max-width: 620px;
+}
+
+.parent-notifications-bulk-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.parent-notif-bulk-btn.is-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.parent-notification-card {
+  border-radius: 14px;
+}
+
+.parent-notification-icon {
+  border-radius: 12px;
+}
+
+body.app-dark.parent-portal .parent-notification-body h3 {
+  color: #fff;
+}
+
+body.app-dark.parent-portal .parent-notif-bulk-btn.is-danger {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}

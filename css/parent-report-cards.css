@@ -491,3 +491,53 @@ body.app-dark .report-version-picker select {
   color: #eee;
   border-color: #555;
 }
+
+/* Simple, clean report cards layout */
+.parent-reports-page .parent-academics-heading {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 4px 0 8px;
+}
+
+.parent-reports-page .parent-academics-heading h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.parent-reports-page .parent-academics-heading p {
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+.parent-report-panel,
+.parent-report-content article {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.report-list {
+  border-radius: 12px;
+}
+
+.parent-report-panel .report-list-item:hover:not(.is-selected) {
+  background: #f8fafc;
+}
+
+body.app-dark .parent-report-panel .report-list-item:hover:not(.is-selected) {
+  background: #2a2a2a;
+}
+
+.parent-report-content .table-wrap,
+.parent-report-content .student-meta > div,
+.parent-report-content .attendance-stat {
+  border-radius: 12px;
+}
+
+.report-version-picker select {
+  max-width: 220px;
+}
+
+body.app-dark .report-version-picker {
+  color: #b8c4d5;
+}

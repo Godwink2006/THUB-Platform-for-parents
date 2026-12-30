@@ -108,6 +108,35 @@ function bindNotificationToolbar(client) {
       markAllBtn.disabled = false;
     }
   });
+
+  const clearReadBtn = document.getElementById("clearReadNotificationsBtn");
+  clearReadBtn?.addEventListener("click", async () => {
+    const userId = parentNotificationsState.userId;
+    if (!userId) return;
+    clearReadBtn.disabled = true;
+    try {
+      const { error } = await client
+        .from("notifications")
+        .delete()
+        .eq("user_id", userId)
+        .eq("is_read", true);
+      if (error) throw error;
+      parentNotificationsState.items = parentNotificationsState.items.filter(
+        (item) => !item.is_read,
+      );
+      renderParentNotifications(client);
+      if (typeof window.showToast === "function") {
+        window.showToast("Read notifications cleared.", "success");
+      }
+    } catch (error) {
+      console.error("Could not clear read notifications:", error);
+      if (typeof window.showToast === "function") {
+        window.showToast("Could not clear read notifications. Try again.", "error");
+      }
+    } finally {
+      clearReadBtn.disabled = false;
+    }
+  });
 }
 
 async function loadParentNotifications(client, userId) {
@@ -132,10 +161,12 @@ function renderParentNotifications(client) {
   const list = document.getElementById("parentNotificationsList");
   const unreadBadge = document.getElementById("parentNotifUnreadCount");
   const markAllBtn = document.getElementById("markAllNotificationsReadBtn");
+  const clearReadBtn = document.getElementById("clearReadNotificationsBtn");
   if (!list) return;
 
   const items = parentNotificationsState.items || [];
   const unreadCount = items.filter((item) => !item.is_read).length;
+  const readCount = items.length - unreadCount;
 
   if (unreadBadge) {
     unreadBadge.textContent = String(unreadCount);
@@ -146,6 +177,9 @@ function renderParentNotifications(client) {
   }
   if (markAllBtn) {
     markAllBtn.hidden = unreadCount === 0;
+  }
+  if (clearReadBtn) {
+    clearReadBtn.hidden = readCount === 0;
   }
 
   const visible =
