@@ -113,12 +113,17 @@ async function submitGradesMessage(event) {
   if (!gradesMessageUser) return;
   if (!studentId) return setGradesFormStatus("Select a student first.", true);
   if (files.length > GRADES_MAX_FILES) return setGradesFormStatus("Choose no more than five files.", true);
+  const limitCfg = window.getParentAttachmentMaxBytes
+    ? await window.getParentAttachmentMaxBytes(10)
+    : { maxMb: 5, maxBytes: GRADES_MAX_FILE_SIZE };
+  const maxDocBytes = limitCfg.maxBytes || GRADES_MAX_FILE_SIZE;
+  const maxDocMb = limitCfg.maxMb || 5;
   const unsupported = files.find((file) => {
     const allowed = file.type === "application/pdf" || file.type === "text/plain" || GRADES_IMAGE_TYPES.has(file.type);
-    const tooLarge = GRADES_IMAGE_TYPES.has(file.type) ? file.size > GRADES_MAX_PHOTO_SOURCE_SIZE : file.size > GRADES_MAX_FILE_SIZE;
+    const tooLarge = GRADES_IMAGE_TYPES.has(file.type) ? file.size > Math.max(GRADES_MAX_PHOTO_SOURCE_SIZE, maxDocBytes) : file.size > maxDocBytes;
     return !allowed || file.size < 1 || tooLarge;
   });
-  if (unsupported) return setGradesFormStatus(`${unsupported.name} is unsupported or too large.`, true);
+  if (unsupported) return setGradesFormStatus(`${unsupported.name} is unsupported or exceeds ${maxDocMb} MB.`, true);
 
   button.disabled = true;
   const photoCount = files.filter((file) => GRADES_IMAGE_TYPES.has(file.type)).length;

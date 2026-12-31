@@ -113,12 +113,17 @@ async function submitOtherMessage(event) {
   if (!otherMessageUser) return;
   if (!studentId) return setOtherFormStatus("Select a student first.", true);
   if (files.length > OTHER_MAX_FILES) return setOtherFormStatus("Choose no more than five files.", true);
+  const limitCfg = window.getParentAttachmentMaxBytes
+    ? await window.getParentAttachmentMaxBytes(10)
+    : { maxMb: 5, maxBytes: OTHER_MAX_FILE_SIZE };
+  const maxDocBytes = limitCfg.maxBytes || OTHER_MAX_FILE_SIZE;
+  const maxDocMb = limitCfg.maxMb || 5;
   const unsupported = files.find((file) => {
     const allowed = file.type === "application/pdf" || file.type === "text/plain" || OTHER_IMAGE_TYPES.has(file.type);
-    const tooLarge = OTHER_IMAGE_TYPES.has(file.type) ? file.size > OTHER_MAX_PHOTO_SOURCE_SIZE : file.size > OTHER_MAX_FILE_SIZE;
+    const tooLarge = OTHER_IMAGE_TYPES.has(file.type) ? file.size > Math.max(OTHER_MAX_PHOTO_SOURCE_SIZE, maxDocBytes) : file.size > maxDocBytes;
     return !allowed || file.size < 1 || tooLarge;
   });
-  if (unsupported) return setOtherFormStatus(`${unsupported.name} is unsupported or too large.`, true);
+  if (unsupported) return setOtherFormStatus(`${unsupported.name} is unsupported or exceeds ${maxDocMb} MB.`, true);
 
   button.disabled = true;
   const photoCount = files.filter((file) => OTHER_IMAGE_TYPES.has(file.type)).length;

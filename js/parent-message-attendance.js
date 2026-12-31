@@ -139,16 +139,22 @@ async function submitAttendanceMessage(event) {
     return;
   }
 
+  const limitCfg = window.getParentAttachmentMaxBytes
+    ? await window.getParentAttachmentMaxBytes(10)
+    : { maxMb: 5, maxBytes: PARENT_MAX_DOCUMENT_BYTES };
+  const maxDocBytes = limitCfg.maxBytes || PARENT_MAX_DOCUMENT_BYTES;
+  const maxDocMb = limitCfg.maxMb || 5;
+
   const allowedTypes = new Set([
     "application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
   ]);
   const invalidFile = files.find((file) =>
     !allowedTypes.has(file.type) || file.size < 1 ||
-    (PARENT_IMAGE_TYPES.has(file.type) && file.size > PARENT_MAX_SOURCE_PHOTO_BYTES) ||
-    (!PARENT_IMAGE_TYPES.has(file.type) && file.size > PARENT_MAX_DOCUMENT_BYTES),
+    (PARENT_IMAGE_TYPES.has(file.type) && file.size > Math.max(PARENT_MAX_SOURCE_PHOTO_BYTES, maxDocBytes)) ||
+    (!PARENT_IMAGE_TYPES.has(file.type) && file.size > maxDocBytes),
   );
   if (invalidFile) {
-    const limit = PARENT_IMAGE_TYPES.has(invalidFile.type) ? "25 MB before compression" : "5 MB";
+    const limit = PARENT_IMAGE_TYPES.has(invalidFile.type) ? "25 MB before compression" : `${maxDocMb} MB`;
     setAttendanceMessageStatus(`${invalidFile.name} is unsupported or larger than ${limit}.`, true);
     return;
   }
