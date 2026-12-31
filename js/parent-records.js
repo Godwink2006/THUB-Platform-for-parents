@@ -121,6 +121,7 @@ async function initializeParentRecords() {
       profile.role !== "parent" ||
       String(profile.status).toLowerCase() !== "active"
     ) {
+      await window.disablePushNotificationsForCurrentUser?.(client);
       await client.auth.signOut();
       window.location.replace("/index.html");
       return;

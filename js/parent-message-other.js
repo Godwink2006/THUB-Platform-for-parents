@@ -28,6 +28,7 @@ async function initializeOtherMessagePage() {
       .select("role, status").eq("id", otherMessageUser.id).single();
     if (profileError) throw profileError;
     if (String(profile?.role || "").toLowerCase() !== "parent" || String(profile?.status || "").toLowerCase() !== "active") {
+      await window.disablePushNotificationsForCurrentUser?.(client);
       await client.auth.signOut();
       window.location.replace("/index.html");
       return;

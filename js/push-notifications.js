@@ -32,8 +32,8 @@ window.initPushNotificationSetup = async function ({
     button.disabled = false;
     button.textContent = isEnabled ? "Disable" : "Enable";
     status.textContent = isEnabled
-      ? "This device is registered. Push alerts will arrive for updates sent to your parent account."
-      : "Push alerts are off on this device. Enable them to hear about updates for your linked students.";
+      ? "This device is registered for parent push alerts. Tip: Turn off push notifications before logging out on a shared device."
+      : "Push alerts are off on this device. Enable them to hear about updates for your linked students, and turn them off before logging out on shared devices.";
   };
 
   try {

@@ -994,3 +994,135 @@ test("grades filters default to the active records and keep All options for seme
   assert.equal(parentRecordState.grades.length, 1);
   assert.equal(parentRecordState.gradeCreators.get("teacher-1")?.full_name, "Teacher One");
 });
+
+test("parent portal logout paths disable push notifications before signing out and recommend disabling on shared devices", async () => {
+  const [settingsHtml, pushJs, utilsJs, loginJs, portalJs, dashboardJs] = await Promise.all([
+    readFile(path.join(projectRoot, "html", "parent-settings.html"), "utf8"),
+    readFile(path.join(projectRoot, "js", "push-notifications.js"), "utf8"),
+    readFile(path.join(projectRoot, "js", "utils.js"), "utf8"),
+    readFile(path.join(projectRoot, "js", "login.js"), "utf8"),
+    readFile(path.join(projectRoot, "js", "parent-portal.js"), "utf8"),
+    readFile(path.join(projectRoot, "js", "parent-dashboard.js"), "utf8"),
+  ]);
+
+  assert.match(settingsHtml, /Push notifications on this device will be turned off/i);
+  assert.match(settingsHtml, /before logging out on a shared/i);
+  assert.match(pushJs, /before logging out on a shared device/i);
+
+  assert.match(portalJs, /disablePushNotificationsForCurrentUser[\s\S]{0,120}auth\.signOut/);
+  assert.match(dashboardJs, /disablePushNotificationsForCurrentUser[\s\S]{0,120}auth\.signOut/);
+
+  const loginSignOutContexts = [...loginJs.matchAll(/[\s\S]{0,160}auth\.signOut\(\)/g)];
+  assert.equal(loginSignOutContexts.length, 6);
+  for (const match of loginSignOutContexts) {
+    assert.match(match[0], /disablePushNotificationsForCurrentUser/);
+  }
+
+  const raceFnMatch = utilsJs.match(/function racePushCleanupTimeout\(task, ms = 3500\) \{[\s\S]*?\r?\n\}/);
+  const disableFnMatch = utilsJs.match(
+    /window\.disablePushNotificationsForCurrentUser = async function \([\s\S]*?\r?\n\};/,
+  );
+  const forceLogoutMatch = utilsJs.match(/window\.forceLogout = async function \(\) \{[\s\S]*?\r?\n\};/);
+  assert.ok(raceFnMatch && disableFnMatch && forceLogoutMatch, "Push cleanup helpers exist in parent js/utils.js");
+
+  const callOrder = [];
+  let deleteArgs = null;
+  let unsubscribeCount = 0;
+
+  const mockClient = {
+    auth: {
+      async getSession() {
+        return { data: { session: { user: { id: "parent-1" } } } };
+      },
+      async signOut() {
+        callOrder.push("signOut");
+        return { error: null };
+      },
+    },
+    from(table) {
+      assert.equal(table, "push_subscriptions");
+      return {
+        delete() {
+          return {
+            eq(col, val) {
+              assert.equal(col, "user_id");
+              assert.equal(val, "parent-1");
+              return {
+                async in(inCol, vals) {
+                  callOrder.push("deletePushRows");
+                  deleteArgs = { inCol, vals };
+                  return { error: null };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const sandbox = {
+    window: {
+      PushManager: function PushManager() {},
+      supabaseClient: mockClient,
+      clearAuthContext() {
+        callOrder.push("clearAuthContext");
+      },
+      location: {
+        pathname: "/html/parent-settings.html",
+        replace(url) {
+          callOrder.push(`replace:${url}`);
+        },
+      },
+    },
+    localStorage: { clear() {} },
+    sessionStorage: { clear() {} },
+    navigator: {
+      serviceWorker: {
+        async getRegistrations() {
+          return [
+            {
+              pushManager: {
+                async getSubscription() {
+                  return {
+                    endpoint: "https://push.example.test/parent-sub-1",
+                    async unsubscribe() {
+                      callOrder.push("unsubscribe");
+                      unsubscribeCount += 1;
+                      return true;
+                    },
+                  };
+                },
+              },
+            },
+          ];
+        },
+      },
+    },
+    isLoginPage: () => false,
+    console: { warn() {} },
+    setTimeout,
+    clearTimeout,
+    Promise,
+    Set,
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(
+    `${raceFnMatch[0]}\n${disableFnMatch[0]}\n${forceLogoutMatch[0]}`,
+    sandbox,
+  );
+
+  await sandbox.window.forceLogout();
+
+  assert.equal(deleteArgs?.inCol, "endpoint");
+  assert.deepEqual(Array.from(deleteArgs?.vals || []), ["https://push.example.test/parent-sub-1"]);
+  assert.equal(unsubscribeCount, 1);
+  assert.deepEqual(callOrder, [
+    "deletePushRows",
+    "unsubscribe",
+    "clearAuthContext",
+    "signOut",
+    "replace:/index.html",
+  ]);
+});

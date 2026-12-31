@@ -443,61 +443,136 @@ window.loadTransferredStudentIdentitySnapshots = async function (studentIds) {
   return snapshots;
 };
 
-window.disablePushNotificationsForCurrentUser = async function () {
+function racePushCleanupTimeout(task, ms = 3500) {
+  let timerId = null;
+  return Promise.race([
+    Promise.resolve(task),
+    new Promise((resolve) => {
+      timerId = setTimeout(() => resolve(null), ms);
+    }),
+  ]).finally(() => {
+    if (timerId !== null) clearTimeout(timerId);
+  });
+}
+
+window.disablePushNotificationsForCurrentUser = async function (
+  client = window.supabaseClient,
+) {
+  const summary = { removedCount: 0, unsubscribedCount: 0 };
   if (
     typeof navigator === "undefined" ||
-    !("serviceWorker" in navigator) ||
+    !navigator.serviceWorker ||
     typeof window === "undefined" ||
-    !("PushManager" in window)
+    !("PushManager" in window) ||
+    !client
   ) {
-    return;
+    return summary;
   }
 
-  try {
-    const registration = await navigator.serviceWorker.getRegistration();
-    const subscription = await registration?.pushManager?.getSubscription();
-    if (!subscription) return;
-
-    if (window.supabaseClient) {
-      try {
-        const authCtx =
-          typeof window.getAuthContext === "function"
-            ? await window.getAuthContext()
-            : null;
-        let user = authCtx?.user || null;
-        if (!user) {
-          const {
-            data: { session },
-          } = await window.supabaseClient.auth.getSession();
-          user = session?.user || null;
-        }
-        if (user?.id) {
-          const { error } = await window.supabaseClient
-            .from("push_subscriptions")
-            .delete()
-            .eq("user_id", user.id)
-            .eq("endpoint", subscription.endpoint);
-          if (error) {
-            console.warn("Could not remove push subscription on logout:", error);
-          }
-        }
-      } catch (dbErr) {
-        console.warn("Could not clean up push subscription on logout:", dbErr);
-      }
-    }
-
+  let userId = null;
+  if (typeof client.auth?.getSession === "function") {
     try {
-      await subscription.unsubscribe();
-    } catch (unsubErr) {
-      console.warn("Could not unsubscribe push manager on logout:", unsubErr);
+      const sessionRes = await racePushCleanupTimeout(client.auth.getSession());
+      userId = sessionRes?.data?.session?.user?.id || null;
+    } catch {
+      userId = null;
+    }
+  }
+  if (!userId && typeof client.auth?.getUser === "function") {
+    try {
+      const userRes = await racePushCleanupTimeout(client.auth.getUser());
+      userId = userRes?.data?.user?.id || null;
+    } catch {
+      userId = null;
+    }
+  }
+  if (!userId) {
+    try {
+      userId = (await racePushCleanupTimeout(window.getAuthContext?.()))?.user?.id || null;
+    } catch {
+      userId = null;
+    }
+  }
+
+  let registrations = [];
+  try {
+    if (typeof navigator.serviceWorker.getRegistrations === "function") {
+      registrations =
+        (await racePushCleanupTimeout(navigator.serviceWorker.getRegistrations())) || [];
+    }
+    if (
+      !registrations.length &&
+      typeof navigator.serviceWorker.getRegistration === "function"
+    ) {
+      const single =
+        (await racePushCleanupTimeout(
+          navigator.serviceWorker.getRegistration("/service-worker.js"),
+        )) ||
+        (await racePushCleanupTimeout(navigator.serviceWorker.getRegistration()));
+      if (single) registrations = [single];
     }
   } catch (err) {
     console.warn("Push notification cleanup skipped on logout:", err);
+    return summary;
   }
+
+  const subscriptions = [];
+  for (const registration of registrations) {
+    if (!registration?.pushManager?.getSubscription) continue;
+    try {
+      const subscription = await racePushCleanupTimeout(
+        registration.pushManager.getSubscription(),
+      );
+      if (subscription?.endpoint) {
+        subscriptions.push(subscription);
+      }
+    } catch (subErr) {
+      console.warn("Could not read push subscription on logout:", subErr);
+    }
+  }
+
+  if (!subscriptions.length) return summary;
+
+  const endpoints = [
+    ...new Set(subscriptions.map((item) => item.endpoint).filter(Boolean)),
+  ];
+  if (userId && endpoints.length && typeof client.from === "function") {
+    try {
+      const deleteResult = await racePushCleanupTimeout(
+        client
+          .from("push_subscriptions")
+          .delete()
+          .eq("user_id", userId)
+          .in("endpoint", endpoints),
+      );
+      if (deleteResult?.error) {
+        console.warn("Could not remove push subscription on logout:", deleteResult.error);
+      } else if (deleteResult) {
+        summary.removedCount = endpoints.length;
+      }
+    } catch (dbErr) {
+      console.warn("Could not clean up push subscription on logout:", dbErr);
+    }
+  }
+
+  for (const subscription of subscriptions) {
+    try {
+      if (typeof subscription.unsubscribe === "function") {
+        const unsubscribed = await racePushCleanupTimeout(subscription.unsubscribe());
+        if (unsubscribed) summary.unsubscribedCount += 1;
+      }
+    } catch (unsubErr) {
+      console.warn("Could not unsubscribe push manager on logout:", unsubErr);
+    }
+  }
+
+  return summary;
 };
 
+window.clearDevicePushSubscription = window.disablePushNotificationsForCurrentUser;
+
 window.forceLogout = async function () {
-  await window.disablePushNotificationsForCurrentUser?.();
+  await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
   window.clearAuthContext?.();
   if (window.supabaseClient) {
     try {
@@ -853,6 +928,7 @@ window.addEventListener("pageshow", async (event) => {
 
     if (!isLogin && !user) {
       console.warn("Session expired or invalid user. Redirecting to login...");
+      await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
       await window.supabaseClient.auth.signOut();
       window.clearAuthContext?.();
       localStorage.clear();
@@ -883,6 +959,7 @@ window.initAuthListener = async function (supabase) {
   const user = authCtx?.user;
 
   if (!isLogin && !user) {
+    await window.disablePushNotificationsForCurrentUser?.(supabase);
     await supabase.auth.signOut();
     window.clearAuthContext?.();
     localStorage.clear();
@@ -936,6 +1013,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .maybeSingle();
 
         if (error || !profile || profile.status !== "active") {
+          await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
           await window.supabaseClient.auth.signOut();
           localStorage.clear();
           sessionStorage.clear();
@@ -1142,10 +1220,10 @@ const AUTH_WELCOME_STARTED_AT_KEY = "tHubAuthWelcomeStartedAt";
 let authWelcomeCompletionPromise = null;
 
 window.beginAuthWelcome = function () {
-  document.documentElement.classList.add("auth-welcome-open");
+  window.clearAuthWelcome();
   try {
     if (!sessionStorage.getItem(AUTH_WELCOME_STARTED_AT_KEY)) {
-      sessionStorage.setItem(AUTH_WELCOME_STARTED_AT_KEY, String(Date.now()));
+      sessionStorage.removeItem(AUTH_WELCOME_STARTED_AT_KEY);
     }
   } catch (error) {
     console.warn("Could not record the welcome screen start time:", error);
@@ -1172,7 +1250,7 @@ window.completeAuthWelcome = function () {
   }
   if (!startedAt) return Promise.resolve();
 
-  const remainingMs = Math.max(0, 5000 - (Date.now() - startedAt));
+  const remainingMs = 0;
   authWelcomeCompletionPromise = new Promise((resolve) => {
     window.setTimeout(resolve, remainingMs);
   }).finally(() => {

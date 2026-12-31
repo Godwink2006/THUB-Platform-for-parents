@@ -4,7 +4,7 @@ function togglePassword(id) {
 }
 
 const form = document.getElementById("loginForm");
-window.beginAuthWelcome?.();
+window.clearAuthWelcome?.();
 
 function isActiveParentProfile(profile) {
   return (
@@ -40,6 +40,7 @@ async function redirectIfAlreadySignedIn() {
     if (profileError) throw profileError;
 
     if (!isActiveParentProfile(profile)) {
+      await window.disablePushNotificationsForCurrentUser?.(client);
       await client.auth.signOut();
       window.clearAuthWelcome?.();
       document.body.classList.remove("login-auth-checking");
@@ -50,6 +51,7 @@ async function redirectIfAlreadySignedIn() {
     return;
   } catch (error) {
     console.warn("Could not restore the signed-in user's role:", error);
+    await window.disablePushNotificationsForCurrentUser?.(client);
     await client.auth.signOut();
   }
 
@@ -88,6 +90,7 @@ form.addEventListener("submit", async (e) => {
     } = await window.supabaseClient.auth.getSession();
 
     if (sessionError || !session) {
+      await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
       await window.supabaseClient.auth.signOut();
       throw sessionError || new Error("No session found.");
     }
@@ -100,11 +103,13 @@ form.addEventListener("submit", async (e) => {
 
     if (profileError) {
       console.error(profileError);
+      await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
       await window.supabaseClient.auth.signOut();
       throw new Error(profileError.message || "Failed to fetch user profile.");
     }
 
     if (!profile || String(profile.role || "").toLowerCase() !== "parent") {
+      await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
       await window.supabaseClient.auth.signOut();
       throw new Error(
         "This sign-in is for parent accounts. Contact your school for help.",
@@ -112,19 +117,18 @@ form.addEventListener("submit", async (e) => {
     }
 
     if (String(profile.status || "").trim().toLowerCase() !== "active") {
+      await window.disablePushNotificationsForCurrentUser?.(window.supabaseClient);
       await window.supabaseClient.auth.signOut();
       throw new Error(
         "Your account has been deactivated. Contact the system administrator.",
       );
     }
 
-    window.beginAuthWelcome?.();
+    window.clearAuthWelcome?.();
     document.body.classList.add("login-auth-checking");
     showToast("Login successful!", "success");
 
-    setTimeout(() => {
-      window.location.replace("/html/parent-dashboard.html");
-    }, 800);
+    window.location.replace("/html/parent-dashboard.html");
   } catch (err) {
     showToast(err.message, "error");
     console.error(err);

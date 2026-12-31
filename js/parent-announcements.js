@@ -39,6 +39,7 @@ async function loadParentAnnouncementsPage() {
       String(profile?.role || "").toLowerCase() !== "parent" ||
       String(profile?.status || "").toLowerCase() !== "active"
     ) {
+      await window.disablePushNotificationsForCurrentUser?.(client);
       await client.auth.signOut();
       window.location.replace("/index.html");
       return;

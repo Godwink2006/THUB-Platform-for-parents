@@ -111,6 +111,7 @@ async function refreshParentDashboard(user, container, cacheKey, cachedDashboard
       String(profile.status).toLowerCase() !== "active"
     ) {
       localStorage.removeItem(cacheKey);
+      await window.disablePushNotificationsForCurrentUser?.(client);
       await client.auth.signOut();
       window.location.replace("/index.html");
       return;
