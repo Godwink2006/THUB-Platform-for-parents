@@ -1126,3 +1126,70 @@ test("parent portal logout paths disable push notifications before signing out a
     "replace:/index.html",
   ]);
 });
+
+test("parent alerts center categorizes urgency notifications, highlights urgent cards, and provides deep links", async () => {
+  const [notifJs, portalCss] = await Promise.all([
+    readFile(path.join(projectRoot, "js", "parent-notifications.js"), "utf8"),
+    readFile(path.join(projectRoot, "css", "parent-portal.css"), "utf8"),
+  ]);
+
+  const sandbox = {
+    document: { addEventListener() {} },
+    window: {},
+    Date,
+    Intl,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    `${notifJs}
+    globalThis.__parentAlertsHelpers = { getNotificationMeta };`,
+    sandbox,
+  );
+  const { getNotificationMeta } = sandbox.__parentAlertsHelpers;
+
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("attendance_absence_streak"))), {
+    label: "Urgent absence",
+    icon: "fa-triangle-exclamation",
+    urgent: true,
+    href: "parent-message-attendance.html",
+    actionLabel: "Send excuse",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("attendance_absent"))), {
+    label: "Absence",
+    icon: "fa-triangle-exclamation",
+    urgent: true,
+    href: "parent-records.html",
+    actionLabel: "View attendance",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("attendance_present"))), {
+    label: "Present",
+    icon: "fa-calendar-check",
+    href: "parent-records.html",
+    actionLabel: "View attendance",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("library_due_alert"))), {
+    label: "Library alert",
+    icon: "fa-book-open",
+    urgent: true,
+    href: "parent-records.html",
+    actionLabel: "View records",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("parent_fee_due_reminder"))), {
+    label: "Fee due reminder",
+    icon: "fa-file-invoice-dollar",
+    urgent: true,
+    href: "parent-records.html",
+    actionLabel: "View fees",
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(getNotificationMeta("parent_front_desk_pickup"))), {
+    label: "Front desk alert",
+    icon: "fa-shield-halved",
+    urgent: true,
+    href: "parent-dashboard.html",
+    actionLabel: "Open dashboard",
+  });
+
+  assert.match(notifJs, /subscribeToParentNotifications/);
+  assert.match(portalCss, /\.parent-notification-card\.is-urgent/);
+  assert.match(portalCss, /\.parent-notif-action-btn\.is-primary/);
+});

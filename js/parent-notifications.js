@@ -3,6 +3,8 @@ let parentNotificationsState = {
   filter: "all",
   items: [],
 };
+let parentNotificationsChannel = null;
+let parentNotificationsReloadTimer = null;
 
 document.addEventListener("DOMContentLoaded", initializeParentNotifications);
 
@@ -52,6 +54,7 @@ async function initializeParentNotifications() {
 
     parentNotificationsState.userId = user.id;
     await loadParentNotifications(client, user.id);
+    subscribeToParentNotifications(client, user.id);
   } catch (error) {
     console.error("Could not load parent notifications:", error);
     list.setAttribute("aria-busy", "false");
@@ -204,30 +207,162 @@ function renderParentNotifications(client) {
   );
 }
 
+function subscribeToParentNotifications(client, userId) {
+  if (!client || !userId || typeof client.channel !== "function") return;
+  if (parentNotificationsChannel) {
+    void client.removeChannel(parentNotificationsChannel);
+    parentNotificationsChannel = null;
+  }
+
+  parentNotificationsChannel = client
+    .channel(`parent-notifications-list:${userId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${userId}`,
+      },
+      () => {
+        clearTimeout(parentNotificationsReloadTimer);
+        parentNotificationsReloadTimer = setTimeout(() => {
+          void loadParentNotifications(client, userId).catch((err) => {
+            console.warn("Could not live-refresh parent notifications:", err);
+          });
+        }, 150);
+      },
+    )
+    .subscribe();
+
+  window.addEventListener(
+    "pagehide",
+    () => {
+      clearTimeout(parentNotificationsReloadTimer);
+      if (parentNotificationsChannel) {
+        void client.removeChannel(parentNotificationsChannel);
+        parentNotificationsChannel = null;
+      }
+    },
+    { once: true },
+  );
+}
+
 function getNotificationMeta(type) {
   const normalized = String(type || "general")
     .trim()
     .toLowerCase();
+  if (normalized === "attendance_absence_streak") {
+    return {
+      label: "Urgent absence",
+      icon: "fa-triangle-exclamation",
+      urgent: true,
+      href: "parent-message-attendance.html",
+      actionLabel: "Send excuse",
+    };
+  }
+  if (normalized === "attendance_absent") {
+    return {
+      label: "Absence",
+      icon: "fa-triangle-exclamation",
+      urgent: true,
+      href: "parent-records.html",
+      actionLabel: "View attendance",
+    };
+  }
+  if (normalized === "attendance_present") {
+    return {
+      label: "Present",
+      icon: "fa-calendar-check",
+      href: "parent-records.html",
+      actionLabel: "View attendance",
+    };
+  }
+  if (normalized === "library_due_alert") {
+    return {
+      label: "Library alert",
+      icon: "fa-book-open",
+      urgent: true,
+      href: "parent-records.html",
+      actionLabel: "View records",
+    };
+  }
+  if (normalized === "parent_fee_due_reminder") {
+    return {
+      label: "Fee due reminder",
+      icon: "fa-file-invoice-dollar",
+      urgent: true,
+      href: "parent-records.html",
+      actionLabel: "View fees",
+    };
+  }
+  if (normalized === "parent_front_desk_pickup") {
+    return {
+      label: "Front desk alert",
+      icon: "fa-shield-halved",
+      urgent: true,
+      href: "parent-dashboard.html",
+      actionLabel: "Open dashboard",
+    };
+  }
   if (normalized.includes("report")) {
-    return { label: "Report card", icon: "fa-file-lines" };
+    return {
+      label: "Report card",
+      icon: "fa-file-lines",
+      href: "parent-report-cards.html",
+      actionLabel: "View report cards",
+    };
   }
   if (normalized.includes("grade")) {
-    return { label: "Grades", icon: "fa-chart-column" };
+    return {
+      label: "Grades",
+      icon: "fa-chart-column",
+      href: "parent-records.html",
+      actionLabel: "View grades",
+    };
   }
   if (normalized.includes("attendance")) {
-    return { label: "Attendance", icon: "fa-calendar-check" };
+    return {
+      label: "Attendance",
+      icon: "fa-calendar-check",
+      href: "parent-records.html",
+      actionLabel: "View attendance",
+    };
   }
   if (normalized.includes("fee") || normalized.includes("payment")) {
-    return { label: "Fees", icon: "fa-wallet" };
+    return {
+      label: "Fees",
+      icon: "fa-wallet",
+      href: "parent-records.html",
+      actionLabel: "View fees",
+    };
+  }
+  if (normalized.includes("library") || normalized.includes("book")) {
+    return {
+      label: "Library",
+      icon: "fa-book-open",
+      href: "parent-records.html",
+      actionLabel: "View records",
+    };
   }
   if (normalized.includes("link")) {
     return { label: "Student link", icon: "fa-user-check" };
   }
   if (normalized.includes("message")) {
-    return { label: "Message", icon: "fa-message" };
+    return {
+      label: "Message",
+      icon: "fa-message",
+      href: "parent-messages.html",
+      actionLabel: "Open messages",
+    };
   }
   if (normalized.includes("announcement")) {
-    return { label: "Announcement", icon: "fa-bullhorn" };
+    return {
+      label: "Announcement",
+      icon: "fa-bullhorn",
+      href: "parent-announcements.html",
+      actionLabel: "View announcements",
+    };
   }
   return { label: "Update", icon: "fa-bell" };
 }
@@ -248,10 +383,10 @@ function formatNotificationDate(value) {
 function buildNotificationCard(client, item) {
   const meta = getNotificationMeta(item.type);
   const article = document.createElement("article");
-  article.className = `parent-notification-card${item.is_read ? "" : " is-unread"}`;
+  article.className = `parent-notification-card${item.is_read ? "" : " is-unread"}${meta.urgent ? " is-urgent" : ""}`;
 
   const iconWrap = document.createElement("span");
-  iconWrap.className = "parent-notification-icon";
+  iconWrap.className = `parent-notification-icon${meta.urgent ? " is-urgent" : ""}`;
   iconWrap.setAttribute("aria-hidden", "true");
   const icon = document.createElement("i");
   icon.className = `fa-solid ${meta.icon}`;
@@ -264,7 +399,7 @@ function buildNotificationCard(client, item) {
   top.className = "parent-notification-top";
 
   const badge = document.createElement("span");
-  badge.className = "parent-notification-type";
+  badge.className = `parent-notification-type${meta.urgent ? " is-urgent" : ""}`;
   badge.textContent = meta.label;
   top.append(badge);
 
@@ -285,6 +420,22 @@ function buildNotificationCard(client, item) {
 
   const actions = document.createElement("div");
   actions.className = "parent-notification-actions";
+
+  if (meta.href && meta.actionLabel) {
+    const targetLink = document.createElement("a");
+    targetLink.href = meta.href;
+    targetLink.className = "parent-notif-action-btn is-primary";
+    targetLink.textContent = meta.actionLabel;
+    targetLink.addEventListener("click", async (event) => {
+      if (item.is_read || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      event.preventDefault();
+      await markNotificationRead(client, item.id);
+      window.location.assign(meta.href);
+    });
+    actions.append(targetLink);
+  }
 
   if (!item.is_read) {
     const markReadBtn = document.createElement("button");

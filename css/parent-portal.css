@@ -3627,6 +3627,15 @@ body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-them
   box-shadow: inset 3px 0 #2563eb;
 }
 
+.parent-notification-card.is-urgent {
+  border-color: #fecaca;
+  box-shadow: inset 3px 0 #dc2626;
+}
+
+.parent-notification-card.is-unread.is-urgent {
+  background: #fff7f7;
+}
+
 .parent-notification-icon {
   align-items: center;
   background: #edf4ff;
@@ -3637,6 +3646,12 @@ body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-them
   height: 42px;
   justify-content: center;
   width: 42px;
+}
+
+.parent-notification-icon.is-urgent,
+.parent-notification-type.is-urgent {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .parent-notification-body {
@@ -3692,6 +3707,13 @@ body.app-dark.parent-portal .parent-setting-theme #dashboardThemeToggle.app-them
 .parent-notif-action-btn {
   font-size: 0.76rem;
   padding: 5px 11px;
+  text-decoration: none;
+}
+
+.parent-notif-action-btn.is-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
 
 .parent-notif-action-btn.is-danger {
@@ -3717,10 +3739,31 @@ body.app-dark.parent-portal .parent-notification-card.is-unread {
   box-shadow: inset 3px 0 #60a5fa;
 }
 
+body.app-dark.parent-portal .parent-notification-card.is-urgent {
+  border-color: #7f1d1d;
+  box-shadow: inset 3px 0 #f87171;
+}
+
+body.app-dark.parent-portal .parent-notification-card.is-unread.is-urgent {
+  background: #2d1b1e;
+}
+
 body.app-dark.parent-portal .parent-notification-icon,
 body.app-dark.parent-portal .parent-notification-type {
   background: #333;
   color: #93c5fd;
+}
+
+body.app-dark.parent-portal .parent-notification-icon.is-urgent,
+body.app-dark.parent-portal .parent-notification-type.is-urgent {
+  background: #451a1e;
+  color: #fca5a5;
+}
+
+body.app-dark.parent-portal .parent-notif-action-btn.is-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
 }
 
 body.app-dark.parent-portal .parent-notification-time,
