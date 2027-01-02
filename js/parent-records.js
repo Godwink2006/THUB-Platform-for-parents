@@ -242,7 +242,7 @@ async function loadParentRecordData(
         .eq("school_id", student.school_id)
         .eq("status", "active")
         .order("created_at", { ascending: false })
-        .limit(1),
+        .limit(10),
     ]);
     if (enrollmentError) throw enrollmentError;
 
@@ -257,9 +257,9 @@ async function loadParentRecordData(
     if (parentRecordState.timetableBlockedForEnrollment) return;
 
     if (timetableError) throw timetableError;
-    let timetable = timetables?.[0] || null;
+    let timetable = pickNewestParentTimetable(timetables);
     if (!timetable) {
-      const { data: latestTimetable, error: latestTimetableError } =
+      const { data: fallbackTimetables, error: latestTimetableError } =
         await client
           .from("timetables")
           .select(
@@ -268,10 +268,9 @@ async function loadParentRecordData(
           .eq("class_id", student.class_id)
           .eq("school_id", student.school_id)
           .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
+          .limit(10);
       if (latestTimetableError) throw latestTimetableError;
-      timetable = latestTimetable;
+      timetable = pickNewestParentTimetable(fallbackTimetables);
     }
     if (!timetable) return;
 
@@ -329,7 +328,8 @@ async function loadParentRecordData(
         .select(
           "id,status,created_at,student_id,attendance_id,attendance!inner(id,date,school_id,academic_year_id,term_id,class_id,subject_id,period_id,teacher_id,assessment_id,classes(name,status),assessments(id,name),academic_years(id,year_label,status),terms(id,name,status),subjects(name),periods(name,start_time,end_time),schools:school_id(id,school_name),profiles:teacher_id(full_name,role,teachers(staff_id)))",
         )
-        .eq("student_id", studentId),
+        .eq("student_id", studentId)
+        .order("created_at", { ascending: false }),
       client
         .from("student_enrollments")
         .select(
@@ -1111,6 +1111,7 @@ function buildCascadingActiveFilters(type, changedSelectId = null) {
     labelKey: "className",
     activeKey: "classActive",
     emptyLabel: "No classes",
+    descending: true,
     preferredId: student?.class_id,
     preserveSelection:
       initialized &&
@@ -1133,6 +1134,7 @@ function buildCascadingActiveFilters(type, changedSelectId = null) {
     emptyLabel: "No semesters",
     includeAll: type === "attendance" || type === "grades",
     allLabel: "All semesters",
+    descending: true,
     preserveSelection:
       initialized &&
       !["recordSchoolFilter", "recordYearFilter", "recordClassFilter"].includes(
@@ -1911,14 +1913,15 @@ function renderFeesStats(fees) {
 }
 
 function renderFeesAndPayments(fees) {
-  const feeIds = new Set(fees.map((fee) => fee.id));
+  const sortedFees = [...(fees || [])].sort(compareParentFeeRecords);
+  const feeIds = new Set(sortedFees.map((fee) => fee.id));
   const feeCurrencyById = new Map(
-    fees.map((fee) => [String(fee.id), fee.currency_code]),
+    sortedFees.map((fee) => [String(fee.id), fee.currency_code]),
   );
-  const payments = parentRecordState.payments.filter((payment) =>
-    feeIds.has(payment.student_fee_id),
-  );
-  const feeRows = fees
+  const payments = (parentRecordState.payments || [])
+    .filter((payment) => feeIds.has(payment.student_fee_id))
+    .sort(compareParentPayments);
+  const feeRows = sortedFees
     .map((fee) => {
       const breakdown = parseBreakdown(fee.fee_breakdown);
       const status = fee.status || "Unpaid";
@@ -2161,9 +2164,12 @@ function printParentAttendanceRecords(records) {
 }
 
 function renderAttendance(records) {
-  parentRecordState.visibleAttendance = records;
-  const statsHtml = renderAttendanceStats(records);
-  const rows = records
+  const sortedRecords = [...(records || [])].sort(
+    compareParentAttendanceRecords,
+  );
+  parentRecordState.visibleAttendance = sortedRecords;
+  const statsHtml = renderAttendanceStats(sortedRecords);
+  const rows = sortedRecords
     .map((row) => {
       const session = row.attendance || {};
       const ctx = getParentRecordContext(row, "attendance");
@@ -2282,10 +2288,11 @@ function renderGradesStats(records) {
 }
 
 function renderGrades(records) {
-  parentRecordState.visibleGrades = records;
-  const statsHtml = renderGradesStats(records);
+  const sortedRecords = [...(records || [])].sort(compareParentGradeRecords);
+  parentRecordState.visibleGrades = sortedRecords;
+  const statsHtml = renderGradesStats(sortedRecords);
   const recordsBySubject = new Map();
-  records.forEach((row) => {
+  sortedRecords.forEach((row) => {
     const grade = row.grades || {};
     const subjectName = String(grade.subjects?.name || "Unassigned subject");
     if (!recordsBySubject.has(subjectName))
@@ -2294,7 +2301,14 @@ function renderGrades(records) {
   });
 
   const subjectSections = [...recordsBySubject.entries()]
-    .sort(([subjectA], [subjectB]) => subjectA.localeCompare(subjectB))
+    .map(([subjectName, subjectRecords]) => [
+      subjectName,
+      [...subjectRecords].sort(compareParentGradeRecords),
+    ])
+    .sort(([subjectA, rowsA], [subjectB, rowsB]) => {
+      const recencyDiff = compareParentGradeRecords(rowsA[0], rowsB[0]);
+      return recencyDiff !== 0 ? recencyDiff : subjectA.localeCompare(subjectB);
+    })
     .map(([subjectName, subjectRecords]) => {
       let subjScore = 0;
       let subjMax = 0;
@@ -2489,19 +2503,102 @@ function parseBreakdown(value) {
   }
 }
 
+function parseParentRecordDateMs(value) {
+  if (!value) return -Infinity;
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    const [year, month, day] = value.trim().split("-").map(Number);
+    return Date.UTC(year, month - 1, day);
+  }
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : -Infinity;
+}
+
+function compareParentDateDesc(valueA, valueB) {
+  const first = parseParentRecordDateMs(valueA);
+  const second = parseParentRecordDateMs(valueB);
+  if (first === second) return 0;
+  return second > first ? 1 : -1;
+}
+
+function compareParentAttendanceRecords(a, b) {
+  const sessionA = a?.attendance || {};
+  const sessionB = b?.attendance || {};
+  const dateDiff = compareParentDateDesc(
+    sessionA.date || a?.created_at,
+    sessionB.date || b?.created_at,
+  );
+  if (dateDiff !== 0) return dateDiff;
+
+  const createdDiff = compareParentDateDesc(a?.created_at, b?.created_at);
+  if (createdDiff !== 0) return createdDiff;
+
+  return String(sessionB.periods?.start_time || "").localeCompare(
+    String(sessionA.periods?.start_time || ""),
+  );
+}
+
+function compareParentGradeRecords(a, b) {
+  const gradeA = a?.grades || {};
+  const gradeB = b?.grades || {};
+  const dateDiff = compareParentDateDesc(
+    gradeA.date_recorded || a?.created_at,
+    gradeB.date_recorded || b?.created_at,
+  );
+  if (dateDiff !== 0) return dateDiff;
+  return compareParentDateDesc(a?.created_at, b?.created_at);
+}
+
+function compareParentFeeRecords(a, b) {
+  const yearDiff = String(b?.academic_years?.year_label || "").localeCompare(
+    String(a?.academic_years?.year_label || ""),
+    undefined,
+    { numeric: true, sensitivity: "base" },
+  );
+  if (yearDiff !== 0) return yearDiff;
+
+  const termA = getParentSemesterNumber(a?.terms?.name) || 0;
+  const termB = getParentSemesterNumber(b?.terms?.name) || 0;
+  if (termA !== termB) return termB - termA;
+
+  return compareParentDateDesc(a?.created_at, b?.created_at);
+}
+
+function pickNewestParentTimetable(timetables) {
+  const rows = Array.isArray(timetables) ? timetables.filter(Boolean) : [];
+  if (!rows.length) return null;
+  return [...rows].sort((a, b) => {
+    const activeA =
+      String(a.academic_years?.status || "")
+        .trim()
+        .toLowerCase() === "active";
+    const activeB =
+      String(b.academic_years?.status || "")
+        .trim()
+        .toLowerCase() === "active";
+    if (activeA !== activeB) return activeB ? 1 : -1;
+
+    const yearDiff = String(b.academic_years?.year_label || "").localeCompare(
+      String(a.academic_years?.year_label || ""),
+      undefined,
+      { numeric: true, sensitivity: "base" },
+    );
+    if (yearDiff !== 0) return yearDiff;
+
+    return compareParentDateDesc(a.created_at, b.created_at);
+  })[0];
+}
+
 function getParentPaymentDateValue(payment) {
   return payment?.payment_date || payment?.created_at || null;
 }
 
 function compareParentPayments(a, b) {
-  const timestamp = (payment) => {
-    const value = getParentPaymentDateValue(payment);
-    const parsed = value ? Date.parse(value) : NaN;
-    return Number.isFinite(parsed) ? parsed : -Infinity;
-  };
-  const first = timestamp(a);
-  const second = timestamp(b);
-  return first === second ? 0 : second > first ? 1 : -1;
+  const dateDiff = compareParentDateDesc(
+    getParentPaymentDateValue(a),
+    getParentPaymentDateValue(b),
+  );
+  if (dateDiff !== 0) return dateDiff;
+  return compareParentDateDesc(a?.created_at, b?.created_at);
 }
 
 function parentPaymentDate(payment) {

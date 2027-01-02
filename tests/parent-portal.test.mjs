@@ -46,7 +46,7 @@ async function loadParentRecordHelpers() {
     },
   });
   vm.runInContext(
-    `${source}\nglobalThis.helpers = { parentEscape, parseBreakdown, renderFeesAndPayments, buildParentSchoolMap, getParentRecordContext, matchesParentRecordFilters, parentStatusClass, parentRecordState };`,
+    `${source}\nglobalThis.helpers = { parentEscape, parseBreakdown, renderFeesAndPayments, renderAttendance, renderGrades, pickNewestParentTimetable, compareParentPayments, buildParentSchoolMap, getParentRecordContext, matchesParentRecordFilters, parentStatusClass, parentRecordState };`,
     context,
   );
   return context.helpers;
@@ -1388,4 +1388,327 @@ test("parent notification read and delete handlers check affected rows and surfa
   assert.equal(rows.length, 1);
   await clearReadBtn.dispatchEvent({ type: "click" });
   assert.equal(rows.length, 0);
+});
+
+test("attendance, fees, grades, and timetable order newer records and active academic years first", async () => {
+  const helpers = await loadParentRecordHelpers();
+  helpers.parentRecordState.schools = new Map([["school-1", "Test School"]]);
+  helpers.parentRecordState.gradeCreators = new Map();
+  helpers.parentRecordState.attendanceAuthors = new Map();
+
+  // 1. Attendance: newer session date comes first, then newer created_at / later period
+  const attendanceHtml = helpers.renderAttendance([
+    {
+      id: "att-old",
+      status: "Present",
+      created_at: "2026-12-01T10:00:00Z",
+      attendance: {
+        date: "2026-12-01",
+        school_id: "school-1",
+        subjects: { name: "History" },
+        periods: { start_time: "08:00", end_time: "08:45" },
+      },
+    },
+    {
+      id: "att-same-day-earlier",
+      status: "Present",
+      created_at: "2027-01-02T08:00:00Z",
+      attendance: {
+        date: "2027-01-02",
+        school_id: "school-1",
+        subjects: { name: "Biology" },
+        periods: { start_time: "08:00", end_time: "08:45" },
+      },
+    },
+    {
+      id: "att-newest",
+      status: "Late",
+      created_at: "2027-01-02T10:00:00Z",
+      attendance: {
+        date: "2027-01-02",
+        school_id: "school-1",
+        subjects: { name: "Chemistry" },
+        periods: { start_time: "09:30", end_time: "10:15" },
+      },
+    },
+  ]);
+  const attChemIdx = attendanceHtml.indexOf("Chemistry");
+  const attBioIdx = attendanceHtml.indexOf("Biology");
+  const attHistIdx = attendanceHtml.indexOf("History");
+  assert.ok(attChemIdx !== -1 && attBioIdx !== -1 && attHistIdx !== -1);
+  assert.ok(attChemIdx < attBioIdx && attBioIdx < attHistIdx);
+
+  // 2. Fees & Payments: newer academic year/semester fee balance and latest payment first
+  helpers.parentRecordState.payments = [
+    {
+      id: "pay-old",
+      student_fee_id: "fee-new",
+      amount: 25,
+      payment_date: "2026-12-15",
+      created_at: "2026-12-15T09:00:00Z",
+      reference_number: "REF-OLD",
+    },
+    {
+      id: "pay-same-day-early",
+      student_fee_id: "fee-new",
+      amount: 40,
+      payment_date: "2027-01-02",
+      created_at: "2027-01-02T08:15:00Z",
+      reference_number: "REF-AM",
+    },
+    {
+      id: "pay-newest",
+      student_fee_id: "fee-new",
+      amount: 60,
+      payment_date: "2027-01-02",
+      created_at: "2027-01-02T14:30:00Z",
+      reference_number: "REF-PM",
+    },
+  ];
+  const feesHtml = helpers.renderFeesAndPayments([
+    {
+      id: "fee-old",
+      school_id: "school-1",
+      total_fees: 100,
+      total_paid: 100,
+      balance: 0,
+      status: "Paid",
+      created_at: "2025-09-01T08:00:00Z",
+      academic_years: { year_label: "2025/2026" },
+      classes: { name: "Grade 9" },
+      terms: { name: "1st Semester" },
+    },
+    {
+      id: "fee-new",
+      school_id: "school-1",
+      total_fees: 200,
+      total_paid: 125,
+      balance: 75,
+      status: "Partial",
+      created_at: "2026-09-01T08:00:00Z",
+      academic_years: { year_label: "2026/2027" },
+      classes: { name: "Grade 10" },
+      terms: { name: "2nd Semester" },
+    },
+  ]);
+  assert.ok(feesHtml.indexOf("2026/2027") < feesHtml.indexOf("2025/2026"));
+  const pmIdx = feesHtml.indexOf("REF-PM");
+  const amIdx = feesHtml.indexOf("REF-AM");
+  const oldPayIdx = feesHtml.indexOf("REF-OLD");
+  assert.ok(pmIdx !== -1 && amIdx !== -1 && oldPayIdx !== -1);
+  assert.ok(pmIdx < amIdx && amIdx < oldPayIdx);
+
+  // 3. Grades: subject with newest grade comes first, and newest row inside subject comes first
+  const gradesHtml = helpers.renderGrades([
+    {
+      id: "gr-art",
+      score: 88,
+      created_at: "2026-11-10T09:00:00Z",
+      grades: {
+        date_recorded: "2026-11-10",
+        subjects: { name: "Art" },
+        assessments: { name: "1st Period" },
+        assessment_categories: { name: "Project", marks: 100 },
+      },
+    },
+    {
+      id: "gr-math-old",
+      score: 79,
+      created_at: "2026-12-01T09:00:00Z",
+      grades: {
+        date_recorded: "2026-12-01",
+        subjects: { name: "Physics" },
+        assessments: { name: "1st Period" },
+        assessment_categories: { name: "Older Quiz", marks: 100 },
+      },
+    },
+    {
+      id: "gr-math-new",
+      score: 96,
+      created_at: "2027-01-02T11:00:00Z",
+      grades: {
+        date_recorded: "2027-01-02",
+        subjects: { name: "Physics" },
+        assessments: { name: "2nd Period" },
+        assessment_categories: { name: "Newest Exam", marks: 100 },
+      },
+    },
+  ]);
+  assert.ok(gradesHtml.indexOf("Physics") < gradesHtml.indexOf("Art"));
+  assert.ok(gradesHtml.indexOf("Newest Exam") < gradesHtml.indexOf("Older Quiz"));
+
+  // 4. Timetable: prefers active academic year and newest academic year/created_at
+  const picked = helpers.pickNewestParentTimetable([
+    {
+      id: "tt-old-year",
+      created_at: "2027-01-01T08:00:00Z",
+      academic_years: { year_label: "2025/2026", status: "inactive" },
+    },
+    {
+      id: "tt-active-older",
+      created_at: "2026-08-15T08:00:00Z",
+      academic_years: { year_label: "2026/2027", status: "active" },
+    },
+    {
+      id: "tt-active-newest",
+      created_at: "2027-01-02T09:00:00Z",
+      academic_years: { year_label: "2026/2027", status: "active" },
+    },
+  ]);
+  assert.equal(picked?.id, "tt-active-newest");
+});
+
+test("report cards and grade sheets order newest sent records and latest versions first", async () => {
+  const reportJs = await readFile(
+    path.join(projectRoot, "js", "parent-report-cards.js"),
+    "utf8",
+  );
+
+  const elements = new Map();
+  function makeEl(tag, id = "") {
+    const attrs = {};
+    const children = [];
+    const listeners = {};
+    const cls = new Set();
+    const el = {
+      tagName: String(tag).toUpperCase(),
+      id,
+      type: "",
+      dataset: {},
+      value: "",
+      disabled: false,
+      hidden: false,
+      textContent: "",
+      options: [],
+      children,
+      classList: {
+        toggle: (c, f) => (f ? cls.add(c) : cls.delete(c)),
+        contains: (c) => cls.has(c),
+      },
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      add(option) {
+        this.options.push(option);
+        if (this.options.length === 1) this.value = option.value;
+      },
+      append: (...nodes) => { children.push(...nodes); },
+      replaceChildren(...nodes) {
+        children.length = 0;
+        children.push(...nodes);
+        if (tag === "select") {
+          this.options = [...nodes];
+          this.value = nodes[0]?.value ?? "";
+        }
+      },
+      addEventListener(ev, fn) {
+        (listeners[ev] = listeners[ev] || []).push(fn);
+      },
+      querySelectorAll: () => [],
+      remove() {},
+    };
+    if (id) elements.set(id, el);
+    return el;
+  }
+
+  class MockOption {
+    constructor(text, value) {
+      this.text = text;
+      this.value = value;
+    }
+  }
+
+  const select = makeEl("select", "parentReportSelect");
+  const versionSelect = makeEl("select", "parentReportVersion");
+  const list = makeEl("div", "parentReportList");
+  makeEl("button", "parentReportPrint");
+  makeEl("p", "parentReportStatus");
+  makeEl("div", "parentReportContent");
+  makeEl("div", "parentReportPreviewHeading");
+  makeEl("label", "parentReportVersionPicker");
+
+  const reportRows = [
+    {
+      id: "gs-old",
+      report_type: "grade_sheet",
+      academic_year_id: "y-2026",
+      scope_key: "gs-p1",
+      version: 1,
+      sent_at: "2026-12-20T10:00:00Z",
+      report_data: { period: { year_label: "2026/2027", term_label: "1st Semester", assessment_label: "1st Period" } },
+    },
+    {
+      id: "rc-v1",
+      report_type: "report_card",
+      academic_year_id: "y-2026",
+      scope_key: "rc-s1",
+      version: 1,
+      sent_at: "2027-01-01T10:00:00Z",
+      report_data: { period: { year_label: "2026/2027", term_label: "1st Semester" } },
+    },
+    {
+      id: "rc-v2",
+      report_type: "report_card",
+      academic_year_id: "y-2026",
+      scope_key: "rc-s1",
+      version: 2,
+      sent_at: "2027-01-02T12:00:00Z",
+      report_data: { period: { year_label: "2026/2027", term_label: "1st Semester" } },
+    },
+  ];
+
+  const client = {
+    from(table) {
+      const builder = {
+        select() { return builder; },
+        eq() { return builder; },
+        order() { return builder; },
+        maybeSingle() {
+          return Promise.resolve({ data: { student_id: "stu-1", school_id: "school-1" }, error: null });
+        },
+        then(res) {
+          if (table === "student_report_cards") {
+            return Promise.resolve({ data: [...reportRows], error: null }).then(res);
+          }
+          return Promise.resolve({ data: [], error: null }).then(res);
+        },
+      };
+      return builder;
+    },
+  };
+
+  let domReady = null;
+  const sandbox = {
+    document: {
+      body: { classList: { remove() {} } },
+      documentElement: { style: {} },
+      addEventListener(ev, fn) { if (ev === "DOMContentLoaded") domReady = fn; },
+      getElementById: (id) => elements.get(id) || null,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      createElement: (tag) => makeEl(tag),
+    },
+    window: {
+      supabaseClient: client,
+      getAuthContext: async () => ({ user: { id: "parent-1" }, profile: { role: "parent", status: "active" } }),
+      ParentReportSnapshot: { render: () => makeEl("article") },
+      location: { replace() {} },
+    },
+    sessionStorage: { getItem: () => "stu-1" },
+    Option: MockOption,
+    console: { error() {}, warn() {} },
+    Date,
+    Intl,
+    Map,
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(reportJs, sandbox);
+  await domReady();
+
+  assert.equal(list.children[0].dataset.reportId, "rc-v2");
+  assert.equal(list.children[1].dataset.reportId, "gs-old");
+  assert.equal(select.value, "rc-v2");
+  assert.deepEqual(
+    versionSelect.options.map((opt) => opt.value),
+    ["rc-v2", "rc-v1"],
+  );
 });

@@ -45,7 +45,8 @@ async function loadParentReports() {
     const result = await client.from("student_report_cards")
       .select("id,report_type,report_data,scope_key,academic_year_id,version,sent_at")
       .eq("school_id", link.data.school_id).eq("student_id", studentId)
-      .order("sent_at", { ascending: false });
+      .order("sent_at", { ascending: false })
+      .order("version", { ascending: false });
     if (result.error) throw result.error;
     const reports = result.data || [];
     if (!reports.length) {
@@ -59,18 +60,45 @@ async function loadParentReports() {
     const versionSelect = document.getElementById("parentReportVersion");
     const filters = Array.from(document.querySelectorAll("[data-report-filter]"));
     let filter = "all";
-    const reportGroups = new Map();
+    const parseSentMs = (value) => {
+      const ms = value ? Date.parse(value) : NaN;
+      return Number.isFinite(ms) ? ms : -Infinity;
+    };
+    const compareReportRecency = (a, b) => {
+      const sentA = parseSentMs(a?.sent_at);
+      const sentB = parseSentMs(b?.sent_at);
+      if (sentA !== sentB) return sentB > sentA ? 1 : -1;
+      const versionDiff = (Number(b?.version) || 0) - (Number(a?.version) || 0);
+      if (versionDiff !== 0) return versionDiff;
+      return String(b?.report_data?.period?.year_label || "").localeCompare(
+        String(a?.report_data?.period?.year_label || ""),
+        undefined,
+        { numeric: true, sensitivity: "base" },
+      );
+    };
+    const rawReportGroups = new Map();
     for (const report of reports) {
       const period = report.report_data?.period || {};
       const scope = JSON.stringify([report.academic_year_id, report.scope_key || [
         report.report_type, period.year_label, period.term_label, period.assessment_label
       ]]);
-      if (!reportGroups.has(scope)) reportGroups.set(scope, []);
-      reportGroups.get(scope).push(report);
+      if (!rawReportGroups.has(scope)) rawReportGroups.set(scope, []);
+      rawReportGroups.get(scope).push(report);
     }
-    for (const group of reportGroups.values()) {
-      group.sort((a, b) => Number(b.version) - Number(a.version));
+    for (const group of rawReportGroups.values()) {
+      group.sort((a, b) => {
+        const versionDiff = (Number(b?.version) || 0) - (Number(a?.version) || 0);
+        if (versionDiff !== 0) return versionDiff;
+        const sentA = parseSentMs(a?.sent_at);
+        const sentB = parseSentMs(b?.sent_at);
+        return sentA === sentB ? 0 : sentB > sentA ? 1 : -1;
+      });
     }
+    const reportGroups = new Map(
+      [...rawReportGroups.entries()].sort(([, groupA], [, groupB]) =>
+        compareReportRecency(groupA[0], groupB[0]),
+      ),
+    );
     const reportLabel = (report) => {
       const period = report.report_data?.period || {};
       return [
