@@ -1193,3 +1193,199 @@ test("parent alerts center categorizes urgency notifications, highlights urgent 
   assert.match(portalCss, /\.parent-notification-card\.is-urgent/);
   assert.match(portalCss, /\.parent-notif-action-btn\.is-primary/);
 });
+
+test("parent notification read and delete handlers check affected rows and surface blocked mutations", async () => {
+  const notifJs = await readFile(
+    path.join(projectRoot, "js", "parent-notifications.js"),
+    "utf8",
+  );
+
+  const elements = new Map();
+  function makeEl(tag, id = "") {
+    const listeners = {};
+    const attrs = {};
+    const cls = new Set();
+    const children = [];
+    const el = {
+      tagName: String(tag).toUpperCase(),
+      id,
+      dataset: {},
+      style: {},
+      hidden: false,
+      disabled: false,
+      textContent: "",
+      href: "",
+      dateTime: "",
+      children,
+      classList: {
+        add: (c) => cls.add(c),
+        remove: (c) => cls.delete(c),
+        toggle: (c, f) => (f ? cls.add(c) : cls.delete(c)),
+        contains: (c) => cls.has(c),
+      },
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      getAttribute: (k) => attrs[k] ?? null,
+      removeAttribute: (k) => { delete attrs[k]; },
+      addEventListener: (ev, fn) => {
+        (listeners[ev] = listeners[ev] || []).push(fn);
+      },
+      dispatchEvent: async (ev) => {
+        for (const fn of listeners[ev.type] || []) {
+          await fn(ev);
+        }
+      },
+      append: (...nodes) => { children.push(...nodes); },
+      replaceChildren: (...nodes) => {
+        children.length = 0;
+        children.push(...nodes);
+      },
+      querySelector: () => null,
+      remove: () => {},
+    };
+    if (id) elements.set(id, el);
+    return el;
+  }
+
+  const list = makeEl("div", "parentNotificationsList");
+  makeEl("span", "parentNotifUnreadCount");
+  const markAllBtn = makeEl("button", "markAllNotificationsReadBtn");
+  const clearReadBtn = makeEl("button", "clearReadNotificationsBtn");
+
+  let rows = [
+    {
+      id: "n1",
+      title: "Absence",
+      message: "Absent today",
+      type: "attendance_absent",
+      is_read: false,
+      created_at: "2027-01-02T01:00:00Z",
+    },
+    {
+      id: "n2",
+      title: "Fee Notice",
+      message: "Fee due soon",
+      type: "parent_fee_due_reminder",
+      is_read: false,
+      created_at: "2027-01-02T02:00:00Z",
+    },
+  ];
+  let blockMutations = true;
+  const toasts = [];
+  const client = {
+    from() {
+      const ctx = { op: "select", eqs: [], selected: false, single: false };
+      const builder = {
+        select() {
+          ctx.selected = true;
+          return builder;
+        },
+        update() {
+          ctx.op = "update";
+          return builder;
+        },
+        delete() {
+          ctx.op = "delete";
+          return builder;
+        },
+        eq(k, v) {
+          ctx.eqs.push([k, v]);
+          return builder;
+        },
+        order() { return builder; },
+        limit() { return Promise.resolve({ data: [...rows], error: null }); },
+        maybeSingle() {
+          ctx.single = true;
+          return builder.then((v) => v);
+        },
+        then(res, rej) {
+          if (blockMutations && (ctx.op === "update" || ctx.op === "delete")) {
+            return Promise.resolve({ data: ctx.single ? null : [], error: null }).then(res, rej);
+          }
+          if (ctx.op === "update") {
+            const idEq = ctx.eqs.find(([k]) => k === "id")?.[1];
+            const affected = rows.filter((r) => !idEq || r.id === idEq);
+            rows = rows.map((r) => (idEq ? (r.id === idEq ? { ...r, is_read: true } : r) : { ...r, is_read: true }));
+            return Promise.resolve({
+              data: ctx.single ? (affected[0] ? { id: affected[0].id } : null) : affected.map((r) => ({ id: r.id })),
+              error: null,
+            }).then(res, rej);
+          }
+          if (ctx.op === "delete") {
+            const idEq = ctx.eqs.find(([k]) => k === "id")?.[1];
+            const readEq = ctx.eqs.find(([k]) => k === "is_read")?.[1];
+            const affected = rows.filter((r) => (idEq ? r.id === idEq : r.is_read === readEq));
+            rows = rows.filter((r) => (idEq ? r.id !== idEq : r.is_read !== readEq));
+            return Promise.resolve({
+              data: ctx.single ? (affected[0] ? { id: affected[0].id } : null) : affected.map((r) => ({ id: r.id })),
+              error: null,
+            }).then(res, rej);
+          }
+          return Promise.resolve({ data: rows, error: null }).then(res, rej);
+        },
+      };
+      return builder;
+    },
+    channel() {
+      return {
+        on() { return this; },
+        subscribe() { return this; },
+      };
+    },
+    removeChannel: async () => {},
+  };
+
+  let domReady = null;
+  const sandbox = {
+    document: {
+      body: { classList: { remove() {} } },
+      documentElement: { style: {} },
+      addEventListener(ev, fn) {
+        if (ev === "DOMContentLoaded") domReady = fn;
+      },
+      getElementById: (id) => elements.get(id) || null,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      createElement: (tag) => makeEl(tag),
+    },
+    window: {
+      supabaseClient: client,
+      getAuthContext: async () => ({ user: { id: "parent-1" }, profile: { role: "parent", status: "active" } }),
+      showToast: (message, type) => toasts.push({ message, type }),
+      updateParentAlertsNavBadge() {},
+      addEventListener() {},
+      location: { assign() {}, replace() {} },
+    },
+    console: { error() {}, warn() {} },
+    setTimeout,
+    clearTimeout,
+    Date,
+    Set,
+  };
+
+  vm.createContext(sandbox);
+  vm.runInContext(notifJs, sandbox);
+  await domReady();
+
+  // Blocked RLS (0 rows returned): must surface error and preserve state
+  const card1MarkRead = list.children[0].children[1].children[3].children.find((b) => b.textContent === "Mark read");
+  await card1MarkRead.dispatchEvent({ type: "click" });
+  const card1Delete = list.children[0].children[1].children[3].children.find((b) => b.textContent === "Delete");
+  await card1Delete.dispatchEvent({ type: "click" });
+  assert.equal(list.children.length, 2);
+  assert.equal(card1MarkRead.disabled, false);
+  assert.equal(card1Delete.disabled, false);
+  assert.equal(toasts[0]?.type, "error");
+  assert.equal(toasts[1]?.type, "error");
+
+  // Unblocked mutations: single mark-read, mark-all-read, delete, and clear-read succeed
+  blockMutations = false;
+  await card1MarkRead.dispatchEvent({ type: "click" });
+  assert.equal(rows[0].is_read, true);
+  await markAllBtn.dispatchEvent({ type: "click" });
+  assert.equal(rows.every((r) => r.is_read), true);
+  const firstDelete = list.children[0].children[1].children[3].children.find((b) => b.textContent === "Delete");
+  await firstDelete.dispatchEvent({ type: "click" });
+  assert.equal(rows.length, 1);
+  await clearReadBtn.dispatchEvent({ type: "click" });
+  assert.equal(rows.length, 0);
+});

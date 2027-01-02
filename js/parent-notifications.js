@@ -88,16 +88,22 @@ function bindNotificationToolbar(client) {
   markAllBtn?.addEventListener("click", async () => {
     const userId = parentNotificationsState.userId;
     if (!userId) return;
+    const hadUnread = parentNotificationsState.items.some((item) => !item.is_read);
     markAllBtn.disabled = true;
     try {
-      const { error } = await client
+      const { data, error } = await client
         .from("notifications")
         .update({ is_read: true })
         .eq("user_id", userId)
-        .eq("is_read", false);
+        .eq("is_read", false)
+        .select("id");
       if (error) throw error;
+      const updatedIds = new Set((data || []).map((row) => row.id));
+      if (hadUnread && updatedIds.size === 0) {
+        throw new Error("Unread notifications could not be marked as read.");
+      }
       parentNotificationsState.items = parentNotificationsState.items.map(
-        (item) => ({ ...item, is_read: true }),
+        (item) => (updatedIds.has(item.id) ? { ...item, is_read: true } : item),
       );
       renderParentNotifications(client);
       if (typeof window.showToast === "function") {
@@ -106,7 +112,10 @@ function bindNotificationToolbar(client) {
     } catch (error) {
       console.error("Could not mark all notifications read:", error);
       if (typeof window.showToast === "function") {
-        window.showToast("Could not update notifications. Try again.", "error");
+        window.showToast(
+          error?.message || "Could not update notifications. Try again.",
+          "error",
+        );
       }
     } finally {
       markAllBtn.disabled = false;
@@ -117,16 +126,22 @@ function bindNotificationToolbar(client) {
   clearReadBtn?.addEventListener("click", async () => {
     const userId = parentNotificationsState.userId;
     if (!userId) return;
+    const hadRead = parentNotificationsState.items.some((item) => Boolean(item.is_read));
     clearReadBtn.disabled = true;
     try {
-      const { error } = await client
+      const { data, error } = await client
         .from("notifications")
         .delete()
         .eq("user_id", userId)
-        .eq("is_read", true);
+        .eq("is_read", true)
+        .select("id");
       if (error) throw error;
+      const deletedIds = new Set((data || []).map((row) => row.id));
+      if (hadRead && deletedIds.size === 0) {
+        throw new Error("Read notifications could not be cleared.");
+      }
       parentNotificationsState.items = parentNotificationsState.items.filter(
-        (item) => !item.is_read,
+        (item) => !deletedIds.has(item.id),
       );
       renderParentNotifications(client);
       if (typeof window.showToast === "function") {
@@ -135,7 +150,10 @@ function bindNotificationToolbar(client) {
     } catch (error) {
       console.error("Could not clear read notifications:", error);
       if (typeof window.showToast === "function") {
-        window.showToast("Could not clear read notifications. Try again.", "error");
+        window.showToast(
+          error?.message || "Could not clear read notifications. Try again.",
+          "error",
+        );
       }
     } finally {
       clearReadBtn.disabled = false;
@@ -305,17 +323,17 @@ function getNotificationMeta(type) {
       actionLabel: "Open dashboard",
     };
   }
-  if (normalized.includes("report")) {
+  if (normalized === "grade_sheet" || normalized.includes("report")) {
     return {
-      label: "Report card",
+      label: normalized === "grade_sheet" ? "Grade sheet" : "Report card",
       icon: "fa-file-lines",
       href: "parent-report-cards.html",
       actionLabel: "View report cards",
     };
   }
-  if (normalized.includes("grade")) {
+  if (normalized.includes("grade") || normalized === "academic") {
     return {
-      label: "Grades",
+      label: normalized === "academic" ? "Academics" : "Grades",
       icon: "fa-chart-column",
       href: "parent-records.html",
       actionLabel: "View grades",
@@ -329,7 +347,11 @@ function getNotificationMeta(type) {
       actionLabel: "View attendance",
     };
   }
-  if (normalized.includes("fee") || normalized.includes("payment")) {
+  if (
+    normalized.includes("fee") ||
+    normalized.includes("payment") ||
+    normalized.includes("financ")
+  ) {
     return {
       label: "Fees",
       icon: "fa-wallet",
@@ -464,40 +486,55 @@ function buildNotificationCard(client, item) {
 
 async function markNotificationRead(client, notificationId, button) {
   const userId = parentNotificationsState.userId;
-  if (!userId || !notificationId) return;
+  if (!userId || !notificationId) return false;
   if (button) button.disabled = true;
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from("notifications")
       .update({ is_read: true })
       .eq("id", notificationId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
     if (error) throw error;
+    if (!data) {
+      throw new Error("This notification could not be marked as read.");
+    }
     parentNotificationsState.items = parentNotificationsState.items.map(
       (item) =>
         item.id === notificationId ? { ...item, is_read: true } : item,
     );
     renderParentNotifications(client);
+    return true;
   } catch (error) {
     console.error("Could not mark notification as read:", error);
     if (button) button.disabled = false;
     if (typeof window.showToast === "function") {
-      window.showToast("Could not mark notification as read.", "error");
+      window.showToast(
+        error?.message || "Could not mark notification as read.",
+        "error",
+      );
     }
+    return false;
   }
 }
 
 async function deleteNotification(client, notificationId, button) {
   const userId = parentNotificationsState.userId;
-  if (!userId || !notificationId) return;
+  if (!userId || !notificationId) return false;
   if (button) button.disabled = true;
   try {
-    const { error } = await client
+    const { data, error } = await client
       .from("notifications")
       .delete()
       .eq("id", notificationId)
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
     if (error) throw error;
+    if (!data) {
+      throw new Error("This notification could not be deleted.");
+    }
     parentNotificationsState.items = parentNotificationsState.items.filter(
       (item) => item.id !== notificationId,
     );
@@ -505,12 +542,17 @@ async function deleteNotification(client, notificationId, button) {
     if (typeof window.showToast === "function") {
       window.showToast("Notification deleted.", "success");
     }
+    return true;
   } catch (error) {
     console.error("Could not delete notification:", error);
     if (button) button.disabled = false;
     if (typeof window.showToast === "function") {
-      window.showToast("Could not delete notification.", "error");
+      window.showToast(
+        error?.message || "Could not delete notification.",
+        "error",
+      );
     }
+    return false;
   }
 }
 
