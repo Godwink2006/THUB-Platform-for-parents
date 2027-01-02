@@ -35,7 +35,7 @@ let parentRecordState = {
 
 document.addEventListener("DOMContentLoaded", initializeParentRecords);
 document
-  .getElementById("parentRecordsContent")
+  .getElementById?.("parentRecordsContent")
   ?.addEventListener("click", (event) => {
     if (event.target.closest("[data-fees-print-all]")) {
       printParentFeeBalances();
@@ -176,7 +176,9 @@ async function initializeParentRecords() {
       `Student ID: ${student.student_id || "Not assigned"} · Class: ${student.classes?.name || "Not assigned"} · School: ${student.schools?.school_name || "Not available"}`;
 
     await loadParentRecordData(client, selectedStudentId, student);
-    document.getElementById("recordFilters").hidden = false;
+    const filtersEl = document.getElementById("recordFilters");
+    filtersEl.hidden = false;
+    filtersEl.dataset.view = parentRecordState.view;
     if (
       parentRecordState.view === "fees" ||
       parentRecordState.view === "attendance" ||
@@ -1724,9 +1726,14 @@ function renderParentTimetable() {
     })
     .join("");
 
+  const tableClass =
+    visibleDays.length === 1
+      ? "parent-timetable-table is-single-day"
+      : "parent-timetable-table";
+
   return `<div class="parent-timetable-print-heading">${summary}
     <button type="button" class="parent-receipt-button" data-timetable-print><i class="fa-solid fa-print" aria-hidden="true"></i> Print timetable</button>
-  </div><div class="parent-table-container"><table class="parent-timetable-table">
+  </div><div class="parent-table-container"><table class="${tableClass}">
     <thead>
       <tr>
         <th>Time</th>
@@ -1864,6 +1871,45 @@ function parentStatusClass(status) {
   return "status-neutral";
 }
 
+function renderFeesStats(fees) {
+  if (!fees.length) return "";
+  const totalsByCurrency = new Map();
+  for (const fee of fees) {
+    const code = fee.currency_code || "USD";
+    if (!totalsByCurrency.has(code)) {
+      totalsByCurrency.set(code, { total: 0, paid: 0, balance: 0 });
+    }
+    const entry = totalsByCurrency.get(code);
+    entry.total += Number(fee.total_fees || 0);
+    entry.paid += Number(fee.total_paid || 0);
+    entry.balance += Number(fee.balance || 0);
+  }
+  const joinMoney = (field) =>
+    [...totalsByCurrency.entries()]
+      .map(([code, vals]) => parentEscape(parentMoney(vals[field], code)))
+      .join(" · ");
+  const hasBalance = [...totalsByCurrency.values()].some((v) => v.balance > 0);
+  return `
+    <div class="parent-stats-grid">
+      <div class="parent-stat-card">
+        <span class="parent-stat-label">Total fees</span>
+        <span class="parent-stat-value text-primary">${joinMoney("total")}</span>
+        <span class="parent-stat-sub">${fees.length} fee ${fees.length === 1 ? "record" : "records"}</span>
+      </div>
+      <div class="parent-stat-card">
+        <span class="parent-stat-label">Total paid</span>
+        <span class="parent-stat-value text-success">${joinMoney("paid")}</span>
+        <span class="parent-stat-sub">Payments recorded</span>
+      </div>
+      <div class="parent-stat-card">
+        <span class="parent-stat-label">Balance</span>
+        <span class="parent-stat-value ${hasBalance ? "text-danger" : "text-success"}">${joinMoney("balance")}</span>
+        <span class="parent-stat-sub">${hasBalance ? "Remaining due" : "All settled"}</span>
+      </div>
+    </div>
+  `;
+}
+
 function renderFeesAndPayments(fees) {
   const feeIds = new Set(fees.map((fee) => fee.id));
   const feeCurrencyById = new Map(
@@ -1914,7 +1960,7 @@ function renderFeesAndPayments(fees) {
       </tr>`;
     })
     .join("");
-  return `<div class="parent-attendance-history-heading"><h3>Fee balances</h3>
+  return `${renderFeesStats(fees)}<div class="parent-attendance-history-heading"><h3>Fee balances</h3>
     <button type="button" class="parent-receipt-button" data-fees-print-all ${fees.length ? "" : "disabled"}><i class="fa-solid fa-print" aria-hidden="true"></i> Print balances</button></div>
     <div class="parent-table-container" id="parentFeeBalancesTable"><table><thead><tr><th>Semester</th><th>Fee items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>School</th><th>Academic year</th><th>Class</th></tr></thead><tbody>${feeRows}</tbody></table></div><h3>Payment history</h3>${payments.length ? `<div class="parent-table-container"><table><thead><tr><th>Date</th><th>Allocated items</th><th>Amount</th><th>Receipt</th><th>Method</th><th>Reference</th><th>Note</th></tr></thead><tbody>${paymentRows}</tbody></table></div>` : '<p class="parent-empty">No payments are recorded for the selected fees.</p>'}`;
 }
@@ -1990,6 +2036,15 @@ function renderAttendanceStats(records) {
   const rateClass =
     rate >= 85 ? "text-success" : rate >= 70 ? "text-warning" : "text-danger";
 
+  const extraCard =
+    late > 0 || excused > 0
+      ? `<div class="parent-stat-card">
+        <span class="parent-stat-label">Late &amp; excused</span>
+        <span class="parent-stat-value text-warning">${late + excused}</span>
+        <span class="parent-stat-sub">${late} late · ${excused} excused</span>
+      </div>`
+      : "";
+
   return `
     <div class="parent-stats-grid">
       <div class="parent-stat-card">
@@ -2007,15 +2062,17 @@ function renderAttendanceStats(records) {
         <span class="parent-stat-value text-danger">${absent}</span>
         <span class="parent-stat-sub">Missed sessions</span>
       </div>
+      ${extraCard}
     </div>
   `;
 }
 
 function parentAttendancePeriod(session) {
   const period = session.periods;
-  return period?.start_time && period?.end_time
-    ? `${period.start_time} to ${period.end_time}`
-    : period?.name || "-";
+  if (period?.start_time && period?.end_time) {
+    return `${String(period.start_time).slice(0, 5)} – ${String(period.end_time).slice(0, 5)}`;
+  }
+  return period?.name || "-";
 }
 
 function printParentAttendanceRecords(records) {
@@ -2239,6 +2296,9 @@ function renderGrades(records) {
   const subjectSections = [...recordsBySubject.entries()]
     .sort(([subjectA], [subjectB]) => subjectA.localeCompare(subjectB))
     .map(([subjectName, subjectRecords]) => {
+      let subjScore = 0;
+      let subjMax = 0;
+      let subjValid = 0;
       const rows = subjectRecords
         .map((row) => {
           const grade = row.grades || {};
@@ -2247,13 +2307,48 @@ function renderGrades(records) {
           const creator =
             (creatorId && parentRecordState.gradeCreators?.get(creatorId)) ||
             null;
-          return `<tr><td>${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td>${parentEscape(row.score ?? "-")}</td><td>${parentEscape(grade.assessment_categories?.marks ?? "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td></tr>`;
+          const scoreNum = Number(row.score);
+          const maxNum = Number(grade.assessment_categories?.marks);
+          if (Number.isFinite(scoreNum)) subjScore += scoreNum;
+          if (Number.isFinite(maxNum) && maxNum > 0) {
+            subjMax += maxNum;
+            if (Number.isFinite(scoreNum)) subjValid++;
+          }
+          const scoreCell = Number.isFinite(scoreNum)
+            ? `<strong class="grade-score">${parentEscape(row.score)}</strong>`
+            : parentEscape(row.score ?? "-");
+          return `<tr><td class="grade-date">${parentDate(grade.date_recorded || row.created_at)}</td><td>${parentEscape(grade.assessment_categories?.name || "-")}</td><td class="money">${scoreCell}</td><td class="money">${parentEscape(grade.assessment_categories?.marks ?? "-")}</td><td>${renderParentRecordAuthor(creator, creatorId)}</td><td>${parentEscape(grade.assessments?.name || "-")}</td><td>${parentEscape(ctx.schoolName || "-")}</td><td>${parentEscape(ctx.yearName || "-")}</td><td>${parentEscape(ctx.termName || "-")}</td><td>${parentEscape(ctx.className || "-")}</td></tr>`;
         })
+        .join("");
+
+      const subjPct =
+        subjValid > 0 && subjMax > 0 ? (subjScore / subjMax) * 100 : null;
+      const subjTone =
+        subjPct === null
+          ? "status-neutral"
+          : subjPct >= 80
+            ? "status-success"
+            : subjPct >= 70
+              ? "status-warning"
+              : "status-danger";
+      const subjBadges = [
+        subjPct !== null
+          ? `<span class="status-pill ${subjTone}">${subjPct.toFixed(1)}% avg</span>`
+          : "",
+        subjMax > 0
+          ? `<span class="status-pill status-neutral">${parentEscape(subjScore)} / ${parentEscape(subjMax)}</span>`
+          : "",
+        `<span class="status-pill status-neutral">${subjectRecords.length} ${subjectRecords.length === 1 ? "entry" : "entries"}</span>`,
+      ]
+        .filter(Boolean)
         .join("");
 
       return `
         <section class="parent-grade-subject-group">
-          <h3>${parentEscape(subjectName)}</h3>
+          <div class="parent-grade-subject-header">
+            <h3>${parentEscape(subjectName)}</h3>
+            <div class="parent-grade-subject-pills">${subjBadges}</div>
+          </div>
           <div class="parent-table-container">
             <table>
               <thead>

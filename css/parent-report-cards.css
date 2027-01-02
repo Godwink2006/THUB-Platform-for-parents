@@ -541,3 +541,356 @@ body.app-dark .parent-report-panel .report-list-item:hover:not(.is-selected) {
 body.app-dark .report-version-picker {
   color: #b8c4d5;
 }
+
+
+/* =========================================================
+   Report Cards & Grade Sheets — Wide & Small Screen Polish
+   Flat Borders (No Heavy Box Shadows)
+   ========================================================= */
+
+body.parent-reports-page .parent-main {
+  gap: 18px;
+  max-width: min(1160px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-reports-page .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-reports-page .parent-academics-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+body.parent-reports-page .parent-academics-heading p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+body.parent-reports-page .parent-report-panel {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: none;
+  padding: 18px;
+}
+
+body.parent-reports-page .report-filters {
+  gap: 7px;
+}
+
+body.parent-reports-page .report-filters button {
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 0.76rem;
+  padding: 7px 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.parent-reports-page .report-filters button:not([aria-pressed="true"]):hover {
+  background: #f4f8ff;
+  border-color: #bfd4fa;
+}
+
+body.parent-reports-page .report-list {
+  border: 1px solid #e2e9f4;
+  border-radius: 14px;
+}
+
+body.parent-reports-page .parent-report-panel .report-list-item {
+  gap: 4px 10px;
+  padding: 12px 14px;
+  transition: background-color 0.15s ease;
+}
+
+body.parent-reports-page .parent-report-panel .report-list-item.is-selected {
+  background: #eff6ff;
+  box-shadow: inset 3px 0 #2563eb;
+}
+
+body.parent-reports-page #parentReportStatus:empty {
+  display: none;
+}
+
+body.parent-reports-page .report-preview-heading {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 12px 16px;
+}
+
+body.parent-reports-page .report-preview-heading h2 {
+  margin-right: auto;
+}
+
+body.parent-reports-page .report-version-picker select {
+  background: #f9fbff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  max-width: 240px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+body.parent-reports-page .report-preview-heading button {
+  align-items: center;
+  border-radius: 12px;
+  box-shadow: none;
+  display: inline-flex;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 14px;
+}
+
+body.parent-reports-page .parent-report-content article {
+  background: #fff;
+  border: 1px solid #dce5f2;
+  border-top: 4px solid #2563eb;
+  border-radius: 20px;
+  box-shadow: none;
+  padding: 22px;
+}
+
+body.parent-reports-page .parent-report-content .sheet-logo {
+  background: #f8fafc;
+  border: 1px solid #e2e9f4;
+  border-radius: 14px;
+  padding: 4px;
+}
+
+body.parent-reports-page .parent-report-content .sheet-title {
+  background: #f4f8ff;
+  border: 1px solid #dbe7fb;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+body.parent-reports-page .parent-report-content .student-meta > div {
+  background: #f9fbff;
+  border-color: #e2e9f4;
+  border-radius: 14px;
+}
+
+body.parent-reports-page .parent-report-content .table-wrap {
+  border-color: #e2e9f4;
+  border-radius: 14px;
+}
+
+body.parent-reports-page .parent-report-content th {
+  background: #f3f7ff;
+  color: #364761;
+}
+
+body.parent-reports-page .parent-report-content tbody tr:nth-child(even) td {
+  background: #fafcff;
+}
+
+body.parent-reports-page .parent-report-content .attendance-present {
+  background: #f2fbf5;
+  border-color: #bbf7d0;
+  border-left: 4px solid #16a34a;
+}
+
+body.parent-reports-page .parent-report-content .attendance-absent {
+  background: #fef4f4;
+  border-color: #fecaca;
+  border-left: 4px solid #dc2626;
+}
+
+@media (min-width: 768px) {
+  body.parent-reports-page .parent-main {
+    gap: 20px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-reports-page .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (min-width: 960px) {
+  body.parent-reports-page .parent-main {
+    align-items: start;
+    display: grid;
+    gap: 18px 22px;
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+
+  body.parent-reports-page .parent-main > .parent-academics-heading {
+    grid-column: 1 / -1;
+  }
+
+  body.parent-reports-page .parent-main > .parent-report-panel {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    position: sticky;
+    top: 20px;
+  }
+
+  body.parent-reports-page .parent-main > #parentReportStatus {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  body.parent-reports-page .parent-main > .report-preview-heading {
+    grid-column: 2;
+  }
+
+  body.parent-reports-page .parent-main > .parent-report-content {
+    grid-column: 2;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-reports-page .parent-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-reports-page .parent-academics-heading {
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+
+  body.parent-reports-page .parent-report-panel,
+  body.parent-reports-page .report-preview-heading,
+  body.parent-reports-page .parent-report-content article {
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  body.parent-reports-page .report-preview-heading {
+    gap: 8px;
+  }
+
+  body.parent-reports-page .report-preview-heading h2 {
+    flex: 1 0 100%;
+  }
+
+  body.parent-reports-page .report-version-picker:not([hidden]) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  body.parent-reports-page .report-version-picker select {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 0;
+  }
+
+  body.parent-reports-page .report-preview-heading button {
+    flex: 0 0 auto;
+  }
+}
+
+/* Dark theme parity */
+body.app-dark.parent-reports-page .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-reports-page .parent-academics-heading h1 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-reports-page .parent-academics-heading p {
+  color: #b8b8b8 !important;
+}
+
+body.app-dark.parent-reports-page .parent-report-panel,
+body.app-dark.parent-reports-page .report-preview-heading {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-reports-page .report-list {
+  border-color: #333;
+}
+
+body.app-dark.parent-reports-page .parent-report-panel .report-list-item.is-selected {
+  background: #1f2b3d;
+  box-shadow: inset 3px 0 #60a5fa;
+}
+
+body.app-dark.parent-reports-page .report-version-picker select {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff !important;
+}
+
+body.app-dark.parent-reports-page .parent-report-content article {
+  background: #222;
+  border-color: #333;
+  border-top-color: #60a5fa;
+}
+
+body.app-dark.parent-reports-page .parent-report-content .sheet-logo {
+  background: #2b2b2b;
+  border-color: #444;
+}
+
+body.app-dark.parent-reports-page .parent-report-content .sheet-title {
+  background: #1b2434;
+  border-color: #334155;
+}
+
+body.app-dark.parent-reports-page .parent-report-content .student-meta > div {
+  background: #1c222d;
+  border-color: #333;
+}
+
+body.app-dark.parent-reports-page .parent-report-content th {
+  background: #2a3140;
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-reports-page .parent-report-content tbody tr:nth-child(even) td {
+  background: #262930;
+}
+
+body.app-dark.parent-reports-page .parent-report-content .attendance-present {
+  background: #172b21;
+  border-color: #275948;
+  border-left-color: #4ade80;
+}
+
+body.app-dark.parent-reports-page .parent-report-content .attendance-absent {
+  background: #321c20;
+  border-color: #6b2d35;
+  border-left-color: #f87171;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-reports-page .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+@media print {
+  body.parent-reports-page .parent-main {
+    display: block !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  body.parent-reports-page .parent-report-content article {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+}

@@ -14,10 +14,17 @@
     <meta name="theme-color" content="#2563eb" />
     <link rel="stylesheet" href="/css/app-visuals.css" />
   </head>
-  <body class="parent-portal">
+  <body class="parent-portal parent-messages-page parent-other-message-page">
     <main class="parent-main parent-messages-main">
       <section class="parent-academics-heading">
-        <h1>Other messages</h1>
+        <div class="parent-message-heading-copy">
+          <div class="parent-message-heading-meta">
+            <a class="parent-message-back-link" href="parent-messages.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All topics</a>
+            <span class="parent-message-topic-badge"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> General &amp; other</span>
+          </div>
+          <h1>Other messages</h1>
+          <p>Send general questions, activities, transport, or school facility requests to the school admin.</p>
+        </div>
         <button id="openOtherMessageModal" class="parent-message-submit" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New message</button>
       </section>
       <p id="otherPageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
@@ -57,7 +64,6 @@
           <option value="Transport">Transport</option>
           <option value="School facilities">School facilities</option>
           <option value="Other school concern">Other school concern</option>
-          
         </select>
 
         <label for="otherMessageDate">Date related to request <span>(optional)</span></label>

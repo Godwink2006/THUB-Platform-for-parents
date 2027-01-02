@@ -16,12 +16,11 @@
     <link rel="stylesheet" href="/css/my-profile.css" />
     <link rel="stylesheet" href="/css/parent-portal.css" />
     <link rel="stylesheet" href="/css/utils.css" />
-    <link rel="preconnect" href="https://fontsgoogleapis.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
     />
     <link
       rel="stylesheet"
@@ -40,10 +39,17 @@
     <meta name="theme-color" content="#2563eb" />
     <link rel="stylesheet" href="/css/app-visuals.css" />
   </head>
-  <body class="parent-portal">
+  <body class="parent-portal parent-profile-screen">
     <section class="my-profiles-page" id="myProfile">
       <div class="page-header">
-        <h2>My Profile</h2>
+        <div class="parent-profile-heading-copy">
+          <div class="parent-profile-heading-meta">
+            <a class="parent-profile-back-link" href="parent-settings.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Settings</a>
+            <span class="parent-profile-eyebrow"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Account profile</span>
+          </div>
+          <h2>My Profile</h2>
+          <p>Manage your photo, contact details, and account password.</p>
+        </div>
       </div>
 
       <form id="myProfileForm" class="my-profiles-form">
@@ -63,14 +69,6 @@
                   id="profileAvatar"
                   src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
                   alt="Profile Picture"
-                  style="
-                    width: 150px;
-                    height: 150px;
-                    border-radius: 50%;
-                    object-fit: cover;
-                    display: block;
-                    margin: 0 auto;
-                  "
                   onerror="
                     this.onerror = null;
                     this.src =
@@ -80,7 +78,7 @@
 
                 <div class="avatar-upload-actions" id="profilePhotoActions">
                   <label for="myProfilePhoto" class="btn-secondary upload-btn">
-                    <i class="bx bx-upload"></i> Change Photo
+                    <i class="fa-solid fa-camera" aria-hidden="true"></i> Change Photo
                   </label>
                   <button
                     type="button"
@@ -145,10 +143,7 @@
               Reset
             </button>
 
-            <div
-              id="profileForm"
-              data-student-status="<%= studentStatusFromDB %>"
-            >
+            <div id="profileForm">
               <button type="submit" id="saveProfileInfo" class="save-btn">
                 <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                 <span data-save-label>Save Changes</span>
@@ -177,6 +172,7 @@
                 <button
                   type="button"
                   class="toggle-password"
+                  aria-label="Toggle current password visibility"
                   onclick="togglePassword('currentPassword', this)"
                 >
                   <svg
@@ -211,6 +207,7 @@
                 <button
                   type="button"
                   class="toggle-password"
+                  aria-label="Toggle new password visibility"
                   onclick="togglePassword('newPassword', this)"
                 >
                   <svg
@@ -245,6 +242,7 @@
                 <button
                   type="button"
                   class="toggle-password"
+                  aria-label="Toggle confirm password visibility"
                   onclick="togglePassword('confirmPassword', this)"
                 >
                   <svg
@@ -269,7 +267,7 @@
           <div class="form-actions">
             <button type="reset" class="cancel-btn">Reset</button>
 
-            <button type="submit" class="savepassword-btn">Save Changes</button>
+            <button type="submit" class="savepassword-btn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save Changes</button>
           </div>
         </div>
       </form>

@@ -4257,3 +4257,3757 @@ body.app-dark.parent-portal .parent-notif-bulk-btn.is-danger {
   border-color: #6b2d35;
   color: #fca5a5;
 }
+
+
+/* =========================================================
+   Parent Dashboard — Responsive Wide & Small Screen Polish
+   ========================================================= */
+
+body.parent-dashboard-page .parent-main {
+  gap: 20px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-dashboard-page .parent-profile-header-card {
+  align-items: center;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 24px;
+  box-shadow: none;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 20px 22px;
+  text-align: left;
+}
+
+body.parent-dashboard-page .parent-profile-main {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  gap: 16px;
+  margin: 0;
+  min-width: 0;
+}
+
+body.parent-dashboard-page .parent-avatar-shell.parent-avatar-large {
+  box-shadow: none;
+  flex: 0 0 76px;
+  height: 76px;
+  min-width: 76px;
+  width: 76px;
+}
+
+body.parent-dashboard-page .parent-welcome-details {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+}
+
+body.parent-dashboard-page .parent-welcome-details .parent-badge {
+  background: #e6effe;
+  border-radius: 999px;
+  color: #1d4ed8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  margin: 0;
+  padding: 4px 10px;
+}
+
+body.parent-dashboard-page .parent-welcome h1 {
+  font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+  line-height: 1.25;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-dashboard-page .parent-profile-actions {
+  align-self: flex-start;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+body.parent-dashboard-page .parent-refresh-button {
+  background: #eff6ff;
+  border: 1px solid #c7dafc;
+  color: #1d4ed8;
+  height: 42px;
+  margin: 0;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+  width: 42px;
+}
+
+body.parent-dashboard-page .parent-refresh-button:hover:not(:disabled) {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+body.parent-dashboard-page .children-section {
+  padding: 0;
+}
+
+body.parent-dashboard-page .section-heading {
+  margin: 0 0 14px;
+}
+
+body.parent-dashboard-page .section-heading h2 {
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+}
+
+body.parent-dashboard-page .parent-children {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  overflow: visible;
+}
+
+body.parent-dashboard-page .parent-child-card {
+  align-items: start;
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: none;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 54px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  height: 100%;
+  padding: 16px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+body.parent-dashboard-page .parent-child-card:last-child {
+  border-bottom: 1px solid #e2e9f4;
+  border-radius: 22px;
+}
+
+body.parent-dashboard-page .parent-child-card:hover {
+  border-color: #bfd4fa;
+  transform: translateY(-1px);
+}
+
+body.parent-dashboard-page .parent-child-card.is-selected {
+  background: linear-gradient(135deg, #f9fbff 0%, #eef4ff 100%);
+  border: 1.5px solid #2563eb;
+  box-shadow: none;
+}
+
+body.parent-dashboard-page .parent-child-card .parent-student-avatar-shell {
+  grid-column: 1;
+  grid-row: 1;
+  height: 54px;
+  width: 54px;
+}
+
+body.parent-dashboard-page .parent-child-info {
+  display: grid;
+  gap: 4px;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+body.parent-dashboard-page .parent-child-info strong {
+  color: #13213c;
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+body.parent-dashboard-page .parent-child-info > span {
+  color: #5b6e8d;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-dashboard-page .parent-child-info .parent-enrollment-status {
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-left: 4px;
+  padding: 2px 9px;
+}
+
+body.parent-dashboard-page .parent-child-card button {
+  align-self: end;
+  background: #eff5ff;
+  border: 1px solid #c7dafc;
+  border-radius: 14px;
+  color: #1d4ed8;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 40px;
+  padding: 9px 14px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  width: 100%;
+}
+
+body.parent-dashboard-page .parent-child-card button:hover {
+  background: #dbeafe;
+  border-color: #93b4f5;
+}
+
+body.parent-dashboard-page .parent-child-card.is-selected button,
+body.parent-dashboard-page .parent-child-card button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #1d4ed8;
+  box-shadow: none;
+  color: #fff;
+}
+
+body.parent-dashboard-page .empty-state-wrapper {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  body.parent-dashboard-page .parent-main {
+    gap: 24px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-dashboard-page .parent-profile-header-card {
+    padding: 24px 28px;
+  }
+
+  body.parent-dashboard-page .parent-avatar-shell.parent-avatar-large {
+    flex-basis: 84px;
+    height: 84px;
+    min-width: 84px;
+    width: 84px;
+  }
+
+  body.parent-dashboard-page .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-dashboard-page .parent-main {
+    gap: 16px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-dashboard-page .parent-profile-header-card {
+    border-radius: 20px;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  body.parent-dashboard-page .parent-profile-main {
+    gap: 12px;
+  }
+
+  body.parent-dashboard-page .parent-avatar-shell.parent-avatar-large {
+    border-width: 3px;
+    flex-basis: 56px;
+    height: 56px;
+    min-width: 56px;
+    width: 56px;
+  }
+
+  body.parent-dashboard-page .parent-refresh-button {
+    height: 36px;
+    width: 36px;
+  }
+
+  body.parent-dashboard-page .parent-child-card {
+    border-radius: 18px;
+    gap: 12px;
+    grid-template-columns: 46px minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  body.parent-dashboard-page .parent-child-card:last-child {
+    border-radius: 18px;
+  }
+
+  body.parent-dashboard-page .parent-child-card .parent-student-avatar-shell {
+    height: 46px;
+    width: 46px;
+  }
+}
+
+/* Dark theme parity for dashboard */
+body.app-dark.parent-portal.parent-dashboard-page .parent-profile-header-card {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-welcome-details .parent-badge {
+  background: #1e2d45;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-refresh-button {
+  background: #2b3240;
+  border-color: #3b4659;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-refresh-button:hover:not(:disabled) {
+  background: #334155;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-children {
+  background: transparent;
+  border: 0;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card {
+  background: #222;
+  border-color: #333;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card:last-child {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card:hover {
+  border-color: #4b6491;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card.is-selected {
+  background: linear-gradient(135deg, #1f2736 0%, #1c2d47 100%);
+  border-color: #60a5fa;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-info strong {
+  color: #fff;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-info .parent-enrollment-status {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card button {
+  background: #2b3240;
+  border-color: #3b4659;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card.is-selected button,
+body.app-dark.parent-portal.parent-dashboard-page .parent-child-card button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #2563eb;
+  color: #fff !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-dashboard-page .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Parent Academics — Responsive Wide & Small Screen Polish
+   ========================================================= */
+
+body.parent-academics-page .parent-main {
+  gap: 18px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-academics-page .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-academics-page .parent-academics-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  margin: 0;
+}
+
+body.parent-academics-page .parent-academics-heading > p:last-child {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+body.parent-academics-page .record-student-heading {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: none;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 18px;
+}
+
+body.parent-academics-page .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+  flex: 0 0 58px;
+  height: 58px;
+  width: 58px;
+}
+
+body.parent-academics-page .record-student-heading h2 {
+  color: #13213c;
+  font-size: 1.05rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-academics-page .record-student-heading p {
+  color: #5b6e8d;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-academics-page .parent-academics-cards {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  overflow: visible;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: none;
+  gap: 14px;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 84px;
+  padding: 14px 16px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link:last-child {
+  border-bottom: 1px solid #e2e9f4;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link:hover {
+  border-color: #bfd4fa;
+  transform: translateY(-1px);
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link > i:first-child {
+  border-radius: 16px;
+  font-size: 1.08rem;
+  height: 50px;
+  width: 50px;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link strong {
+  color: #13213c;
+  font-size: 0.94rem;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link small {
+  color: #5b6e8d;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link .parent-link-chevron {
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+body.parent-academics-page .parent-academics-cards .parent-record-link:hover .parent-link-chevron {
+  color: #2563eb;
+  transform: translateX(3px);
+}
+
+/* Per-card icon accents */
+body.parent-academics-page .parent-record-link[href*="view=fees"] > i:first-child {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+body.parent-academics-page .parent-record-link[href*="view=attendance"] > i:first-child {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+body.parent-academics-page .parent-record-link[href*="view=timetable"] > i:first-child {
+  background: #f0f9ff;
+  color: #0284c7;
+}
+
+body.parent-academics-page .parent-record-link[href*="view=grades"] > i:first-child {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+body.parent-academics-page .parent-record-link[href="parent-report-cards.html"] > i:first-child {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+body.parent-academics-page .parent-record-link[href="parent-announcements.html"] > i:first-child {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+@media (min-width: 768px) {
+  body.parent-academics-page .parent-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-academics-page .parent-academics-cards {
+    gap: 14px;
+  }
+
+  body.parent-academics-page .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-academics-page .parent-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-academics-page .parent-academics-heading {
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+
+  body.parent-academics-page .record-student-heading {
+    border-radius: 18px;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  body.parent-academics-page .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+    flex-basis: 46px;
+    height: 46px;
+    width: 46px;
+  }
+
+  body.parent-academics-page .parent-academics-cards {
+    gap: 10px;
+  }
+
+  body.parent-academics-page .parent-academics-cards .parent-record-link {
+    border-radius: 18px;
+    gap: 12px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    min-height: 76px;
+    padding: 12px 14px;
+  }
+
+  body.parent-academics-page .parent-academics-cards .parent-record-link > i:first-child {
+    border-radius: 14px;
+    font-size: 1rem;
+    height: 44px;
+    width: 44px;
+  }
+}
+
+/* Dark theme parity for academics */
+body.app-dark.parent-portal.parent-academics-page .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-heading h1 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-heading > p:last-child {
+  color: #b8b8b8 !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .record-student-heading {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-academics-page .record-student-heading h2 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards {
+  background: transparent;
+  border: 0;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards .parent-record-link {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards .parent-record-link:last-child {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards .parent-record-link:hover {
+  border-color: #4b6491;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards .parent-record-link strong {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-academics-cards .parent-record-link small {
+  color: #b8b8b8 !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href*="view=fees"] > i:first-child {
+  background: #17332a !important;
+  color: #6ee7b7 !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href*="view=attendance"] > i:first-child {
+  background: #1e2d45 !important;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href*="view=timetable"] > i:first-child {
+  background: #182f3e !important;
+  color: #7dd3fc !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href*="view=grades"] > i:first-child {
+  background: #2b2142 !important;
+  color: #c4b5fd !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href="parent-report-cards.html"] > i:first-child {
+  background: #382a16 !important;
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-academics-page .parent-record-link[href="parent-announcements.html"] > i:first-child {
+  background: #3a1f28 !important;
+  color: #fda4af !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-academics-page .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Parent Records (Fees, Attendance, Grades, Timetable)
+   Responsive Wide & Small Screen Polish — Flat Borders
+   ========================================================= */
+
+body.parent-records-page .parent-main.parent-records-main {
+  gap: 18px;
+  max-width: min(1140px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-records-page .record-student-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+body.parent-records-page .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+  flex: 0 0 58px;
+  height: 58px;
+  width: 58px;
+}
+
+body.parent-records-page .record-student-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-records-page .record-student-heading p {
+  color: #5b6e8d;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-records-page .parent-record-panel {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 20px;
+}
+
+body.parent-records-page .parent-record-heading {
+  border-bottom: 1px solid #edf2f8;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+
+body.parent-records-page .parent-record-heading h2 {
+  color: #13213c;
+  font-size: clamp(1.08rem, 2vw, 1.25rem);
+  margin: 0;
+}
+
+body.parent-records-page .parent-record-filters {
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+body.parent-records-page .parent-record-filters label {
+  color: #52647f;
+  font-size: 0.78rem;
+  font-weight: 600;
+  gap: 5px;
+  min-width: 0;
+}
+
+body.parent-records-page .parent-record-filters select {
+  background: #f9fbff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: none;
+  color: #13213c;
+  font-size: 0.84rem;
+  min-height: 42px;
+  padding: 8px 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.parent-records-page .parent-record-filters select:focus {
+  background: #fff;
+  border-color: #2563eb;
+  outline: none;
+}
+
+body.parent-records-page .parent-stats-grid {
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+body.parent-records-page .parent-stat-card {
+  background: #f9fbff;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 15px 16px;
+}
+
+body.parent-records-page .parent-stat-value {
+  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+
+body.parent-records-page .parent-record-content h3 {
+  color: #13213c;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+body.parent-records-page .parent-record-content > h3 {
+  margin: 22px 0 12px;
+}
+
+body.parent-records-page .parent-attendance-history-heading {
+  margin: 4px 0 12px;
+}
+
+body.parent-records-page .parent-record-content .parent-receipt-button {
+  border-radius: 12px;
+  box-shadow: none;
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+body.parent-records-page .parent-table-container {
+  border: 1px solid #e2e9f4;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.parent-records-page .parent-table-container table {
+  border-collapse: collapse;
+  border-style: hidden;
+  min-width: 680px;
+  width: 100%;
+}
+
+body.parent-records-page .parent-record-content th,
+body.parent-records-page .parent-record-content td {
+  border: 1px solid #e8eef7;
+  padding: 11px 12px;
+  vertical-align: top;
+}
+
+body.parent-records-page .parent-record-content th {
+  background: #f3f7ff;
+  color: #475874;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.parent-records-page .parent-record-content td {
+  color: #172033;
+  font-size: 0.85rem;
+}
+
+body.parent-records-page .parent-record-content tbody tr:hover td {
+  background: #f8faff;
+}
+
+body.parent-records-page .parent-record-content .status-pill {
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+
+body.parent-records-page .parent-record-content td ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 16px;
+}
+
+@media (min-width: 768px) {
+  body.parent-records-page .parent-main.parent-records-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-records-page .parent-record-panel {
+    padding: 24px;
+  }
+
+  body.parent-records-page .parent-record-filters {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  }
+
+  body.parent-records-page .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 599px) {
+  body.parent-records-page .parent-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.parent-records-page .parent-stats-grid > .parent-stat-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-records-page .parent-main.parent-records-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-records-page .record-student-heading {
+    border-radius: 18px;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  body.parent-records-page .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+    flex-basis: 46px;
+    height: 46px;
+    width: 46px;
+  }
+
+  body.parent-records-page .parent-record-panel {
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  body.parent-records-page .parent-stat-card {
+    border-radius: 14px;
+    padding: 12px 13px;
+  }
+
+  body.parent-records-page .parent-table-container {
+    border-radius: 12px;
+  }
+
+  body.parent-records-page .parent-record-content th,
+  body.parent-records-page .parent-record-content td {
+    font-size: 0.8rem;
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  body.parent-records-page .parent-record-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark theme parity for records & fees */
+body.app-dark.parent-portal.parent-records-page .record-student-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-records-page .record-student-heading h1 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-panel {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-heading {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-heading h2,
+body.app-dark.parent-portal.parent-records-page .parent-record-content h3 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-filters select {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-stat-card {
+  background: #1c222d;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-stat-value.text-primary {
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-stat-value.text-success {
+  color: #6ee7b7 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-stat-value.text-danger {
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-stat-value.text-warning {
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-table-container {
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content th,
+body.app-dark.parent-portal.parent-records-page .parent-record-content td {
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content th {
+  background: #2a3140;
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content td {
+  color: #e5e7eb !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content tbody tr:hover td {
+  background: #282c34;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .parent-receipt-button {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-records-page .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* Attendance & Grades balanced filter grid + refined status pills */
+body.parent-records-page .parent-stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+@media (min-width: 820px) {
+  body.parent-records-page .parent-record-filters[data-view="attendance"],
+  body.parent-records-page .parent-record-filters[data-view="grades"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  body.parent-records-page .parent-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+body.parent-records-page .parent-record-content .status-pill.status-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #166534;
+}
+
+body.parent-records-page .parent-record-content .status-pill.status-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+body.parent-records-page .parent-record-content .status-pill.status-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+body.parent-records-page .parent-record-content .status-pill.status-info {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+body.parent-records-page .parent-record-content .status-pill.status-neutral {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .status-pill.status-success {
+  background: #17332a;
+  border-color: #275948;
+  color: #6ee7b7 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .status-pill.status-danger {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .status-pill.status-warning {
+  background: #382a16;
+  border-color: #6b4e1e;
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .status-pill.status-info {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .status-pill.status-neutral {
+  background: #2b3240;
+  border-color: #444;
+  color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   Class Timetable — Wide & Small Screen Polish (Flat)
+   ========================================================= */
+
+@media (min-width: 600px) {
+  body.parent-records-page .parent-record-filters[data-view="timetable"] {
+    grid-template-columns: minmax(200px, 280px);
+  }
+}
+
+body.parent-records-page .parent-timetable-print-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+body.parent-records-page .parent-timetable-summary {
+  align-items: center;
+  color: #334155;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+body.parent-records-page .parent-timetable-summary > strong {
+  color: #13213c;
+  font-size: 1rem;
+}
+
+body.parent-records-page .parent-timetable-class-teacher {
+  align-items: center;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  color: #065f46;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 12px;
+}
+
+body.parent-records-page .parent-timetable-class-teacher > span {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+body.parent-records-page .parent-timetable-class-teacher strong {
+  color: #064e3b !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+body.parent-records-page .parent-table-container table.parent-timetable-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 766px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+body.parent-records-page .parent-table-container table.parent-timetable-table.is-single-day {
+  min-width: 0;
+  table-layout: auto;
+}
+
+body.parent-records-page .parent-timetable-table th,
+body.parent-records-page .parent-timetable-table td {
+  background: #ffffff;
+  background-clip: padding-box;
+  border: 0;
+  border-bottom: 1px solid #e8eef7;
+  border-right: 1px solid #e8eef7;
+}
+
+body.parent-records-page .parent-timetable-table th {
+  background: #f3f7ff;
+}
+
+body.parent-records-page .parent-timetable-table th:last-child,
+body.parent-records-page .parent-timetable-table td:last-child {
+  border-right: 0;
+}
+
+body.parent-records-page .parent-timetable-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body.parent-records-page .parent-timetable-table th:first-child,
+body.parent-records-page .parent-timetable-table td:first-child {
+  background: #f8faff;
+  border-right: 1px solid #cbd5e1;
+  box-sizing: border-box;
+  left: 0;
+  overflow: hidden;
+  padding: 11px 12px;
+  position: sticky;
+  white-space: nowrap;
+  width: 126px;
+  z-index: 3;
+}
+
+body.parent-records-page .parent-timetable-table td:first-child strong {
+  display: block;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+body.parent-records-page .parent-timetable-table th:first-child {
+  background: #eef4ff;
+  z-index: 4;
+}
+
+body.parent-records-page .parent-timetable-table tbody tr:hover td:first-child {
+  background: #eff4ff;
+}
+
+body.parent-records-page .parent-timetable-table tbody tr.break-row td:first-child {
+  background: #ecfdf5;
+}
+
+body.parent-records-page .parent-timetable-table th:not(:first-child),
+body.parent-records-page .parent-timetable-table td:not(:first-child) {
+  width: 128px;
+}
+
+body.parent-records-page .parent-timetable-table.is-single-day th:first-child,
+body.parent-records-page .parent-timetable-table.is-single-day td:first-child {
+  position: static;
+  width: 124px;
+}
+
+body.parent-records-page .parent-timetable-table.is-single-day th:not(:first-child),
+body.parent-records-page .parent-timetable-table.is-single-day td:not(:first-child) {
+  width: auto;
+}
+
+body.parent-records-page .parent-timetable-table td {
+  overflow-wrap: anywhere;
+}
+
+body.parent-records-page .parent-timetable-table td > strong:first-child {
+  color: #13213c;
+  display: inline-block;
+  font-size: 0.85rem;
+  margin-bottom: 3px;
+}
+
+body.parent-records-page .parent-timetable-table .parent-record-author {
+  min-width: 0;
+}
+
+body.parent-records-page .parent-timetable-table .parent-record-author strong {
+  color: #475874;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+body.parent-records-page .parent-timetable-table .parent-record-author small {
+  color: #697b96;
+  font-size: 0.68rem;
+}
+
+body.parent-records-page .parent-record-content .parent-timetable-break {
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 9px 10px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  body.parent-records-page .parent-timetable-table th:first-child,
+  body.parent-records-page .parent-timetable-table td:first-child {
+    padding: 10px;
+    width: 112px;
+  }
+
+  body.parent-records-page .parent-timetable-table td:first-child strong {
+    font-size: 0.74rem;
+  }
+
+  body.parent-records-page .parent-timetable-table th:not(:first-child),
+  body.parent-records-page .parent-timetable-table td:not(:first-child) {
+    padding: 10px;
+  }
+
+  body.parent-records-page .parent-timetable-table.is-single-day th:first-child,
+  body.parent-records-page .parent-timetable-table.is-single-day td:first-child {
+    width: 104px;
+  }
+}
+
+/* Dark theme parity for timetable */
+body.app-dark.parent-portal.parent-records-page .parent-timetable-summary {
+  color: #cbd5e1;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-class-teacher {
+  background: #17332a;
+  border-color: #275948;
+  color: #6ee7b7 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-class-teacher > span {
+  color: #a7f3d0 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-class-teacher strong {
+  color: #ecfdf5 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table th,
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table td {
+  background: #222;
+  border-bottom-color: #3a3a3a;
+  border-right-color: #3a3a3a;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table th {
+  background: #2b3240;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table th:first-child {
+  background: #2d3646;
+  border-right-color: #4b5563;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table td:first-child {
+  background: #252932;
+  border-right-color: #4b5563;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table tbody tr:hover td {
+  background: #262b34;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table tbody tr:hover td:first-child {
+  background: #2b313d;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table tbody tr.break-row td:first-child {
+  background: #1b2c25;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table td > strong:first-child {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table .parent-record-author strong {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-timetable-table .parent-record-author small {
+  color: #94a3b8 !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-record-content .parent-timetable-break {
+  background: #17332a !important;
+  color: #6ee7b7 !important;
+}
+
+
+/* =========================================================
+   Grades — Subject Group Cards & Responsive Polish (Flat)
+   ========================================================= */
+
+body.parent-records-page .parent-grade-subject-group {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  box-shadow: none;
+  margin-bottom: 14px;
+  padding: 16px;
+}
+
+body.parent-records-page .parent-grade-subject-group + .parent-grade-subject-group {
+  border-top: 1px solid #e2e9f4;
+  margin-top: 0;
+  padding-top: 16px;
+}
+
+body.parent-records-page .parent-grade-subject-header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+body.parent-records-page .parent-grade-subject-header h3 {
+  color: #13213c;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+body.parent-records-page .parent-grade-subject-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.parent-records-page .parent-grade-subject-group .parent-table-container {
+  margin-bottom: 0;
+}
+
+body.parent-records-page .parent-grade-subject-group .parent-record-author {
+  min-width: 0;
+}
+
+body.parent-records-page .parent-grade-subject-group .grade-score {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+body.parent-records-page .parent-grade-subject-group .grade-date {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  body.parent-records-page .parent-grade-subject-group {
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  body.parent-records-page .parent-grade-subject-group + .parent-grade-subject-group {
+    padding-top: 12px;
+  }
+}
+
+/* Dark theme parity for grades */
+body.app-dark.parent-portal.parent-records-page .parent-grade-subject-group {
+  background: #1c222d;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-grade-subject-group + .parent-grade-subject-group {
+  border-top-color: #333;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-grade-subject-header h3 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-grade-subject-group .grade-score {
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-records-page .parent-grade-subject-group .parent-record-author small {
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   School Announcements — Wide & Small Screen Polish (Flat)
+   ========================================================= */
+
+body.parent-announcements-screen .parent-main.parent-announcements-main {
+  gap: 18px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-announcements-screen .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-announcements-screen .parent-academics-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+body.parent-announcements-screen .parent-academics-heading p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  margin: 4px 0 0;
+}
+
+body.parent-announcements-screen .record-student-heading {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: none;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+body.parent-announcements-screen .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+  flex: 0 0 58px;
+  height: 58px;
+  width: 58px;
+}
+
+body.parent-announcements-screen .record-student-heading h2 {
+  color: #13213c;
+  font-size: 1.05rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-announcements-screen .record-student-heading p {
+  color: #5b6e8d;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-announcements-screen .parent-announcements.parent-announcements-page {
+  background: #fff;
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: none;
+  margin: 0;
+  padding: 20px;
+}
+
+body.parent-announcements-screen .parent-announcements-page > h2 {
+  border-bottom: 1px solid #edf2f8;
+  color: #13213c;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+}
+
+body.parent-announcements-screen #parentAnnouncements {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+body.parent-announcements-screen #parentAnnouncements > .parent-state {
+  grid-column: 1 / -1;
+}
+
+body.parent-announcements-screen .parent-announcement {
+  background: #fcfdff;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  transition: border-color 0.16s ease;
+}
+
+body.parent-announcements-screen .parent-announcement[data-status="Urgent"] {
+  border-left: 4px solid #dc2626;
+}
+
+body.parent-announcements-screen .parent-announcement[data-status="Important"] {
+  border-left: 4px solid #d97706;
+}
+
+body.parent-announcements-screen .parent-announcement[data-status="Normal"] {
+  border-left: 4px solid #2563eb;
+}
+
+body.parent-announcements-screen .parent-announcement h3 {
+  color: #13213c;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+body.parent-announcements-screen .parent-announcement p {
+  color: #475874;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+body.parent-announcements-screen .parent-announcement-meta {
+  align-items: center;
+  border-top: 1px solid #edf2f8;
+  color: #697b96;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+body.parent-announcements-screen .parent-announcement-status {
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+body.parent-announcements-screen .parent-announcement-status[data-status="Urgent"] {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+body.parent-announcements-screen .parent-announcement-status[data-status="Important"] {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+body.parent-announcements-screen .parent-announcement-status[data-status="Normal"] {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+@media (min-width: 768px) {
+  body.parent-announcements-screen .parent-main.parent-announcements-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-announcements-screen .parent-announcements.parent-announcements-page {
+    padding: 24px;
+  }
+
+  body.parent-announcements-screen .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-announcements-screen .parent-main.parent-announcements-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-announcements-screen .parent-academics-heading,
+  body.parent-announcements-screen .record-student-heading,
+  body.parent-announcements-screen .parent-announcements.parent-announcements-page {
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  body.parent-announcements-screen .record-student-heading .parent-student-avatar-shell.parent-student-avatar-large {
+    flex-basis: 46px;
+    height: 46px;
+    width: 46px;
+  }
+
+  body.parent-announcements-screen .parent-announcement {
+    border-radius: 14px;
+    padding: 13px;
+  }
+}
+
+/* Dark theme parity for announcements */
+body.app-dark.parent-portal.parent-announcements-screen .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-academics-heading h1 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-academics-heading p {
+  color: #b8b8b8 !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .record-student-heading {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .record-student-heading h2 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcements.parent-announcements-page {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcements-page > h2 {
+  border-bottom-color: #333;
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement {
+  background: #1c222d;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement h3 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement p {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement-meta {
+  border-top-color: #333;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement-status[data-status="Urgent"] {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement-status[data-status="Important"] {
+  background: #382a16;
+  border-color: #6b4e1e;
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-announcements-screen .parent-announcement-status[data-status="Normal"] {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-announcements-screen .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Parent Messages — Wide & Small Screen Polish (Flat)
+   ========================================================= */
+
+body.parent-messages-page .parent-main.parent-messages-main {
+  gap: 18px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-messages-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-messages-page .parent-messages-main .parent-academics-heading h1 {
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+}
+
+body.parent-messages-page .parent-messages-main .parent-academics-heading .parent-message-submit {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+body.parent-messages-page .parent-message-type-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+body.parent-messages-page .parent-message-type-card {
+  border-radius: 20px;
+  box-shadow: none;
+  height: 100%;
+  padding: 15px 16px;
+}
+
+body.parent-messages-page .parent-message-type-card:hover {
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+body.parent-messages-page .parent-message-history {
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 20px;
+}
+
+body.parent-messages-page .parent-message-history-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+}
+
+body.parent-messages-page .parent-message-history-item {
+  border-radius: 18px;
+  box-shadow: none;
+  padding: 16px;
+}
+
+body.parent-messages-page .parent-message-history-item:hover {
+  box-shadow: none;
+}
+
+body.parent-messages-page .parent-message-modal,
+body.parent-messages-page .parent-message-delete-dialog {
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  body.parent-messages-page .parent-main.parent-messages-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-messages-page .parent-message-type-list {
+    gap: 14px;
+  }
+
+  body.parent-messages-page .parent-message-history {
+    padding: 24px;
+  }
+
+  body.parent-messages-page .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-messages-page .parent-main.parent-messages-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-messages-page .parent-messages-main .parent-academics-heading {
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+
+  body.parent-messages-page .parent-message-type-card {
+    border-radius: 18px;
+    gap: 11px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    padding: 13px 14px;
+  }
+
+  body.parent-messages-page .parent-message-type-icon {
+    border-radius: 14px;
+    font-size: 1rem;
+    height: 44px;
+    width: 44px;
+  }
+
+  body.parent-messages-page .parent-message-history {
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  body.parent-messages-page .parent-message-history-item {
+    border-radius: 14px;
+    padding: 13px;
+  }
+}
+
+/* Dark theme parity (flat borders, no box shadows) */
+body.app-dark.parent-portal.parent-messages-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-type-card,
+body.app-dark.parent-portal.parent-messages-page .parent-message-type-card:hover,
+body.app-dark.parent-portal.parent-messages-page .parent-message-history,
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-item {
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-item {
+  background: #1c222d;
+  border-color: #333;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-messages-page .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Attendance & Topic Message Sub-Pages — Card, Filter & Modal Polish
+   ========================================================= */
+
+body.parent-messages-page .parent-message-history-header {
+  border-bottom: 1px solid #edf2f8;
+  padding-bottom: 14px;
+}
+
+body.parent-messages-page .parent-message-history-filter {
+  color: #52647f;
+  min-width: min(100%, 220px);
+}
+
+body.parent-messages-page .parent-message-history-filter select {
+  background: #f9fbff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  color: #13213c;
+  font-size: 0.82rem;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+body.parent-messages-page .parent-message-history-item > strong {
+  color: #13213c;
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+body.parent-messages-page .parent-message-history-item > span {
+  color: #5b6e8d;
+  font-size: 0.76rem;
+  grid-column: 1 / -1;
+  line-height: 1.4;
+}
+
+body.parent-messages-page .parent-message-history-body {
+  color: #334155;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-top: 2px;
+}
+
+body.parent-messages-page .parent-message-history-card-actions {
+  margin-top: 4px;
+}
+
+body.parent-messages-page .parent-message-history-image {
+  border-radius: 14px;
+  padding: 6px;
+}
+
+body.parent-messages-page .parent-message-history-image img {
+  border-radius: 10px;
+}
+
+body.parent-messages-page .parent-message-history-file {
+  border-radius: 12px;
+}
+
+body.parent-messages-page .parent-message-modal {
+  border-radius: 22px;
+  max-width: 660px;
+  padding: 22px;
+}
+
+body.parent-messages-page .parent-message-recipient-note {
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+}
+
+body.parent-messages-page .parent-message-form input,
+body.parent-messages-page .parent-message-form select,
+body.parent-messages-page .parent-message-form textarea {
+  background: #f9fbff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 10px 12px;
+}
+
+body.parent-messages-page .parent-message-form input[type="file"] {
+  border-radius: 14px;
+}
+
+body.parent-messages-page .parent-message-form input[type="file"]::file-selector-button,
+body.parent-messages-page .parent-message-form input[type="file"]::-webkit-file-upload-button {
+  border-radius: 10px;
+}
+
+body.parent-messages-page .parent-message-form input:focus,
+body.parent-messages-page .parent-message-form select:focus,
+body.parent-messages-page .parent-message-form textarea:focus {
+  background: #fff;
+  border-color: #2563eb;
+  box-shadow: none;
+}
+
+body.parent-messages-page .parent-message-modal-actions .parent-message-submit,
+body.parent-messages-page .parent-message-cancel,
+body.parent-messages-page .parent-message-delete-actions button {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+@media (max-width: 520px) {
+  body.parent-messages-page .parent-messages-main .parent-academics-heading .parent-message-submit {
+    justify-content: center;
+    width: 100%;
+  }
+
+  body.parent-messages-page .parent-message-modal {
+    border-radius: 18px;
+    padding: 16px;
+    width: calc(100% - 16px);
+  }
+
+  body.parent-messages-page .parent-message-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Dark theme parity for message sub-pages */
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-header {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-filter select {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-item > strong {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-item > span {
+  color: #94a3b8 !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-body {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form select,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form textarea {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input:focus,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form select:focus,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form textarea:focus {
+  background: #222;
+  border-color: #60a5fa;
+}
+
+
+/* Responsive wrap & overflow guards for Grades & sibling message pages */
+body.parent-messages-page .parent-messages-main .parent-academics-heading {
+  flex-wrap: wrap;
+}
+
+body.parent-messages-page .parent-messages-main .parent-academics-heading h1 {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-messages-page .parent-message-history-filter,
+body.parent-messages-page .parent-message-history-filter select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 521px) {
+  body.parent-messages-page .parent-message-history-filter {
+    min-width: 220px;
+  }
+}
+
+body.parent-messages-page .parent-message-history-file {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-messages-page .parent-message-preview-dialog {
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  body.parent-messages-page .parent-message-history-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  body.parent-messages-page .parent-message-history-filter {
+    width: 100%;
+  }
+}
+
+
+/* Fees & sibling message sub-page filter/modal alignment */
+body.parent-messages-page .parent-message-history-filter select {
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+@media (min-width: 601px) {
+  body.parent-messages-page .parent-message-history-filter {
+    flex: 0 1 260px;
+    max-width: 260px;
+  }
+}
+
+body.parent-messages-page .parent-message-modal {
+  max-height: min(90dvh, 880px);
+  overscroll-behavior: contain;
+}
+
+body.parent-messages-page .parent-message-recipient-note {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  line-height: 1.45;
+}
+
+body.parent-messages-page .parent-message-recipient-note i {
+  margin-right: 0;
+  margin-top: 2px;
+}
+
+/* =========================================================
+   Library & Message Sub-Pages — Wide/Small Fit & Polish
+   ========================================================= */
+
+body.parent-messages-page .parent-message-heading-copy {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 6px;
+  min-width: 0;
+}
+
+body.parent-messages-page .parent-message-heading-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.parent-messages-page .parent-message-back-link,
+body.parent-messages-page .parent-message-topic-badge {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 600;
+  gap: 6px;
+  line-height: 1.2;
+  min-height: 30px;
+  padding: 5px 11px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+body.parent-messages-page .parent-message-back-link {
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  color: #315b9e;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+body.parent-messages-page .parent-message-back-link:hover {
+  background: #f8fbff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+body.parent-messages-page .parent-message-heading-copy h1 {
+  flex: initial;
+  width: auto;
+}
+
+body.parent-messages-page .parent-message-heading-copy p {
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+body.parent-library-message-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #fffaf0 100%);
+  border-color: #f3e2ba;
+}
+
+body.parent-library-message-page .parent-message-topic-badge {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+body.parent-other-message-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border-color: #bae6fd;
+}
+
+body.parent-other-message-page .parent-message-topic-badge {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+}
+
+body.parent-messages-page .parent-message-form-status:empty {
+  display: none;
+}
+
+body.parent-messages-page .parent-messages-main > .parent-message-form-status:not(:empty) {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  color: #1d4ed8;
+  font-weight: 500;
+  line-height: 1.45;
+  padding: 11px 14px;
+}
+
+body.parent-messages-page .parent-messages-main > .parent-message-form-status.is-success:not(:empty) {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+body.parent-messages-page .parent-messages-main > .parent-message-form-status.is-error:not(:empty) {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+body.parent-messages-page .parent-message-history .parent-state {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  padding: 26px 16px;
+}
+
+body.parent-messages-page .parent-message-status {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  line-height: 1.2;
+}
+
+body.parent-messages-page .parent-message-delete {
+  border-radius: 999px;
+  min-height: 36px;
+}
+
+body.parent-messages-page .parent-message-history-file {
+  grid-column: 1 / -1;
+  justify-self: start;
+  line-height: 1.35;
+  padding: 9px 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+  width: fit-content;
+}
+
+body.parent-messages-page .parent-message-history-file:hover {
+  background: #f8fbff;
+  border-color: #93c5fd;
+}
+
+body.parent-messages-page .parent-message-history-reply strong {
+  display: block;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+body.parent-messages-page .parent-message-modal-header > div {
+  min-width: 0;
+}
+
+body.parent-messages-page .parent-message-modal-close {
+  flex-shrink: 0;
+}
+
+body.parent-messages-page .parent-message-form input,
+body.parent-messages-page .parent-message-form select {
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+body.parent-messages-page .parent-message-form input[type="file"] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.parent-messages-page .parent-message-modal-actions button,
+body.parent-messages-page .parent-message-delete-actions button {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+  min-height: 44px;
+}
+
+body.parent-messages-page .parent-message-preview-dialog {
+  overflow: auto;
+  padding: 48px 14px 14px;
+}
+
+body.parent-messages-page .parent-message-preview-dialog img {
+  border-radius: 12px;
+  max-height: calc(92dvh - 104px);
+}
+
+@media (max-width: 520px) {
+  body.parent-messages-page .parent-messages-main .parent-academics-heading h1,
+  body.parent-messages-page .parent-message-heading-copy {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  body.parent-messages-page .parent-message-form input[type="file"] {
+    font-size: 0.78rem;
+  }
+
+  body.parent-messages-page .parent-message-form input[type="file"]::file-selector-button,
+  body.parent-messages-page .parent-message-form input[type="file"]::-webkit-file-upload-button {
+    margin-right: 8px;
+    padding: 8px 10px;
+  }
+
+  body.parent-messages-page .parent-message-delete-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  body.parent-messages-page .parent-message-modal-actions,
+  body.parent-messages-page .parent-message-delete-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark theme parity for library & message sub-page polish */
+body.app-dark.parent-portal.parent-library-message-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #2a2419 100%);
+  border-color: #4f3e20;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-messages-main .parent-message-heading-copy p {
+  color: #cbd5e1;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history-file:hover {
+  background: #232c3b;
+  border-color: #60a5fa;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-back-link {
+  background: #1c222d;
+  border-color: #334155;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-back-link:hover {
+  background: #232c3b;
+  border-color: #60a5fa;
+}
+
+body.app-dark.parent-portal.parent-library-message-page .parent-message-topic-badge {
+  background: #382a16;
+  border-color: #6b4e1e;
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-other-message-page .parent-messages-main .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #182734 100%);
+  border-color: #29465c;
+}
+
+body.app-dark.parent-portal.parent-other-message-page .parent-message-topic-badge {
+  background: #182f3e;
+  border-color: #2d5570;
+  color: #7dd3fc !important;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form label span {
+  color: #94a3b8;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-messages-main > .parent-message-form-status:not(:empty) {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-messages-main > .parent-message-form-status.is-success:not(:empty) {
+  background: #17332a;
+  border-color: #275948;
+  color: #6ee7b7;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-messages-main > .parent-message-form-status.is-error:not(:empty) {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form-status {
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form-status.is-success {
+  color: #6ee7b7;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form-status.is-error {
+  color: #fca5a5;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-history .parent-state {
+  background: #1c222d;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form select,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form textarea {
+  color-scheme: dark;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input[type="file"]::file-selector-button,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input[type="file"]::-webkit-file-upload-button {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input[type="file"]:hover::file-selector-button,
+body.app-dark.parent-portal.parent-messages-page .parent-message-form input[type="file"]:hover::-webkit-file-upload-button {
+  background: #253856;
+  border-color: #60a5fa;
+}
+
+
+/* =========================================================
+   Notifications Center — Wide & Small Screen Polish (Flat)
+   ========================================================= */
+
+body.parent-notifications-screen [hidden] {
+  display: none !important;
+}
+
+body.parent-notifications-screen .parent-main.parent-notifications-main {
+  gap: 18px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-notifications-screen .parent-academics-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-notifications-screen .parent-notif-heading-copy {
+  display: grid;
+  gap: 6px;
+}
+
+body.parent-notifications-screen .parent-notif-eyebrow {
+  align-items: center;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  color: #1d4ed8;
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 600;
+  gap: 6px;
+  line-height: 1.2;
+  min-height: 28px;
+  padding: 4px 11px;
+  width: fit-content;
+}
+
+body.parent-notifications-screen .parent-academics-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+body.parent-notifications-screen .parent-academics-heading p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+body.parent-notifications-screen .parent-notifications-panel {
+  background: #ffffff;
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: none;
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+body.parent-notifications-screen .parent-notifications-toolbar {
+  align-items: center;
+  border-bottom: 1px solid #edf2f8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  justify-content: space-between;
+  padding-bottom: 14px;
+}
+
+body.parent-notifications-screen .parent-notifications-filters,
+body.parent-notifications-screen .parent-notifications-bulk-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.parent-notifications-screen .parent-notif-filter-btn,
+body.parent-notifications-screen .parent-notif-bulk-btn {
+  border-radius: 999px;
+  box-shadow: none;
+  min-height: 38px;
+  padding: 7px 14px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body.parent-notifications-screen .parent-notif-filter-btn:hover {
+  background: #f8fbff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+body.parent-notifications-screen .parent-notif-filter-btn.is-active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+body.parent-notifications-screen .parent-notif-bulk-btn:hover:not(:disabled) {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+body.parent-notifications-screen .parent-notif-bulk-btn.is-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+body.parent-notifications-screen .parent-notifications-list {
+  align-items: stretch;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+body.parent-notifications-screen .parent-notifications-list > .parent-state {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  grid-column: 1 / -1;
+  padding: 28px 16px;
+}
+
+body.parent-notifications-screen .parent-notification-card {
+  align-items: stretch;
+  background: #fcfdff;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  box-shadow: none;
+  gap: 12px;
+  grid-template-columns: 42px minmax(0, 1fr);
+  height: 100%;
+  padding: 16px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.parent-notifications-screen .parent-notification-card.is-unread {
+  background: #f4f8ff;
+  border-color: #bfdbfe;
+  border-left: 4px solid #2563eb;
+  box-shadow: none;
+}
+
+body.parent-notifications-screen .parent-notification-card.is-urgent {
+  border-color: #fecaca;
+  border-left: 4px solid #dc2626;
+  box-shadow: none;
+}
+
+body.parent-notifications-screen .parent-notification-card.is-unread.is-urgent {
+  background: #fff7f7;
+  border-color: #fca5a5;
+  border-left: 4px solid #dc2626;
+  box-shadow: none;
+}
+
+body.parent-notifications-screen .parent-notification-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+body.parent-notifications-screen .parent-notification-top {
+  gap: 6px 10px;
+}
+
+body.parent-notifications-screen .parent-notification-body h3 {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+body.parent-notifications-screen .parent-notification-body p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+body.parent-notifications-screen .parent-notification-actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+body.parent-notifications-screen .parent-notif-action-btn {
+  border-radius: 999px;
+  box-shadow: none;
+  min-height: 34px;
+  padding: 5px 12px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body.parent-notifications-screen .parent-notif-action-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+body.parent-notifications-screen .parent-notif-action-btn.is-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+body.parent-notifications-screen .parent-notif-action-btn.is-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+@media (min-width: 768px) {
+  body.parent-notifications-screen .parent-main.parent-notifications-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-notifications-screen .parent-notifications-panel {
+    padding: 24px;
+  }
+
+  body.parent-notifications-screen .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-notifications-screen .parent-main.parent-notifications-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-notifications-screen .parent-academics-heading,
+  body.parent-notifications-screen .parent-notifications-panel {
+    border-radius: 18px;
+    padding: 14px;
+  }
+
+  body.parent-notifications-screen .parent-notifications-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding-bottom: 12px;
+  }
+
+  body.parent-notifications-screen .parent-notification-card {
+    border-radius: 14px;
+    gap: 10px;
+    grid-template-columns: 38px minmax(0, 1fr);
+    padding: 13px;
+  }
+
+  body.parent-notifications-screen .parent-notification-icon {
+    border-radius: 11px;
+    font-size: 0.92rem;
+    height: 38px;
+    width: 38px;
+  }
+}
+
+/* Dark theme parity for notifications center */
+body.app-dark.parent-portal.parent-notifications-screen .parent-academics-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-eyebrow {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-academics-heading h1 {
+  color: #fff !important;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-academics-heading p {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notifications-panel {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notifications-toolbar {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notifications-list > .parent-state {
+  background: #1c222d;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notification-card {
+  background: #1c222d;
+  border-color: #333;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notification-card.is-unread {
+  background: #1b273a;
+  border-color: #34557f;
+  border-left: 4px solid #60a5fa;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notification-card.is-urgent {
+  background: #23191c;
+  border-color: #6b2d35;
+  border-left: 4px solid #f87171;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notification-card.is-unread.is-urgent {
+  background: #2e1b1f;
+  border-color: #7f1d1d;
+  border-left: 4px solid #f87171;
+  box-shadow: none;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-filter-btn,
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-bulk-btn,
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn {
+  background: #1c222d;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-filter-btn.is-active {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-filter-btn:hover:not(.is-active),
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-bulk-btn:hover:not(.is-danger):not(:disabled),
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn:hover:not(.is-primary):not(.is-danger):not(:disabled) {
+  background: #252e3e;
+  border-color: #4b5e7a;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn.is-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn.is-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-bulk-btn.is-danger,
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn.is-danger {
+  background: #3a1f24;
+  border-color: #6b2d35;
+  color: #fca5a5;
+}
+
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-bulk-btn.is-danger:hover:not(:disabled),
+body.app-dark.parent-portal.parent-notifications-screen .parent-notif-action-btn.is-danger:hover:not(:disabled) {
+  background: #4b232a;
+  border-color: #993844;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-notifications-screen .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Parent Settings — Wide & Small Screen Polish (Flat)
+   ========================================================= */
+
+body.parent-settings-screen .parent-main.parent-settings-main {
+  gap: 18px;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-settings-screen .parent-settings-heading {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  padding: 18px 22px;
+}
+
+body.parent-settings-screen .parent-settings-heading-copy {
+  display: grid;
+  gap: 6px;
+}
+
+body.parent-settings-screen .parent-settings-eyebrow {
+  align-items: center;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  color: #1d4ed8;
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 600;
+  gap: 6px;
+  line-height: 1.2;
+  min-height: 28px;
+  padding: 4px 11px;
+  width: fit-content;
+}
+
+body.parent-settings-screen .parent-settings-heading h1 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+body.parent-settings-screen .parent-settings-heading p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+body.parent-settings-screen .parent-settings-list {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: visible;
+}
+
+body.parent-settings-screen .parent-setting-row {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2e9f4;
+  border-radius: 20px;
+  box-shadow: none;
+  color: #172b47;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 86px;
+  padding: 16px 18px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+body.parent-settings-screen a.parent-setting-row:hover {
+  background: #fcfdff;
+  border-color: #bfd4fa;
+  transform: translateY(-1px);
+}
+
+body.parent-settings-screen button.parent-setting-signout:hover {
+  background: #fff9f9;
+  border-color: #fca5a5;
+  transform: translateY(-1px);
+}
+
+body.parent-settings-screen .parent-setting-row:last-child {
+  border-bottom: 1px solid #e2e9f4;
+}
+
+body.parent-settings-screen .parent-setting-icon {
+  background: #eff6ff;
+  border-radius: 16px;
+  color: #2563eb;
+  font-size: 1.05rem;
+  height: 48px;
+  width: 48px;
+}
+
+body.parent-settings-screen .parent-setting-notifications .parent-setting-icon {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+body.parent-settings-screen .parent-setting-theme .parent-setting-icon {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+body.parent-settings-screen .parent-setting-signout .parent-setting-icon {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+body.parent-settings-screen .parent-setting-copy {
+  gap: 4px;
+}
+
+body.parent-settings-screen .parent-setting-copy strong {
+  color: #13213c;
+  font-size: 0.96rem;
+}
+
+body.parent-settings-screen .parent-setting-copy small {
+  color: #5b6e8d;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+body.parent-settings-screen .parent-setting-chevron {
+  color: #94a3b8;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+body.parent-settings-screen a.parent-setting-row:hover .parent-setting-chevron {
+  color: #2563eb;
+  transform: translateX(3px);
+}
+
+body.parent-settings-screen button.parent-setting-signout:hover .parent-setting-chevron {
+  color: #dc2626;
+  transform: translateX(3px);
+}
+
+body.parent-settings-screen .parent-setting-notifications .parent-push-toggle {
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: none;
+  display: inline-flex;
+  font-size: 0.8rem;
+  gap: 6px;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 15px;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
+  white-space: nowrap;
+  width: auto;
+}
+
+body.parent-settings-screen .parent-setting-theme #dashboardThemeToggle.app-theme-toggle {
+  padding: 3px;
+}
+
+body.parent-settings-screen .parent-setting-theme #dashboardThemeToggle .app-theme-toggle-thumb {
+  box-shadow: none;
+}
+
+body.parent-settings-screen .parent-signout-dialog {
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 22px;
+  box-shadow: none;
+  color: #13213c;
+  margin: auto;
+  max-width: min(420px, calc(100vw - 28px));
+}
+
+body.parent-settings-screen .parent-signout-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+  backdrop-filter: blur(4px);
+}
+
+body.parent-settings-screen .parent-signout-dialog-icon {
+  border-radius: 14px;
+  height: 44px;
+  width: 44px;
+}
+
+body.parent-settings-screen .parent-signout-dialog p {
+  color: #475874;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+body.parent-settings-screen .parent-signout-dialog-actions button {
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: none;
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 16px;
+}
+
+body.parent-settings-screen .parent-signout-cancel {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+body.parent-settings-screen .parent-signout-cancel:hover {
+  background: #e2e8f0;
+}
+
+@media (min-width: 720px) {
+  body.parent-settings-screen .parent-settings-list {
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  body.parent-settings-screen .parent-main.parent-settings-main {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-settings-screen .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-settings-screen .parent-main.parent-settings-main {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-settings-screen .parent-settings-heading {
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+
+  body.parent-settings-screen .parent-setting-row {
+    border-radius: 18px;
+    gap: 12px;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    min-height: 76px;
+    padding: 14px;
+  }
+
+  body.parent-settings-screen .parent-setting-icon {
+    border-radius: 14px;
+    font-size: 0.96rem;
+    height: 42px;
+    width: 42px;
+  }
+
+  body.parent-settings-screen .parent-signout-dialog-content {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  body.parent-settings-screen .parent-setting-notifications {
+    align-items: start;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  body.parent-settings-screen .parent-setting-notifications .parent-setting-icon {
+    height: 40px;
+    width: 40px;
+  }
+
+  body.parent-settings-screen .parent-setting-notifications .parent-push-toggle {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.parent-settings-screen .parent-signout-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark theme parity for parent settings */
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-heading {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-eyebrow {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-heading h1 {
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-heading p {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-list {
+  background: transparent;
+  border-color: transparent;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-list .parent-setting-row {
+  background: #222 !important;
+  border-color: #333 !important;
+  box-shadow: none;
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-list a.parent-setting-row:hover {
+  background: #262c36 !important;
+  border-color: #4b6491 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-settings-list button.parent-setting-signout:hover {
+  background: #291f22 !important;
+  border-color: #7f1d1d !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-row:last-child {
+  border-bottom-color: #333 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-icon {
+  background: #1e2d45 !important;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-notifications .parent-setting-icon {
+  background: #382a16 !important;
+  color: #fcd34d !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-theme .parent-setting-icon {
+  background: #2b2142 !important;
+  color: #c4b5fd !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-signout .parent-setting-icon {
+  background: #3a1f24 !important;
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-copy strong {
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-copy small {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-setting-chevron {
+  color: #94a3b8 !important;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-signout-dialog {
+  background: #222;
+  border-color: #333;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-signout-dialog p {
+  color: #cbd5e1;
+}
+
+body.app-dark.parent-portal.parent-settings-screen .parent-signout-dialog .parent-signout-cancel {
+  background: #2a2a2a !important;
+  border: 1px solid #444 !important;
+  color: #f1f5f9 !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-settings-screen .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}
+
+
+/* =========================================================
+   Parent Profile (My Profile) — Wide & Small Screen Polish
+   ========================================================= */
+
+body.parent-profile-screen [hidden] {
+  display: none !important;
+}
+
+body.parent-profile-screen .my-profiles-page {
+  gap: 18px;
+  margin: 0 auto;
+  max-width: min(1040px, 100%);
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+body.parent-profile-screen .page-header {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6ff 100%);
+  border: 1px solid #dbe6f7;
+  border-radius: 22px;
+  box-shadow: none;
+  grid-column: 1 / -1;
+  padding: 18px 22px;
+}
+
+body.parent-profile-screen .parent-profile-heading-copy {
+  display: grid;
+  gap: 6px;
+}
+
+body.parent-profile-screen .parent-profile-heading-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.parent-profile-screen .parent-profile-back-link,
+body.parent-profile-screen .parent-profile-eyebrow {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 600;
+  gap: 6px;
+  line-height: 1.2;
+  min-height: 30px;
+  padding: 5px 11px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+body.parent-profile-screen .parent-profile-back-link {
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  color: #315b9e;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body.parent-profile-screen .parent-profile-back-link:hover {
+  background: #f8fbff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+body.parent-profile-screen .parent-profile-eyebrow {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+body.parent-profile-screen .page-header h2 {
+  color: #13213c;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  margin: 0;
+}
+
+body.parent-profile-screen .page-header p {
+  color: #5b6e8d;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+body.parent-profile-screen .my-profiles-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+body.parent-profile-screen .my-profiles-form .form-section {
+  background: #ffffff;
+  border: 1px solid #e2e9f4;
+  border-radius: 22px;
+  box-shadow: none;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 20px;
+}
+
+body.parent-profile-screen .my-profiles-form .form-section h3 {
+  border-bottom: 1px solid #edf2f8;
+  color: #13213c;
+  font-size: 1.04rem;
+  font-weight: 600;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+}
+
+body.parent-profile-screen .profile-information-notice:not([hidden]) {
+  border-radius: 14px;
+  box-shadow: none;
+  line-height: 1.5;
+}
+
+body.parent-profile-screen .avatar-upload-group {
+  background: #f8fafc;
+  border: 1px solid #e2e9f4;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  padding: 18px 14px;
+}
+
+body.parent-profile-screen .my-profile-upload > img {
+  background: #eff6ff;
+  border: 3px solid #dbe6f7;
+  border-radius: 50%;
+  box-shadow: none;
+  display: block;
+  height: 112px;
+  margin: 0 auto;
+  max-height: 112px;
+  max-width: 112px;
+  object-fit: cover;
+  width: 112px;
+}
+
+body.parent-profile-screen .avatar-upload-actions {
+  gap: 8px;
+}
+
+body.parent-profile-screen .avatar-upload-actions .upload-btn,
+body.parent-profile-screen .avatar-upload-actions .delete-photo-btn {
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 7px 14px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body.parent-profile-screen .avatar-upload-actions .upload-btn {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+body.parent-profile-screen .avatar-upload-actions .upload-btn:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+body.parent-profile-screen .avatar-upload-actions .delete-photo-btn {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+body.parent-profile-screen .avatar-upload-actions .delete-photo-btn:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+body.parent-profile-screen .my-profiles-form .form-grid {
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.parent-profile-screen .my-profiles-form .form-group label {
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+body.parent-profile-screen .my-profiles-form .form-group input {
+  background: #f9fbff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: none;
+  color: #13213c;
+  min-height: 44px;
+  padding: 10px 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+body.parent-profile-screen .my-profiles-form .password-field input {
+  padding-right: 46px;
+}
+
+body.parent-profile-screen .my-profiles-form .form-group input:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: none;
+  outline: none;
+}
+
+body.parent-profile-screen .my-profiles-form .password-field button {
+  color: #64748b;
+  height: 38px;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+}
+
+body.parent-profile-screen .my-profiles-form .password-field button:hover {
+  color: #2563eb;
+}
+
+body.parent-profile-screen .my-profiles-form .form-actions {
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+body.parent-profile-screen #profileForm {
+  display: contents;
+}
+
+body.parent-profile-screen .my-profiles-form .form-actions button,
+body.parent-profile-screen .my-profiles-form #saveProfileInfo {
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: none;
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: 600;
+  gap: 7px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 18px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+
+body.parent-profile-screen .my-profiles-form .cancel-btn {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+body.parent-profile-screen .my-profiles-form .cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+body.parent-profile-screen .my-profiles-form .save-btn,
+body.parent-profile-screen .my-profiles-form .savepassword-btn,
+body.parent-profile-screen .my-profiles-form #saveProfileInfo {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+  min-width: 158px;
+}
+
+body.parent-profile-screen .my-profiles-form .save-btn:hover:not(:disabled),
+body.parent-profile-screen .my-profiles-form .savepassword-btn:hover:not(:disabled),
+body.parent-profile-screen .my-profiles-form #saveProfileInfo:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+@media (min-width: 580px) and (max-width: 859px) {
+  body.parent-profile-screen #profileInformationSection .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.parent-profile-screen #profileInformationSection .form-group:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  body.parent-profile-screen .my-profiles-page {
+    gap: 22px;
+    padding: 28px 28px calc(122px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-profile-screen .my-profiles-form .form-section {
+    padding: 24px;
+  }
+
+  body.parent-profile-screen .parent-bottom-nav {
+    border: 1px solid #dbe4f0;
+    border-radius: 26px;
+    bottom: 16px;
+    box-shadow: none;
+    padding: 7px 12px;
+    width: calc(100% - 32px);
+  }
+}
+
+@media (min-width: 860px) {
+  body.parent-profile-screen .my-profiles-page {
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+@media (max-width: 520px) {
+  body.parent-profile-screen .my-profiles-form .form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  body.parent-profile-screen .my-profiles-form .form-actions button,
+  body.parent-profile-screen .my-profiles-form #saveProfileInfo {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body.parent-profile-screen .my-profiles-page {
+    gap: 14px;
+    padding: 12px 12px calc(100px + env(safe-area-inset-bottom));
+  }
+
+  body.parent-profile-screen .page-header,
+  body.parent-profile-screen .my-profiles-form .form-section {
+    border-radius: 18px;
+    padding: 15px;
+  }
+
+  body.parent-profile-screen .avatar-upload-group {
+    border-radius: 14px;
+    padding: 14px 12px;
+  }
+
+  body.parent-profile-screen .my-profile-upload > img {
+    height: 96px;
+    max-height: 96px;
+    max-width: 96px;
+    width: 96px;
+  }
+}
+
+@media (max-width: 360px) {
+  body.parent-profile-screen .my-profiles-form .form-actions {
+    grid-template-columns: 1fr;
+  }
+
+  body.parent-profile-screen .avatar-upload-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  body.parent-profile-screen .avatar-upload-actions .upload-btn,
+  body.parent-profile-screen .avatar-upload-actions .delete-photo-btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* Dark theme parity for parent profile screen */
+body.app-dark.parent-portal.parent-profile-screen .page-header {
+  background: linear-gradient(135deg, #222 0%, #1b2434 100%);
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .parent-profile-back-link {
+  background: #1c222d;
+  border-color: #334155;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .parent-profile-back-link:hover {
+  background: #232c3b;
+  border-color: #60a5fa;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .parent-profile-eyebrow {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .page-header h2,
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-section h3 {
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .page-header p {
+  color: #cbd5e1 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-section {
+  background: #222;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-section h3 {
+  border-bottom-color: #333;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .profile-information-notice:not([hidden]) {
+  background: #1e2d45;
+  border-color: #34557f;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .avatar-upload-group {
+  background: #1c222d;
+  border-color: #333;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profile-upload > img {
+  background: #2a2a2a;
+  border-color: #334155;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .avatar-upload-actions .upload-btn {
+  background: #1e2d45 !important;
+  border: 1px solid #34557f !important;
+  color: #93c5fd !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .avatar-upload-actions .upload-btn:hover {
+  background: #253856 !important;
+  border-color: #60a5fa !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .avatar-upload-actions .delete-photo-btn {
+  background: #3a1f24 !important;
+  border: 1px solid #6b2d35 !important;
+  color: #fca5a5 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .avatar-upload-actions .delete-photo-btn:hover:not(:disabled) {
+  background: #4b232a !important;
+  border-color: #993844 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-group label {
+  color: #e2e8f0 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-group input,
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .password-field input {
+  background: #2a2a2a !important;
+  border-color: #444 !important;
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .form-group input:focus,
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .password-field input:focus {
+  background: #222 !important;
+  border-color: #60a5fa !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .password-field button {
+  color: #94a3b8 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .password-field button:hover {
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .cancel-btn {
+  background: #2a2a2a !important;
+  border: 1px solid #444 !important;
+  color: #f1f5f9 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .cancel-btn:hover {
+  background: #333 !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .save-btn,
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .savepassword-btn,
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form #saveProfileInfo {
+  background: #2563eb !important;
+  border: 1px solid #3b82f6 !important;
+  color: #ffffff !important;
+}
+
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .save-btn:hover:not(:disabled),
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form .savepassword-btn:hover:not(:disabled),
+body.app-dark.parent-portal.parent-profile-screen .my-profiles-form #saveProfileInfo:hover:not(:disabled) {
+  background: #1d4ed8 !important;
+  border-color: #60a5fa !important;
+}
+
+@media (min-width: 768px) {
+  body.app-dark.parent-portal.parent-profile-screen .parent-bottom-nav {
+    border-color: #333;
+    box-shadow: none;
+  }
+}

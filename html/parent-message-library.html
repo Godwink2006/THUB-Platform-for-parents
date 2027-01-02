@@ -14,10 +14,17 @@
     <meta name="theme-color" content="#2563eb" />
     <link rel="stylesheet" href="/css/app-visuals.css" />
   </head>
-  <body class="parent-portal">
+  <body class="parent-portal parent-messages-page parent-library-message-page">
     <main class="parent-main parent-messages-main">
       <section class="parent-academics-heading">
-        <h1>Library messages</h1>
+        <div class="parent-message-heading-copy">
+          <div class="parent-message-heading-meta">
+            <a class="parent-message-back-link" href="parent-messages.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> All topics</a>
+            <span class="parent-message-topic-badge"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Library support</span>
+          </div>
+          <h1>Library messages</h1>
+          <p>Ask the librarian and school admin about book requests, returns, or library accounts.</p>
+        </div>
         <button id="openLibraryMessageModal" class="parent-message-submit" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New message</button>
       </section>
       <p id="libraryPageStatus" class="parent-message-form-status" role="status" aria-live="polite"></p>
@@ -57,7 +64,6 @@
           <option value="Lost or damaged book">Lost or damaged book</option>
           <option value="Library account question">Library account question</option>
           <option value="Other library concern">Other library concern</option>
-          
         </select>
 
         <label for="libraryMessageDate">Date related to request <span>(optional)</span></label>
